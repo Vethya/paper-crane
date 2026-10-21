@@ -16,6 +16,8 @@ export function sandbox({ parameters }: StoryContext) {
     if (!new URL(url, location.href).pathname.startsWith('/api/'))
       return original(input, init)
     if (parameters.apiLoading) return new Promise<Response>(() => {})
+    if (parameters.apiText && url.includes('/api/agent/chat'))
+      return new Response(parameters.apiText)
     const data = url.includes('/api/resumes/')
       ? { content: resume, tags: [] }
       : []
