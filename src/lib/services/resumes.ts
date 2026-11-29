@@ -1,7 +1,9 @@
 import type { z } from 'zod'
 import { connectDB } from '@/db'
 import { Resume } from '@/db/models/resume'
+import { ResumeComponent } from '@/db/models/resumeComponent'
 import type { CreateResumeSchema, UpdateResumeSchema } from '@/lib/apiSchemas'
+import { isComponentType } from '@/lib/resumeComponents'
 import {
   newerWriteFilter,
   parseWriter,
@@ -218,4 +220,42 @@ export async function duplicateResume(
     content: source.content
   })
   return { _id: resume._id, title: resume.title }
+}
+
+// Copy one library entry onto the resume in a single update. $push leaves
+// concurrent edits to other sections in place, and $inc makes an open
+// editor's next save conflict instead of overwriting this copy.
+export async function addComponentToResume(
+  userId: string,
+  resumeId: string,
+  componentId: string,
+  position?: number
+) {
+  await connectDB()
+  const component = await ResumeComponent.findOne({
+    _id: componentId,
+    userId
+  }).lean()
+  if (!component) return { status: 'component_not_found' as const }
+  if (!isComponentType(component.type))
+    return { status: 'invalid_type' as const }
+
+  const copy = structuredClone(component.content)
+  // MongoDB applies $position only when the pushed value is an $each list.
+  const pushed =
+    position === undefined ? copy : { $each: [copy], $position: position }
+  const resume = await Resume.findOneAndUpdate(
+    { _id: resumeId, userId },
+    {
+      $push: { [`content.${component.type}`]: pushed },
+      $inc: { version: 1 }
+    },
+    { new: true, select: { content: 0 } }
+  ).lean()
+  if (!resume) return { status: 'resume_not_found' as const }
+  return {
+    status: 'ok' as const,
+    type: component.type,
+    version: storedVersion(resume)
+  }
 }

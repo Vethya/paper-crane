@@ -1,4 +1,5 @@
 import { McpServer, type McpRequestContext } from '@modelcontextprotocol/server'
+import { registerComponentTools } from './componentTools'
 import { registerReadTools } from './readTools'
 import { registerWriteTools } from './writeTools'
 
@@ -20,5 +21,6 @@ export function createPaperCraneServer({ authInfo }: McpRequestContext) {
   )
   registerReadTools(server, userId)
   registerWriteTools(server, userId)
+  registerComponentTools(server, userId)
   return server
 }

@@ -154,6 +154,24 @@ describe('components', () => {
       userId: 'user-1'
     })
   })
+
+  test('getComponent reads one component for this user', async () => {
+    const { components, ResumeComponent } = harness()
+    assert.equal(await components.getComponent('user-1', 'missing'), null)
+    assert.deepEqual(ResumeComponent.calls[0].filter, {
+      _id: 'missing',
+      userId: 'user-1'
+    })
+
+    ResumeComponent.queue('findOne', { type: 'work' })
+    assert.deepEqual(await components.getComponent('user-1', 'id-1'), {
+      type: 'work'
+    })
+    assert.deepEqual(ResumeComponent.calls[1].filter, {
+      _id: 'id-1',
+      userId: 'user-1'
+    })
+  })
 })
 
 test('components routes delegate to the service', () => {
