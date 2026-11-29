@@ -13,7 +13,10 @@ export default function LoginPage() {
   const { data: session, isPending } = authClient.useSession()
 
   useEffect(() => {
-    if (!isPending && session) {
+    // During an MCP sign-in (signed OAuth query in the URL), stay here so the
+    // user signs in again and Better Auth resumes the authorization.
+    const inOAuthFlow = new URLSearchParams(window.location.search).has('sig')
+    if (!isPending && session && !inOAuthFlow) {
       router.replace('/resumes')
     }
   }, [session, isPending, router])
