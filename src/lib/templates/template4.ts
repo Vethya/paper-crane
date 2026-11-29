@@ -359,7 +359,8 @@ function template4(values: FormValues) {
     ${generator.resumeHeader()}
     \\documentclass[]{deedy-resume-openfont}
     % The class sets no bold body font, so \\textbf fell back to ExtraLight.
-    \\setmainfont[Color=primary, Path = fonts/, BoldFont=Raleway-SemiBold]{Raleway-ExtraLight}
+    % Medium matches company names, so bold never outweighs its heading.
+    \\setmainfont[Color=primary, Path = fonts/, BoldFont=Raleway-Medium]{Raleway-ExtraLight}
     \\urlstyle{same}
 
     \\begin{document}

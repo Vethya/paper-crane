@@ -142,7 +142,7 @@ test('templates 4 and 6 give their body font a bold face', () => {
     work: [{ company: 'Acme', highlights: ['A **bold** word'] }]
   }
   const expected = {
-    4: 'BoldFont=Raleway-SemiBold]{Raleway-ExtraLight}',
+    4: 'BoldFont=Raleway-Medium]{Raleway-ExtraLight}',
     6: 'BoldFont=CrimsonText-Bold, BoldItalicFont=CrimsonText-BoldItalic]{CrimsonText-Regular}'
   }
   for (const [template, font] of Object.entries(expected)) {
