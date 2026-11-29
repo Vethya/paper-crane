@@ -1,10 +1,14 @@
 export type AutoSaveStatus = 'idle' | 'pending' | 'saving' | 'saved' | 'error'
 
+// 'conflict' means another writer changed the resume. Keep the snapshot
+// unsaved and do not retry it.
+export type SaveResult = void | 'conflict'
+
 interface AutoSaverOptions {
   // Sends one serialized snapshot. Rejects when the save failed. `revision`
   // grows with each new snapshot in this page, so the server can ignore a
   // request that arrives after a newer one.
-  save: (snapshot: string, revision: number) => Promise<void>
+  save: (snapshot: string, revision: number) => Promise<SaveResult>
   onStatus: (status: AutoSaveStatus) => void
   delay?: number
   retryDelays?: number[]
@@ -32,7 +36,7 @@ export function createAutoSaver({
   let lastSaved: string | null = initial ?? null
   let pending: string | null = null
   let pendingRevision = 0
-  let saving: { snapshot: string; promise: Promise<void> } | null = null
+  let saving: { snapshot: string; promise: Promise<SaveResult> } | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
   let resetTimer: ReturnType<typeof setTimeout> | undefined
   let failures = 0
@@ -62,10 +66,13 @@ export function createAutoSaver({
     pending = null
     setStatus('saving')
     saving = { snapshot, promise: save(snapshot, revision) }
+    let conflict = false
     try {
-      await saving.promise
-      lastSaved = snapshot
-      failures = 0
+      conflict = (await saving.promise) === 'conflict'
+      if (!conflict) {
+        lastSaved = snapshot
+        failures = 0
+      }
     } catch {
       // Keep the failed snapshot unless a newer edit replaced it.
       if (pending === null) {
@@ -75,6 +82,17 @@ export function createAutoSaver({
       failures++
     } finally {
       saving = null
+    }
+
+    if (conflict) {
+      if (pending === null) {
+        pending = snapshot
+        pendingRevision = revision
+      }
+      clearTimeout(timer)
+      timer = undefined
+      setStatus('error')
+      return
     }
 
     if (pending === null) return setStatus('saved')

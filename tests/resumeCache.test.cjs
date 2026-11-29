@@ -23,8 +23,10 @@ function load(file, overrides = {}) {
   return result.exports
 }
 const queries = load('queries.ts')
+const versions = load('resumeVersion.ts')
 const { loadResume, saveResume, trackResumeWork } = load('resumeCache.ts', {
-  './queries': queries
+  './queries': queries,
+  './resumeVersion': versions
 })
 const { createQueryClient, queryKeys } = queries
 const record = (name, time = 1) => ({
@@ -171,6 +173,86 @@ test('metadata-only saves never manufacture a detail record without content', ()
       response({ ...record('Ignored'), content: undefined })
     await saveResume(client, 'alice', 'r', '{"title":"Renamed"}')
     assert.equal(client.getQueryData(queryKeys.resume('alice', 'r')), undefined)
+  }))
+
+test('an accepted content save records the response version, not the cached one', () =>
+  scenario(async (client) => {
+    const key = queryKeys.resume('alice', 'r')
+    client.setQueryData(key, { ...record('Cached'), version: 9 })
+    versions.setResumeBaseVersion('r', 2)
+    global.fetch = async () =>
+      response({ ...record('Cached', 2), version: 3, content: undefined })
+    assert.equal(
+      await saveResume(
+        client,
+        'alice',
+        'r',
+        JSON.stringify({
+          content: record('Cached').content,
+          baseVersion: 2
+        })
+      ),
+      true
+    )
+    assert.equal(versions.resumeBaseVersion('r'), 3)
+    assert.equal(client.getQueryData(key).version, 3)
+  }))
+
+test('a late content acknowledgement does not move the base version backwards', () =>
+  scenario(async (client) => {
+    versions.setResumeBaseVersion('r', 4)
+    global.fetch = async () =>
+      response({ ...record('Cached', 2), version: 3, content: undefined })
+    await saveResume(
+      client,
+      'alice',
+      'r',
+      JSON.stringify({ content: record('Cached').content, baseVersion: 2 })
+    )
+    assert.equal(versions.resumeBaseVersion('r'), 4)
+  }))
+
+test('a title save leaves the base version alone', () =>
+  scenario(async (client) => {
+    const key = queryKeys.resume('alice', 'r')
+    client.setQueryData(key, { ...record('Cached'), version: 2 })
+    versions.setResumeBaseVersion('r', 2)
+    global.fetch = async () =>
+      response({
+        ...record('Cached', 2),
+        version: 2,
+        title: 'Renamed',
+        content: undefined
+      })
+    await saveResume(client, 'alice', 'r', '{"title":"Renamed"}')
+    assert.equal(versions.resumeBaseVersion('r'), 2)
+  }))
+
+test('a version conflict is returned and leaves the cache and base version', () =>
+  scenario(async (client) => {
+    const key = queryKeys.resume('alice', 'r')
+    client.setQueryData(key, { ...record('Original'), version: 2 })
+    versions.setResumeBaseVersion('r', 2)
+    global.fetch = async () => ({
+      ok: false,
+      status: 409,
+      json: async () => ({ conflict: true, version: 6 })
+    })
+    assert.equal(
+      await saveResume(
+        client,
+        'alice',
+        'r',
+        JSON.stringify({
+          content: { basics: { name: 'Mine' } },
+          baseVersion: 2
+        })
+      ),
+      'conflict'
+    )
+    assert.equal(versions.resumeBaseVersion('r'), 2)
+    assert.equal(client.getQueryData(key).content.basics.name, 'Original')
+    assert.equal(client.getQueryData(key).version, 2)
   }))
 
 test('failed writes remain failures and keep the previous cached content', () =>

@@ -90,7 +90,9 @@ export const UpdateResumeSchema = z.object({
   content: ResumeContentSchema.optional(),
   tags: z.array(z.string()).optional(),
   // parseWriter checks it; a bad value only skips the stale-save check.
-  writer: z.unknown().optional()
+  writer: z.unknown().optional(),
+  // The version the editor loaded. Title and tag saves leave it out.
+  baseVersion: z.number().int().min(0).optional()
 })
 
 const TagColorSchema = z.enum(TAG_COLORS)
