@@ -18,7 +18,7 @@ function load(filename) {
   return module.exports
 }
 
-const { mcpResourceUrl, describeScopes } = load(
+const { mcpResourceUrl, describeScopes, mcpChallenge } = load(
   join(__dirname, '../src/lib/mcpAuth.ts')
 )
 
@@ -40,4 +40,34 @@ test('consent lists a description per requested scope', () => {
   ])
   assert.deepEqual(describeScopes('unknown'), ['unknown'])
   assert.deepEqual(describeScopes(null), [])
+})
+
+test('a request without credentials gets the same 401 challenge as requireMcpAuth', async () => {
+  const response = mcpChallenge('https://app.test')
+  assert.equal(response.status, 401)
+  assert.equal(
+    response.headers.get('www-authenticate'),
+    'Bearer resource_metadata="https://app.test/.well-known/oauth-protected-resource/api/mcp", scope="resumes:read resumes:write"'
+  )
+  assert.equal(
+    response.headers.get('access-control-expose-headers'),
+    'WWW-Authenticate'
+  )
+  assert.deepEqual(await response.json(), {
+    jsonrpc: '2.0',
+    error: { code: -32000, message: 'missing authorization header' },
+    id: null
+  })
+})
+
+test('the MCP route loads the auth stack only for requests with credentials', () => {
+  const source = readFileSync(
+    join(__dirname, '../src/app/api/mcp/route.ts'),
+    'utf8'
+  )
+  assert.doesNotMatch(
+    source,
+    /^import .*(@\/lib\/auth|@better-auth|@modelcontextprotocol)/m
+  )
+  assert.match(source, /import\('@\/lib\/mcp\/handler'\)/)
 })
