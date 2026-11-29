@@ -7,6 +7,32 @@ export function mcpResourceUrl(baseUrl: string) {
   return new URL('/api/mcp', baseUrl).toString()
 }
 
+/**
+ * The 401 for a request with no credentials, matching what requireMcpAuth
+ * sends: it points the client at the protected resource metadata (RFC 9728)
+ * and names the scopes to request.
+ */
+export function mcpChallenge(baseUrl: string) {
+  const metadata = new URL(
+    '/.well-known/oauth-protected-resource/api/mcp',
+    baseUrl
+  ).href
+  return Response.json(
+    {
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'missing authorization header' },
+      id: null
+    },
+    {
+      status: 401,
+      headers: {
+        'WWW-Authenticate': `Bearer resource_metadata="${metadata}", scope="${MCP_SCOPES.join(' ')}"`,
+        'Access-Control-Expose-Headers': 'WWW-Authenticate'
+      }
+    }
+  )
+}
+
 /** What each scope lets the client do, as shown on the consent page. */
 export const SCOPE_DESCRIPTIONS: Record<string, string> = {
   openid: 'Confirm who you are',
