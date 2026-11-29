@@ -2,7 +2,7 @@ import { createMcpHandler } from '@modelcontextprotocol/server'
 import { requireMcpAuth } from '@better-auth/mcp'
 import { auth } from '@/lib/auth'
 import { env } from '@/env'
-import { mcpResourceUrl } from '@/lib/mcpAuth'
+import { MCP_SCOPES, mcpResourceUrl } from '@/lib/mcpAuth'
 import { createPaperCraneServer } from '@/lib/mcp/server'
 
 // One fresh MCP server per request, no sessions. 2025-era clients are served
@@ -28,7 +28,10 @@ const handler = requireMcpAuth(
     }),
   {
     resource: mcpResourceUrl(env.BETTER_AUTH_URL),
-    requiredScopes: ['resumes:read']
+    requiredScopes: ['resumes:read'],
+    // Clients request the scopes named in the 401 challenge, so name both:
+    // otherwise Claude signs in read-only and every write tool returns 403.
+    challengeScopes: MCP_SCOPES
   }
 )
 
