@@ -134,3 +134,88 @@ export async function deleteResume(userId: string, id: string) {
   await connectDB()
   return Boolean(await Resume.findOneAndDelete({ _id: id, userId }))
 }
+
+// Only these keys are written under content.headings, so a dotted path cannot escape.
+const CONTENT_KEYS = [
+  'basics',
+  'work',
+  'education',
+  'skills',
+  'projects',
+  'awards'
+] as const
+
+type ContentKey = (typeof CONTENT_KEYS)[number]
+
+export async function updateResumeFields(
+  userId: string,
+  id: string,
+  input: {
+    title?: string
+    tags?: string[]
+    sections?: string[]
+    selectedTemplate?: number
+    headings?: Partial<Record<ContentKey, string | number | null>>
+  }
+) {
+  await connectDB()
+  const $set: Record<string, unknown> = {}
+  if (input.title !== undefined) $set.title = input.title
+  if (input.tags !== undefined) $set.tags = input.tags
+  if (input.sections !== undefined) $set['content.sections'] = input.sections
+  if (input.selectedTemplate !== undefined)
+    $set['content.selectedTemplate'] = input.selectedTemplate
+  let headingsChanged = false
+  for (const key of CONTENT_KEYS) {
+    const value = input.headings?.[key]
+    if (value === undefined) continue
+    $set[`content.headings.${key}`] = value
+    headingsChanged = true
+  }
+  // Title and tags leave version alone. Content fields bump it so an open editor conflicts.
+  const bumpsVersion =
+    input.sections !== undefined ||
+    input.selectedTemplate !== undefined ||
+    headingsChanged
+  const resume = await Resume.findOneAndUpdate(
+    { _id: id, userId },
+    { $set, ...(bumpsVersion && { $inc: { version: 1 } }) },
+    { new: true, select: { content: 0 } }
+  ).lean()
+  if (!resume) return { status: 'not_found' as const }
+  return { status: 'ok' as const, resume }
+}
+
+export async function updateResumeSection(
+  userId: string,
+  id: string,
+  section: ContentKey,
+  value: unknown
+) {
+  await connectDB()
+  const resume = await Resume.findOneAndUpdate(
+    { _id: id, userId },
+    { $set: { [`content.${section}`]: value }, $inc: { version: 1 } },
+    { new: true, select: { content: 0 } }
+  ).lean()
+  if (!resume) return { status: 'not_found' as const }
+  return { status: 'ok' as const, resume }
+}
+
+export async function duplicateResume(
+  userId: string,
+  id: string,
+  title?: string
+) {
+  await connectDB()
+  const source = await Resume.findOne({ _id: id, userId }).lean()
+  if (!source) return null
+  const resume = await Resume.create({
+    userId,
+    title: title ?? `${source.title} (copy)`,
+    tags: source.tags ?? [],
+    templateId: source.templateId,
+    content: source.content
+  })
+  return { _id: resume._id, title: resume.title }
+}
