@@ -358,6 +358,8 @@ function template4(values: FormValues) {
   return stripIndent`
     ${generator.resumeHeader()}
     \\documentclass[]{deedy-resume-openfont}
+    % The class sets no bold body font, so \\textbf fell back to ExtraLight.
+    \\setmainfont[Color=primary, Path = fonts/, BoldFont=Raleway-SemiBold]{Raleway-ExtraLight}
     \\urlstyle{same}
 
     \\begin{document}

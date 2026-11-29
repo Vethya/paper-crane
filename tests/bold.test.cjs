@@ -134,3 +134,28 @@ test('toggleBold inserts an empty pair around the caret', () => {
     selectionEnd: 4
   })
 })
+
+test('templates 4 and 6 give their body font a bold face', () => {
+  const values = {
+    sections: ['work'],
+    basics: { name: 'Ada' },
+    work: [{ company: 'Acme', highlights: ['A **bold** word'] }]
+  }
+  const expected = {
+    4: 'BoldFont=Raleway-SemiBold]{Raleway-ExtraLight}',
+    6: 'BoldFont=CrimsonText-Bold, BoldItalicFont=CrimsonText-BoldItalic]{CrimsonText-Regular}'
+  }
+  for (const [template, font] of Object.entries(expected)) {
+    const { texDoc, opts } = getTemplateData({
+      ...values,
+      selectedTemplate: Number(template)
+    })
+    assert.ok(texDoc.includes(font), `template ${template} sets ${font}`)
+    assert.ok(texDoc.includes('\\textbf{bold}'))
+    const boldFile = font.match(/BoldFont=([\w-]+)/)[1]
+    assert.ok(
+      opts.fonts.some((path) => path.includes(boldFile)),
+      `template ${template} ships ${boldFile}`
+    )
+  }
+})
