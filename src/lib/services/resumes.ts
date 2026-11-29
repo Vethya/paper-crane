@@ -2,7 +2,11 @@ import type { z } from 'zod'
 import { connectDB } from '@/db'
 import { Resume } from '@/db/models/resume'
 import type { CreateResumeSchema, UpdateResumeSchema } from '@/lib/apiSchemas'
-import { newerWriteFilter, parseWriter } from '@/lib/contentWriter'
+import {
+  newerWriteFilter,
+  parseWriter,
+  type ContentWriter
+} from '@/lib/contentWriter'
 
 export async function listResumes(userId: string) {
   await connectDB()
@@ -39,6 +43,43 @@ export async function createResume(
   return { _id: resume._id, title: resume.title }
 }
 
+// Version 0 also matches documents saved before this field existed.
+function versionClause(baseVersion: number) {
+  if (baseVersion === 0)
+    return { $or: [{ version: 0 }, { version: { $exists: false } }] }
+  return { version: baseVersion }
+}
+
+function updateFilter(
+  userId: string,
+  id: string,
+  writer: ContentWriter | null,
+  baseVersion: number | undefined
+) {
+  const idFilter = { _id: id, userId }
+  const writerClause = writer ? newerWriteFilter(writer) : null
+  const versionMatch =
+    baseVersion === undefined ? null : versionClause(baseVersion)
+  if (writerClause && versionMatch)
+    return { ...idFilter, $and: [writerClause, versionMatch] }
+  if (writerClause) return { ...idFilter, ...writerClause }
+  if (versionMatch) return { ...idFilter, ...versionMatch }
+  return idFilter
+}
+
+function storedVersion(resume: { version?: number }) {
+  return typeof resume.version === 'number' ? resume.version : 0
+}
+
+function newerSaveWon(
+  stored: { id: string; revision: number } | undefined,
+  writer: ContentWriter
+) {
+  return (
+    !!stored && stored.id === writer.id && stored.revision >= writer.revision
+  )
+}
+
 export async function updateResume(
   userId: string,
   id: string,
@@ -47,22 +88,45 @@ export async function updateResume(
   await connectDB()
   const writer = input.content ? parseWriter(input.writer) : null
   const resume = await Resume.findOneAndUpdate(
-    { _id: id, userId, ...(writer && newerWriteFilter(writer)) },
+    updateFilter(userId, id, writer, input.baseVersion),
     {
       $set: {
         ...(input.content && { content: input.content }),
         ...(writer && { contentWriter: writer }),
         ...(input.title && { title: input.title }),
         ...(input.tags && { tags: input.tags })
-      }
+      },
+      // Only content saves bump the version. A content save never writes the
+      // title or tags, so their changes cannot be overwritten by a stale form.
+      ...(input.content && { $inc: { version: 1 } })
     },
     { new: true, select: { content: 0 } }
   ).lean()
 
   if (resume) return { status: 'ok' as const, resume }
-  // A newer save from the same page already landed, so ignore this one.
-  if (writer && (await Resume.exists({ _id: id, userId })))
+  return unmatched(userId, id, writer, input.baseVersion)
+}
+
+// A miss is: no such resume, a newer save from this same page, then a
+// version someone else advanced.
+async function unmatched(
+  userId: string,
+  id: string,
+  writer: ContentWriter | null,
+  baseVersion: number | undefined
+) {
+  if (baseVersion === undefined) {
+    if (writer && (await Resume.exists({ _id: id, userId })))
+      return { status: 'stale' as const }
+    return { status: 'not_found' as const }
+  }
+
+  const current = await Resume.findOne({ _id: id, userId }).lean()
+  if (!current) return { status: 'not_found' as const }
+  if (writer && newerSaveWon(current.contentWriter, writer))
     return { status: 'stale' as const }
+  const version = storedVersion(current)
+  if (version !== baseVersion) return { status: 'conflict' as const, version }
   return { status: 'not_found' as const }
 }
 

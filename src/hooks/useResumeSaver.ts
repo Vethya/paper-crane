@@ -6,7 +6,11 @@ import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { saveResume, trackResumeWork } from '@/lib/resumeCache'
 import { useSetAtom } from 'jotai'
 import { saveStateAtom } from '@/atoms/saveState'
-import { createAutoSaver, type AutoSaver } from '@/lib/autoSaver'
+import {
+  createAutoSaver,
+  type AutoSaver,
+  type SaveResult
+} from '@/lib/autoSaver'
 
 export function usePatchResume() {
   const client = useQueryClient()
@@ -25,7 +29,11 @@ export function usePatchResume() {
 // resumes flushes it instead of dropping the debounced edit.
 export function useResumeSaver(
   resumeId: string | null,
-  save: (resumeId: string, snapshot: string, revision: number) => Promise<void>,
+  save: (
+    resumeId: string,
+    snapshot: string,
+    revision: number
+  ) => Promise<SaveResult>,
   baseline?: string
 ) {
   const client = useQueryClient()

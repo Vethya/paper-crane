@@ -8,6 +8,8 @@ export interface IResume extends Document {
   content: FormValues
   // The page and revision of the last accepted content save.
   contentWriter?: { id: string; revision: number }
+  // Bumped on every accepted save. Missing on older documents, which means 0.
+  version: number
   templateId: string
   createdAt: Date
   updatedAt: Date
@@ -115,6 +117,7 @@ const ResumeSchema = new Schema<IResume>(
     contentWriter: {
       type: new Schema({ id: String, revision: Number }, { _id: false })
     },
+    version: { type: Number, default: 0 },
     templateId: { type: String, required: true }
   },
   { timestamps: true }
