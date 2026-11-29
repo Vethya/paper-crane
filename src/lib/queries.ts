@@ -13,6 +13,8 @@ export interface ResumeListItem {
 export interface SavedResume extends ResumeListItem {
   content: FormValues
   contentWriter?: { id: string; revision: number }
+  // Missing on resumes saved before versions existed. Treat that as 0.
+  version?: number
 }
 
 export interface TagItem {
