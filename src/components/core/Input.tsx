@@ -1,6 +1,7 @@
 import { InputHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import { FieldPath, useFormContext } from 'react-hook-form'
 import { FormValues } from '../../types'
+import { onBoldKeyDown } from '../../lib/toggleBold'
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
@@ -43,9 +44,29 @@ export function Input({ name, ...inputProps }: InputProps) {
 export interface TextareaProps
   extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   name: FieldPath<FormValues>
+  boldShortcut?: boolean
 }
 
-export function Textarea({ name, ...textareaProps }: TextareaProps) {
+export function Textarea({
+  name,
+  boldShortcut = false,
+  onKeyDown,
+  ...textareaProps
+}: TextareaProps) {
   const formContext = useFormContext<FormValues>()
-  return <StyledTextarea {...textareaProps} {...formContext.register(name)} />
+  const field = formContext.register(name)
+  return (
+    <StyledTextarea
+      {...textareaProps}
+      {...field}
+      onKeyDown={
+        boldShortcut
+          ? (event) => {
+              onKeyDown?.(event)
+              onBoldKeyDown(event, field.onChange)
+            }
+          : onKeyDown
+      }
+    />
+  )
 }
