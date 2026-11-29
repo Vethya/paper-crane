@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { ApiError, queryKeys, resumeQuery, type SavedResume } from './queries'
+import { noteAcceptedVersion } from './resumeVersion'
 
 // Saves can outlive the editor. Reopening waits for them before reading.
 const writes = new WeakMap<QueryClient, Map<string, Set<Promise<unknown>>>>()
@@ -36,12 +37,22 @@ export async function loadResume(
   })
 }
 
+async function rejectedConflict(response: Response) {
+  if (response.status !== 409) return false
+  try {
+    const failed = await response.json()
+    return failed?.conflict === true
+  } catch {
+    return false
+  }
+}
+
 export function saveResume(
   client: QueryClient,
   account: string,
   id: string,
   body: string
-): Promise<boolean> {
+): Promise<boolean | 'conflict'> {
   const key = queryKeys.resume(account, id)
   const operation = (async () => {
     await client.cancelQueries({ queryKey: key, exact: true })
@@ -52,10 +63,15 @@ export function saveResume(
       body,
       keepalive: new TextEncoder().encode(body).length < 60_000
     })
-    if (!response.ok) throw new ApiError(response.status)
+    if (!response.ok) {
+      if (await rejectedConflict(response)) return 'conflict' as const
+      throw new ApiError(response.status)
+    }
     const saved = await response.json()
     if (saved.stale) return false
     const changes = JSON.parse(body)
+    if (changes.content !== undefined && typeof saved.version === 'number')
+      noteAcceptedVersion(id, saved.version)
     client.setQueryData<SavedResume>(key, (current) => {
       if (
         current?.contentWriter &&

@@ -45,6 +45,11 @@ export async function PATCH(
   if (result.status === 'stale') return NextResponse.json({ stale: true })
   if (result.status === 'not_found')
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  if (result.status === 'conflict')
+    return NextResponse.json(
+      { conflict: true, version: result.version },
+      { status: 409 }
+    )
 
   return NextResponse.json(result.resume)
 }

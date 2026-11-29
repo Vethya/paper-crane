@@ -160,6 +160,22 @@ test('reverting before the debounce cancels the save', async (t) => {
   assert.equal(statuses.at(-1), 'idle')
 })
 
+test('a conflict is not retried and stays unsaved', async (t) => {
+  let attempts = 0
+  const { saver, statuses } = setup(t, () => {
+    attempts++
+    return Promise.resolve('conflict')
+  })
+  saver.update('edited')
+  t.mock.timers.tick(2000)
+  await settle()
+  t.mock.timers.tick(60_000)
+  await settle()
+  assert.equal(attempts, 1)
+  assert.equal(statuses.at(-1), 'error')
+  assert.equal(saver.hasUnsavedChanges(), true)
+})
+
 test('a failed save is retried and then reports an error', async (t) => {
   let attempts = 0
   const { saver, statuses } = setup(t, () => {
