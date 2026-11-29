@@ -1,5 +1,6 @@
 import { McpServer, type McpRequestContext } from '@modelcontextprotocol/server'
 import { registerReadTools } from './readTools'
+import { registerWriteTools } from './writeTools'
 
 /**
  * Builds the MCP server for one request. The route verifies the access token
@@ -14,9 +15,10 @@ export function createPaperCraneServer({ authInfo }: McpRequestContext) {
     { name: 'paper-crane', title: 'Paper Crane', version: '1.0.0' },
     {
       instructions:
-        'Paper Crane stores LaTeX resumes. Use list_resumes to find a resume, then get_resume for its content. The user previews and exports PDFs in Paper Crane through the url each resume returns.'
+        'Paper Crane stores LaTeX resumes. Use list_resumes to find a resume, then get_resume for its content before changing it. Write tools change one part at a time and return a url where the user previews and exports the PDF. Delete a resume only when the user asks.'
     }
   )
   registerReadTools(server, userId)
+  registerWriteTools(server, userId)
   return server
 }

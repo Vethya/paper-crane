@@ -229,6 +229,115 @@ test('a miss is not_found, then same-page stale, then a version conflict', async
   })
 })
 
+test('updateResumeSection sets one content path and bumps version', async () => {
+  const { resumes, Resume } = harness()
+  const work = [{ company: 'Acme' }]
+  Resume.queue('findOneAndUpdate', { title: 'CV', version: 2 })
+  const updated = await resumes.updateResumeSection(
+    'user-1',
+    'id-1',
+    'work',
+    work
+  )
+  assert.deepEqual(updated, {
+    status: 'ok',
+    resume: { title: 'CV', version: 2 }
+  })
+  assert.deepEqual(Resume.calls[0].filter, { _id: 'id-1', userId: 'user-1' })
+  assert.deepEqual(Resume.calls[0].update.$set, { 'content.work': work })
+  assert.deepEqual(Resume.calls[0].update.$inc, { version: 1 })
+  assert.equal(Resume.calls[0].options.select.content, 0)
+  assertOwned(Resume.calls)
+
+  const missing = harness()
+  assert.deepEqual(
+    await missing.resumes.updateResumeSection('user-1', 'id-1', 'basics', {
+      name: 'Ada'
+    }),
+    { status: 'not_found' }
+  )
+  assert.deepEqual(missing.Resume.calls[0].update.$set, {
+    'content.basics': { name: 'Ada' }
+  })
+  assert.deepEqual(missing.Resume.calls[0].update.$inc, { version: 1 })
+  assertOwned(missing.Resume.calls)
+})
+
+test('updateResumeFields dots content keys and leaves version for metadata', async () => {
+  const { resumes, Resume } = harness()
+  Resume.queue('findOneAndUpdate', { title: 'CV', version: 4 })
+  await resumes.updateResumeFields('user-1', 'id-1', {
+    title: 'CV',
+    tags: ['eng'],
+    sections: ['profile', 'work'],
+    selectedTemplate: 4,
+    headings: { work: 'Jobs', skills: null }
+  })
+  assert.deepEqual(Resume.calls[0].filter, { _id: 'id-1', userId: 'user-1' })
+  assert.deepEqual(Resume.calls[0].update.$set, {
+    title: 'CV',
+    tags: ['eng'],
+    'content.sections': ['profile', 'work'],
+    'content.selectedTemplate': 4,
+    'content.headings.work': 'Jobs',
+    'content.headings.skills': null
+  })
+  assert.deepEqual(Resume.calls[0].update.$inc, { version: 1 })
+  assertOwned(Resume.calls)
+
+  const meta = harness()
+  meta.Resume.queue('findOneAndUpdate', { title: 'CV' })
+  await meta.resumes.updateResumeFields('user-1', 'id-1', {
+    title: 'CV',
+    tags: []
+  })
+  assert.deepEqual(meta.Resume.calls[0].update, {
+    $set: { title: 'CV', tags: [] }
+  })
+  assert.equal(meta.Resume.calls[0].update.$inc, undefined)
+})
+
+test('duplicateResume copies tags and content into a new resume', async () => {
+  const { resumes, Resume } = harness()
+  const content = { sections: ['work'], basics: { name: 'Ada' } }
+  Resume.queue('findOne', {
+    title: 'CV',
+    tags: ['eng'],
+    templateId: '2',
+    content
+  })
+  const copy = await resumes.duplicateResume('user-1', 'id-1')
+  assert.deepEqual(copy, { _id: 'created', title: 'CV (copy)' })
+  assert.deepEqual(Resume.calls[0].filter, { _id: 'id-1', userId: 'user-1' })
+  assert.deepEqual(Resume.calls[1].doc, {
+    userId: 'user-1',
+    title: 'CV (copy)',
+    tags: ['eng'],
+    templateId: '2',
+    content
+  })
+  assertOwned(Resume.calls)
+
+  const named = harness()
+  named.Resume.queue('findOne', {
+    title: 'CV',
+    tags: [],
+    templateId: '1',
+    content
+  })
+  const custom = await named.resumes.duplicateResume('user-1', 'id-1', 'Alias')
+  assert.equal(custom.title, 'Alias')
+  assert.equal(named.Resume.calls[1].doc.title, 'Alias')
+
+  const missing = harness()
+  assert.equal(await missing.resumes.duplicateResume('user-1', 'gone'), null)
+  assert.equal(
+    missing.Resume.calls.some((call) => call.op === 'create'),
+    false
+  )
+  assertOwned(missing.Resume.calls)
+})
+
 test('new resumes default version to 0', () => {
   const { Resume } = load(join(__dirname, '../src/db/models/resume.ts'), {})
   assert.equal(Resume.schema.path('version').options.default, 0)
