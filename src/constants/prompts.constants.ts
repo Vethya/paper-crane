@@ -46,6 +46,7 @@ Return a JSON object matching the schema exactly. Three operation types:
 - **Keep it truthful** — enhance phrasing, never fabricate companies or roles.
 - **keywords fields** — always output the complete new keywords array (not a diff). The key is always \`"newValue"\` — never use \`"keywords"\` as a key, even when the fieldPath contains the word "keywords". Example: \`{ "type": "set", "fieldPath": "projects.1.keywords", "newValue": ["React", "Node.js"], "reason": "..." }\`.
 - **highlights** — edit individual highlight lines at their exact index (work.N.highlights.M), or append new highlights.
+- **Bold** — work highlights, project descriptions, and award summaries support bold via double asterisks (\`**like this**\`). Preserve markers already in the text, use bold sparingly for a key metric or technology, and never in any other field.
 - **New entries** — use "append" for work/education/projects/awards; use "appendSkill" for a new skill category. Only add new entries when they genuinely strengthen the application.
 - **Removals** — use "remove" only when an entry actively hurts the application (e.g. a role in a completely unrelated field for a senior specialist position). When in doubt, keep the entry and improve it with "set" instead.
 

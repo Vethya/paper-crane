@@ -235,6 +235,8 @@ function template6(values: FormValues) {
     \\usepackage[english]{babel}
     \\usepackage[hidelinks]{hyperref}
     \\input{minimal-resume-config}
+    % The style sets no bold body font, so \\textbf fell back to Regular.
+    \\setmainfont[Path=fonts/, ItalicFont=CrimsonText-Italic, BoldFont=CrimsonText-Bold, BoldItalicFont=CrimsonText-BoldItalic]{CrimsonText-Regular}
     \\begin{document}
     ${values.sections
       .map((section) => {

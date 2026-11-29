@@ -6,6 +6,7 @@ import { useAtom, useAtomValue } from 'jotai'
 import { MdClose, MdDragIndicator } from 'react-icons/md'
 import { EditReviewActions } from '../../../core/EditReviewActions'
 import { Textarea } from '../../../core/Input'
+import { BoldHint } from '../../../core/BoldHint'
 import { FormInput } from '../../../core/FormInput'
 import { IconButton } from '../../../core/Button'
 import {
@@ -236,6 +237,7 @@ export default function Highlights({
                     placeholder={placeholder}
                     rows={2}
                     className="min-h-16 min-w-0"
+                    boldShortcut
                   />
                 </div>
                 {edit && (
@@ -262,6 +264,7 @@ export default function Highlights({
           onSubmit={append}
         />
       </div>
+      <BoldHint />
     </div>
   )
 }
