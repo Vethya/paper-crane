@@ -147,6 +147,8 @@ function KeywordChip({
   const inputRef = useRef<HTMLInputElement>(null)
   const textRef = useRef<HTMLButtonElement>(null)
   const refocus = useRef(false)
+  // Enter or Escape unmounts the input, which can also fire its blur.
+  const finished = useRef(false)
   const editing = draft !== null
 
   useEffect(() => {
@@ -160,11 +162,14 @@ function KeywordChip({
   }, [editing])
 
   function startEditing() {
-    if (editable) setDraft(value)
+    if (!editable) return
+    finished.current = false
+    setDraft(value)
   }
 
   function finish(save: boolean, returnFocus: boolean) {
-    if (draft === null) return
+    if (draft === null || finished.current) return
+    finished.current = true
     const next = draft.trim()
     setDraft(null)
     if (save && next && next !== value) onChange(next, returnFocus)
