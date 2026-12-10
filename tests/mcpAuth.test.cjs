@@ -77,7 +77,10 @@ test('the MCP route loads the auth stack only for requests with credentials', ()
 
 test('protected resource metadata names the MCP resource and its issuer', async () => {
   const response = protectedResourceMetadata('https://app.test')
-  assert.equal(response.headers.get('cache-control'), 'public, max-age=15')
+  assert.equal(
+    response.headers.get('cache-control'),
+    'public, s-maxage=3600, stale-while-revalidate=86400'
+  )
   assert.deepEqual(await response.json(), {
     resource: 'https://app.test/api/mcp',
     authorization_servers: ['https://app.test/api/auth'],

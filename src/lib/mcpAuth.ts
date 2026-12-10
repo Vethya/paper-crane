@@ -2,6 +2,15 @@
 
 export const MCP_SCOPES = ['resumes:read', 'resumes:write'] as const
 
+/**
+ * Discovery documents only change on a redeploy, and each deploy has its own
+ * CDN cache. s-maxage lets Vercel's edge answer them without starting a cold
+ * function, and stale-while-revalidate serves an expired copy while it fetches
+ * a fresh one, so Claude's connector check never waits for a cold start.
+ */
+export const METADATA_CACHE_CONTROL =
+  'public, s-maxage=3600, stale-while-revalidate=86400'
+
 /** The MCP endpoint URL that every access token is bound to. */
 export function mcpResourceUrl(baseUrl: string) {
   return new URL('/api/mcp', baseUrl).toString()
@@ -47,7 +56,7 @@ export function protectedResourceMetadata(baseUrl: string) {
       bearer_methods_supported: ['header'],
       scopes_supported: [...MCP_SCOPES]
     },
-    { headers: { 'Cache-Control': 'public, max-age=15' } }
+    { headers: { 'Cache-Control': METADATA_CACHE_CONTROL } }
   )
 }
 
