@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { LoadingLabel } from '@/components/ui/loading-label'
 import { toast } from '@/components/ui/sonner'
+import { errorMessage } from '@/lib/errorMessage'
 
 interface ImportResumeDialogProps {
   children: React.ReactNode
@@ -111,7 +112,7 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
       setOpeningGenerator(true)
       router.push(`/generator?id=${_id}`)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Something went wrong')
+      toast.error(errorMessage(err, 'Something went wrong'))
     } finally {
       setLoading(false)
     }

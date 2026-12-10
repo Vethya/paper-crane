@@ -22,6 +22,7 @@ import {
 import type { FormValues } from '@/types'
 import { LoadingLabel } from '@/components/ui/loading-label'
 import { toast } from '@/components/ui/sonner'
+import { errorMessage } from '@/lib/errorMessage'
 
 interface ComponentEditorDialogProps {
   component?: ResumeComponent | null
@@ -74,9 +75,7 @@ export function ComponentEditorDialog({
       await onSave(content)
       onOpenChange(false)
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : 'Unable to save component.'
-      )
+      toast.error(errorMessage(err, 'Unable to save component.'))
     } finally {
       setSaving(false)
     }
