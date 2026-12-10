@@ -84,3 +84,16 @@ export const IgnoresNonFiles: Story = {
     ).toBeNull()
   }
 }
+
+// With a dialog already open, a file drag shows no overlay.
+export const DialogOpen: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    const body = within(document.body)
+    await userEvent.click(body.getByRole('button', { name: 'Import' }))
+    await body.findByRole('dialog')
+    const file = new File(['{}'], 'other.json', { type: 'application/json' })
+    canvasElement.dispatchEvent(fileDrag('dragenter', file))
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    await expect(body.queryByText('Drop to import your resume')).toBeNull()
+  }
+}

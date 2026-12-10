@@ -8,6 +8,12 @@ function hasFiles(event: DragEvent) {
   return event.dataTransfer?.types.includes('Files') ?? false
 }
 
+// An open dialog (create, import, delete) owns the screen. The import dialog
+// has its own drop zone.
+function dialogOpen() {
+  return !!document.querySelector('[role="dialog"][data-state="open"]')
+}
+
 // Lets the user drop a file anywhere on the page. While a file is dragged
 // over the window, a full-page overlay says that dropping it will import it.
 export function ResumeFileDrop({ onFile }: { onFile: (file: File) => void }) {
@@ -27,7 +33,7 @@ export function ResumeFileDrop({ onFile }: { onFile: (file: File) => void }) {
     function enter(event: DragEvent) {
       if (!hasFiles(event)) return
       depth++
-      setActive(true)
+      if (!dialogOpen()) setActive(true)
     }
     function over(event: DragEvent) {
       if (!hasFiles(event)) return
@@ -45,7 +51,9 @@ export function ResumeFileDrop({ onFile }: { onFile: (file: File) => void }) {
       setActive(false)
       // The import dialog's own drop zone already handled this drop.
       if (event.defaultPrevented) return
+      // Stop the browser from opening the file in place of the page.
       event.preventDefault()
+      if (dialogOpen()) return
       const file = event.dataTransfer?.files[0]
       if (file) onFileRef.current(file)
     }
