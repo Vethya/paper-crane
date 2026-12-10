@@ -84,7 +84,6 @@ function GeneratorContent() {
   const [componentsType, setComponentsType] =
     useState<ResumeComponentType>('work')
   const [isDesktopLayout, setIsDesktopLayout] = useState(false)
-  const previewRef = useRef<HTMLDivElement>(null)
   const resumeId = searchParams.get('id')
   const { data: session, isPending } = authClient.useSession()
   const showRedirectDialog = !isPending && !!session && !resumeId
@@ -209,7 +208,6 @@ function GeneratorContent() {
           </div>
 
           <div
-            ref={previewRef}
             className={`flex flex-col rounded-app-panel border border-app-border bg-app-surface ${isDesktopLayout ? 'min-h-0' : 'min-h-[70svh]'}`}
           >
             {isDesktopLayout && componentsOpen && resumeId ? (
