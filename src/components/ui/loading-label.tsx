@@ -17,7 +17,9 @@ export function LoadingLabel({
   className
 }: LoadingLabelProps) {
   return (
-    <span className={cn('inline-grid place-items-center', className)}>
+    <span
+      className={cn('inline-grid place-items-center gap-[inherit]', className)}
+    >
       <span
         className={cn(
           'col-start-1 row-start-1 inline-flex items-center gap-[inherit] transition-opacity duration-150',
