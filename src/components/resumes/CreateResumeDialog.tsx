@@ -45,8 +45,8 @@ export function CreateResumeDialog({ children }: CreateResumeDialogProps) {
         body: JSON.stringify({ title })
       })
       if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error ?? 'Failed to create resume')
+        const data = await res.json().catch(() => null)
+        throw new Error(data?.error ?? 'Failed to create resume')
       }
       const { _id } = await res.json()
       void client.invalidateQueries({ queryKey: queryKeys.resumes(account) })

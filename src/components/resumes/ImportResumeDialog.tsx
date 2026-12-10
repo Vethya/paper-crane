@@ -103,8 +103,8 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
         body: JSON.stringify({ title: title.trim(), content: parsedContent })
       })
       if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error ?? 'Failed to import resume')
+        const data = await res.json().catch(() => null)
+        throw new Error(data?.error ?? 'Failed to import resume')
       }
       const { _id } = await res.json()
       void client.invalidateQueries({ queryKey: queryKeys.resumes(account) })
