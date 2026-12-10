@@ -23,7 +23,7 @@ export const Saving: Story = {
 export const Error: Story = { args: { state: 'error' } }
 export const Reviewing: Story = { args: { state: 'saving', reviewing: true } }
 
-const sequence: SaveState[] = ['pending', 'saving', 'saved']
+const sequence: SaveState[] = ['pending', 'saving', 'saved', 'idle']
 
 function SaveCycle() {
   const [step, setStep] = useState(0)
@@ -38,7 +38,7 @@ function SaveCycle() {
   )
 }
 
-// Saving shows a spinner, then the check mark fades out on its own.
+// Saving shows a spinner, then a check mark that fades out at idle.
 export const SaveCycleStory: Story = {
   name: 'Save cycle',
   render: () => <SaveCycle />,
@@ -50,9 +50,9 @@ export const SaveCycleStory: Story = {
     await waitFor(() =>
       expect(canvas.getByRole('status')).toHaveTextContent('Saved')
     )
-    await waitFor(
-      () => expect(canvas.getByRole('status')).toHaveTextContent(''),
-      { timeout: 3000 }
+    await userEvent.click(next)
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toHaveTextContent('')
     )
   }
 }

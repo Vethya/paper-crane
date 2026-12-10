@@ -1,12 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, LoaderCircle } from 'lucide-react'
 import type { SaveState } from '@/atoms/saveState'
-
-// How long the check mark stays after a save before it fades out.
-const SAVED_VISIBLE_MS = 1500
 
 const fade = {
   initial: { opacity: 0, scale: 0.8 },
@@ -15,22 +11,8 @@ const fade = {
   transition: { duration: 0.2, ease: 'easeOut' }
 } as const
 
-// True while `on` is true, but only for `ms` after it last turned on.
-function useFlash(on: boolean, ms: number) {
-  const [expired, setExpired] = useState(false)
-  const [wasOn, setWasOn] = useState(on)
-  if (on !== wasOn) {
-    setWasOn(on)
-    setExpired(false)
-  }
-  useEffect(() => {
-    if (!on) return
-    const timer = setTimeout(() => setExpired(true), ms)
-    return () => clearTimeout(timer)
-  }, [on, ms])
-  return on && !expired
-}
-
+// The autosaver turns 'saved' back into 'idle' after a short delay, which
+// fades the check mark out.
 export function SaveStatus({
   state,
   reviewing
@@ -38,8 +20,6 @@ export function SaveStatus({
   state: SaveState
   reviewing: boolean
 }) {
-  const showSaved = useFlash(state === 'saved', SAVED_VISIBLE_MS)
-
   if (reviewing)
     return (
       <span className="review-accent-text text-xs">
@@ -64,7 +44,7 @@ export function SaveStatus({
             <span className="sr-only">Saving</span>
           </motion.span>
         )}
-        {showSaved && (
+        {state === 'saved' && (
           <motion.span key="saved" className="absolute" {...fade}>
             <Check aria-hidden="true" className="h-3.5 w-3.5" />
             <span className="sr-only">Saved</span>
