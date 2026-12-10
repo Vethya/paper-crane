@@ -33,6 +33,24 @@ export function mcpChallenge(baseUrl: string) {
   )
 }
 
+/**
+ * RFC 9728 protected resource metadata for /api/mcp. It only depends on the
+ * base URL, so it is built here without loading Better Auth, which would add
+ * a cold start to the second request Claude makes while checking the server.
+ * DPoP is not advertised, so clients send plain bearer tokens.
+ */
+export function protectedResourceMetadata(baseUrl: string) {
+  return Response.json(
+    {
+      resource: mcpResourceUrl(baseUrl),
+      authorization_servers: [new URL('/api/auth', baseUrl).href],
+      bearer_methods_supported: ['header'],
+      scopes_supported: [...MCP_SCOPES]
+    },
+    { headers: { 'Cache-Control': 'public, max-age=15' } }
+  )
+}
+
 /** What each scope lets the client do, as shown on the consent page. */
 export const SCOPE_DESCRIPTIONS: Record<string, string> = {
   openid: 'Confirm who you are',
