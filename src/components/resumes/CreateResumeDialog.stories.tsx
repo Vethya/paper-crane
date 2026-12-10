@@ -28,10 +28,15 @@ const meta = {
     await context.userEvent.click(
       dialog.getByRole('button', { name: 'Create' })
     )
-    if (context.parameters.apiError)
+    if (context.parameters.apiError) {
       await waitFor(() =>
         expect(dialog.getByText('Failed to create resume')).toBeVisible()
       )
+      // Clicking the toast must not close the dialog behind it.
+      await context.userEvent.click(dialog.getByText('Failed to create resume'))
+      await expect(dialog.getByRole('dialog')).toBeVisible()
+      await expect(dialog.getByRole('textbox')).toHaveValue('Frontend Engineer')
+    }
   }
 } satisfies Meta<typeof CreateResumeDialog>
 export default meta

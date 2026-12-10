@@ -8,6 +8,8 @@ export function Toaster() {
   return (
     <Sonner
       theme="dark"
+      // Radix modals set pointer-events: none on <body>; keep toasts clickable.
+      style={{ pointerEvents: 'auto' }}
       toastOptions={{
         classNames: {
           toast:
