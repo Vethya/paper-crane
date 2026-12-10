@@ -18,9 +18,12 @@ function load(filename) {
   return module.exports
 }
 
-const { mcpResourceUrl, describeScopes, mcpChallenge } = load(
-  join(__dirname, '../src/lib/mcpAuth.ts')
-)
+const {
+  mcpResourceUrl,
+  describeScopes,
+  mcpChallenge,
+  protectedResourceMetadata
+} = load(join(__dirname, '../src/lib/mcpAuth.ts'))
 
 test('the MCP resource is /api/mcp on the app origin', () => {
   assert.equal(
@@ -70,4 +73,15 @@ test('the MCP route loads the auth stack only for requests with credentials', ()
     /^import .*(@\/lib\/auth|@better-auth|@modelcontextprotocol)/m
   )
   assert.match(source, /import\('@\/lib\/mcp\/handler'\)/)
+})
+
+test('protected resource metadata names the MCP resource and its issuer', async () => {
+  const response = protectedResourceMetadata('https://app.test')
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=15')
+  assert.deepEqual(await response.json(), {
+    resource: 'https://app.test/api/mcp',
+    authorization_servers: ['https://app.test/api/auth'],
+    bearer_methods_supported: ['header'],
+    scopes_supported: ['resumes:read', 'resumes:write']
+  })
 })

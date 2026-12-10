@@ -1,5 +1,6 @@
-import { auth } from '@/lib/auth'
+import { env } from '@/env'
+import { protectedResourceMetadata } from '@/lib/mcpAuth'
 
-// RFC 9728 metadata for the /api/mcp resource. The mcp() plugin builds it when
-// Better Auth sees this path, so pass the request through unchanged.
-export const GET = (request: Request) => auth.handler(request)
+// RFC 9728 metadata for the /api/mcp resource, served without loading Better
+// Auth so a cold start does not slow down Claude's connector check.
+export const GET = () => protectedResourceMetadata(env.BETTER_AUTH_URL)
