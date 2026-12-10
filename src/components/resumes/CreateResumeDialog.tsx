@@ -16,6 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { LoadingLabel } from '@/components/ui/loading-label'
+import { toast } from '@/components/ui/sonner'
 
 interface CreateResumeDialogProps {
   children: React.ReactNode
@@ -52,7 +53,7 @@ export function CreateResumeDialog({ children }: CreateResumeDialogProps) {
       setOpen(false)
       router.push(`/generator?id=${_id}`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong')
+      toast.error(err instanceof Error ? err.message : 'Something went wrong')
     } finally {
       setLoading(false)
     }

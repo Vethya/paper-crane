@@ -1,12 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, within } from 'storybook/test'
+import { expect, waitFor, within } from 'storybook/test'
 import { openDialog } from '@/stories/openDialog'
+import { Toaster, toast } from '@/components/ui/sonner'
 import { CreateResumeDialog } from './CreateResumeDialog'
 
 const meta = {
   component: CreateResumeDialog,
   tags: ['autodocs'],
   args: { children: <button>New resume</button> },
+  decorators: [
+    (Story) => (
+      <>
+        <Story />
+        <Toaster />
+      </>
+    )
+  ],
+  beforeEach: () => () => toast.dismiss(),
   play: async (context) => {
     await openDialog(context)
     if (!context.parameters.submit) return
@@ -19,9 +29,9 @@ const meta = {
       dialog.getByRole('button', { name: 'Create' })
     )
     if (context.parameters.apiError)
-      await expect(
-        dialog.findByText('Failed to create resume')
-      ).resolves.toBeVisible()
+      await waitFor(() =>
+        expect(dialog.getByText('Failed to create resume')).toBeVisible()
+      )
   }
 } satisfies Meta<typeof CreateResumeDialog>
 export default meta
