@@ -130,10 +130,6 @@ function GeneratorContent() {
     })
   }, [activeSection])
 
-  const closeComponents = useCallback(() => {
-    setComponentsOpen(false)
-  }, [])
-
   useEffect(() => {
     setAgentResumeId(resumeId)
   }, [resumeId, setAgentResumeId])
@@ -209,7 +205,6 @@ function GeneratorContent() {
             <Form
               activeSection={activeSection}
               formId={isDesktopLayout ? 'resume-form-desktop' : 'resume-form'}
-              onMake={closeComponents}
             />
           </div>
 

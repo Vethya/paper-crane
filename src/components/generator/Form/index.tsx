@@ -65,7 +65,6 @@ interface FormProps {
   className?: string
   activeSection?: string
   formId?: string
-  onMake?: () => void
   controlsExternalUpdates?: boolean
 }
 
@@ -73,7 +72,6 @@ export function Form({
   className,
   activeSection = 'basics',
   formId = 'resume-form',
-  onMake,
   controlsExternalUpdates = true
 }: FormProps) {
   const searchParams = useSearchParams()
@@ -329,12 +327,11 @@ export function Form({
 
   const handleFormSubmit = useCallback(async () => {
     if (!owner.ready) return
-    onMake?.()
 
     const formValues = prepareResumeBuild(formContext.getValues(), pendingEdits)
 
     await generateAndSetResume(formValues, undefined, true)
-  }, [formContext, generateAndSetResume, onMake, pendingEdits, owner])
+  }, [formContext, generateAndSetResume, pendingEdits, owner])
 
   // Restoring changes the form, so autosave saves the restored content.
   function restoreDraft() {
