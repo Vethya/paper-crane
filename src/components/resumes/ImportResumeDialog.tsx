@@ -7,7 +7,6 @@ import { queryKeys } from '@/lib/queries'
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FiUpload } from 'react-icons/fi'
-import { Loader2 } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -17,6 +16,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { LoadingLabel } from '@/components/ui/loading-label'
 
 interface ImportResumeDialogProps {
   children: React.ReactNode
@@ -211,14 +211,10 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
             <button
               onClick={handleImport}
               disabled={isBusy || !parsedContent || !title.trim()}
+              aria-busy={isBusy}
               className="inline-flex items-center justify-center gap-2 rounded-app-button border border-white/90 bg-white px-4 py-2 text-sm font-medium text-app-background transition hover:bg-app-primaryHover disabled:opacity-50"
             >
-              {isBusy && <Loader2 className="h-4 w-4 animate-spin" />}
-              {openingGenerator
-                ? 'Opening generator…'
-                : loading
-                  ? 'Importing…'
-                  : 'Import'}
+              <LoadingLabel loading={isBusy}>Import</LoadingLabel>
             </button>
           </DialogFooter>
         </DialogContent>
