@@ -10,7 +10,7 @@ interface LoadingLabelProps {
 
 // Swaps a button's label for a spinner without changing the button's size:
 // the label stays in the layout (and the accessibility tree) at zero opacity
-// while the spinner sits on top of it.
+// while the spinner sits on top of it. Screen readers also hear "Loading".
 export function LoadingLabel({
   loading,
   children,
@@ -35,6 +35,7 @@ export function LoadingLabel({
           !loading && 'opacity-0'
         )}
       />
+      {loading && <span className="sr-only">Loading</span>}
     </span>
   )
 }
