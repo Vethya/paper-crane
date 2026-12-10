@@ -34,6 +34,8 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
 
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
+  // Whether the user typed the title. Until then, each loaded file renames it.
+  const [titleEdited, setTitleEdited] = useState(false)
   const [parsedContent, setParsedContent] = useState<object | null>(null)
   const [fileName, setFileName] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -44,6 +46,7 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
 
   function reset() {
     setTitle('')
+    setTitleEdited(false)
     setParsedContent(null)
     setFileName(null)
     setDragging(false)
@@ -72,7 +75,7 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
         setError(null)
         // Pre-fill the title from the file name, unless the user typed one.
         const name = file.name.replace(JSON_FILE, '').trim()
-        if (name && !title) setTitle(name)
+        if (name && !titleEdited) setTitle(name)
       } catch {
         setError('Invalid JSON file.')
         setParsedContent(null)
@@ -197,7 +200,10 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
                   id="import-title"
                   placeholder="e.g. Software Engineer – Google"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => {
+                    setTitle(e.target.value)
+                    setTitleEdited(true)
+                  }}
                   onKeyDown={(e) => e.key === 'Enter' && handleImport()}
                   disabled={isBusy}
                   autoFocus
