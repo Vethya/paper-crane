@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { queryKeys } from '@/lib/queries'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FiUpload } from 'react-icons/fi'
 import {
@@ -24,9 +24,17 @@ const JSON_FILE = /\.json$/i
 
 interface ImportResumeDialogProps {
   children: React.ReactNode
+  // A file dropped somewhere else on the page. The dialog opens and loads it,
+  // then calls onDroppedFileHandled so the parent can clear it.
+  droppedFile?: File | null
+  onDroppedFileHandled?: () => void
 }
 
-export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
+export function ImportResumeDialog({
+  children,
+  droppedFile,
+  onDroppedFileHandled
+}: ImportResumeDialogProps) {
   const router = useRouter()
   const client = useQueryClient()
   const account = useQueryAccount()
@@ -84,6 +92,19 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
     }
     reader.readAsText(file)
   }
+
+  const processFileRef = useRef(processFile)
+  useEffect(() => {
+    processFileRef.current = processFile
+  })
+
+  useEffect(() => {
+    if (!droppedFile) return
+    onDroppedFileHandled?.()
+    if (isBusy) return
+    setOpen(true)
+    processFileRef.current(droppedFile)
+  }, [droppedFile, onDroppedFileHandled, isBusy])
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
