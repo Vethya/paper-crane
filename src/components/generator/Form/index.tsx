@@ -20,7 +20,6 @@ import {
   resumeAtom,
   isLoadingResumeAtom,
   markBuiltAtom,
-  autoRenderAtom,
   resumeTitleAtom,
   loadedResumeIdAtom,
   resumeLoadErrorAtom
@@ -96,7 +95,6 @@ export function Form({
   const setResumeTitle = useSetAtom(resumeTitleAtom)
   const [loadedResumeId, setLoadedResumeId] = useAtom(loadedResumeIdAtom)
   const pendingEdits = useAtomValue(agentPendingEditsAtom)
-  const autoRender = useAtomValue(autoRenderAtom)
   const formContext = useForm<FormValues>({ defaultValues: initialFormValues })
   const [recovery, setRecovery] = useState<Recovery | null>(null)
   const scheduler = useMemo(() => createRenderScheduler({ compile: latex }), [])
@@ -274,11 +272,7 @@ export function Form({
     let revision = 0
     let timer: ReturnType<typeof setTimeout>
     const enabled = () =>
-      !cancelled &&
-      owner.ready &&
-      !document.hidden &&
-      !isLoadingResume &&
-      autoRender
+      !cancelled && owner.ready && !document.hidden && !isLoadingResume
     const changed = () => {
       const version = ++revision
       clearTimeout(timer)
@@ -319,7 +313,6 @@ export function Form({
   }, [
     formContext,
     pendingEdits,
-    autoRender,
     isLoadingResume,
     generateAndSetResume,
     resumeId,
