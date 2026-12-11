@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Node test harness. */
 const assert = require('node:assert/strict')
+const { join } = require('node:path')
 const { describe, test } = require('node:test')
 const {
   assertOwned,
   assertRoutesUseService,
   defaultContent,
   harness,
+  load,
   writer
 } = require('./serviceHarness.cjs')
 /* eslint-enable @typescript-eslint/no-require-imports */
@@ -113,4 +115,152 @@ describe('resumes', () => {
 
 test('resumes routes delegate to the service', () => {
   assertRoutesUseService('resumes')
+})
+
+const RESUME_ID = '64b7f0c2a1b2c3d4e5f60718'
+const content = { sections: ['work'] }
+const writerFilter = {
+  $or: [
+    { 'contentWriter.id': { $ne: 'page-1' } },
+    { 'contentWriter.revision': { $lt: 3 } }
+  ]
+}
+
+test('updateResume bumps version and matches the caller base version', async () => {
+  const { resumes, Resume } = harness()
+  Resume.queue('findOneAndUpdate', { title: 'CV', version: 4 })
+  const updated = await resumes.updateResume('user-1', 'id-1', {
+    content,
+    writer,
+    baseVersion: 3
+  })
+  assert.deepEqual(updated, {
+    status: 'ok',
+    resume: { title: 'CV', version: 4 }
+  })
+  assert.deepEqual(Resume.calls[0].update.$inc, { version: 1 })
+  assert.deepEqual(Resume.calls[0].update.$set, {
+    content,
+    contentWriter: writer
+  })
+  assert.deepEqual(Resume.calls[0].filter, {
+    _id: 'id-1',
+    userId: 'user-1',
+    $and: [writerFilter, { version: 3 }]
+  })
+  assertOwned(Resume.calls)
+
+  const titled = harness()
+  titled.Resume.queue('findOneAndUpdate', { title: 'CV', version: 1 })
+  await titled.resumes.updateResume('user-1', 'id-1', { title: 'CV' })
+  assert.equal(titled.Resume.calls[0].update.$inc, undefined)
+  assert.equal(titled.Resume.calls[0].filter.version, undefined)
+  assert.equal(titled.Resume.calls[0].filter.$or, undefined)
+  assert.equal(titled.Resume.calls[0].filter.$and, undefined)
+})
+
+test('version 0 also matches a resume with no version field', async () => {
+  const { resumes, Resume } = harness()
+  Resume.queue('findOneAndUpdate', { version: 1 })
+  await resumes.updateResume('user-1', 'id-1', {
+    content,
+    writer,
+    baseVersion: 0
+  })
+  assert.deepEqual(Resume.calls[0].filter, {
+    _id: 'id-1',
+    userId: 'user-1',
+    $and: [
+      writerFilter,
+      { $or: [{ version: 0 }, { version: { $exists: false } }] }
+    ]
+  })
+})
+
+test('a miss is not_found, then same-page stale, then a version conflict', async () => {
+  const input = { content, writer, baseVersion: 1 }
+
+  const missing = harness()
+  assert.deepEqual(
+    await missing.resumes.updateResume('user-1', 'id-1', input),
+    {
+      status: 'not_found'
+    }
+  )
+  assert.equal(missing.Resume.calls[1].op, 'findOne')
+  assert.equal(
+    missing.Resume.calls.some((call) => call.op === 'exists'),
+    false
+  )
+
+  const stale = harness()
+  stale.Resume.queue('findOne', {
+    contentWriter: { id: 'page-1', revision: 4 },
+    version: 9
+  })
+  assert.deepEqual(await stale.resumes.updateResume('user-1', 'id-1', input), {
+    status: 'stale'
+  })
+
+  const conflict = harness()
+  conflict.Resume.queue('findOne', {
+    contentWriter: { id: 'page-2', revision: 4 },
+    version: 9
+  })
+  assert.deepEqual(
+    await conflict.resumes.updateResume('user-1', 'id-1', input),
+    { status: 'conflict', version: 9 }
+  )
+
+  const unversioned = harness()
+  unversioned.Resume.queue('findOne', { title: 'CV' })
+  assert.deepEqual(
+    await unversioned.resumes.updateResume('user-1', 'id-1', input),
+    { status: 'conflict', version: 0 }
+  )
+
+  const raced = harness()
+  raced.Resume.queue('findOne', {
+    version: 1,
+    contentWriter: { id: 'page-2', revision: 1 }
+  })
+  assert.deepEqual(await raced.resumes.updateResume('user-1', 'id-1', input), {
+    status: 'not_found'
+  })
+})
+
+test('new resumes default version to 0', () => {
+  const { Resume } = load(join(__dirname, '../src/db/models/resume.ts'), {})
+  assert.equal(Resume.schema.path('version').options.default, 0)
+})
+
+test('PATCH maps a version conflict to 409', async () => {
+  let received
+  const { PATCH } = load(
+    join(__dirname, '../src/app/api/resumes/[id]/route.ts'),
+    {
+      '@/lib/auth': {
+        auth: {
+          api: { getSession: async () => ({ user: { id: 'user-1' } }) }
+        }
+      },
+      '@/lib/services/resumes': {
+        updateResume: async (_userId, _id, input) => {
+          received = input
+          return { status: 'conflict', version: 4 }
+        }
+      }
+    }
+  )
+  const response = await PATCH(
+    new Request(`http://localhost/api/resumes/${RESUME_ID}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: 'CV', baseVersion: 3 })
+    }),
+    { params: Promise.resolve({ id: RESUME_ID }) }
+  )
+  assert.equal(response.status, 409)
+  assert.deepEqual(await response.json(), { conflict: true, version: 4 })
+  assert.equal(received.baseVersion, 3)
 })

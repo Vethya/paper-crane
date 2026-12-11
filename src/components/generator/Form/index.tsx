@@ -6,6 +6,7 @@ import { isCancelledError, useQueryClient } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { authClient } from '@/db/auth-client'
 import { loadResume } from '@/lib/resumeCache'
+import { setResumeBaseVersion } from '@/lib/resumeVersion'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useAtom, useAtomValue, useSetAtom, useStore } from 'jotai'
 import { FormSkeleton } from '@/components/ui/skeleton'
@@ -204,6 +205,7 @@ export function Form({
           else clearDraft(browserStorage, resumeId)
           formContext.reset(content)
           setFormData(content)
+          setResumeBaseVersion(resumeId, data.version ?? 0)
           setLoadedResumeId(resumeId)
           setResumeTags(data.tags ?? [])
           setResumeTitle(data.title ?? '')
