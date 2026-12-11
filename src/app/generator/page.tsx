@@ -3,16 +3,14 @@
 import dynamic from 'next/dynamic'
 import { useRef, useState, Suspense, useEffect, useCallback } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useAtomValue, useSetAtom } from 'jotai'
+import { useSetAtom } from 'jotai'
 import { Form } from '../../components/generator/Form'
 import { Header } from '../../components/generator/Header'
 import {
   MobileNav,
-  RenderBadge,
   Sidebar,
   sectionLinks
 } from '../../components/generator/Sidebar'
-import { PrimaryButton } from '../../components/core/Button'
 import { ResumesRedirectDialog } from '../../components/generator/ResumesRedirectDialog'
 import { ComponentsPanel } from '../../components/generator/ComponentsPanel'
 import { authClient } from '../../db/auth-client'
@@ -20,9 +18,8 @@ import { agentResumeIdAtom } from '../../atoms/agentAtom'
 import { activeSectionSetterAtom } from '../../atoms/activeSection'
 import { Blocks } from 'lucide-react'
 import type { ResumeComponentType } from '@/lib/resumeComponents'
-import { useIsHydrated } from '@/hooks/useIsHydrated'
 import { useAiFeaturesEnabled } from '@/hooks/useAiFeaturesEnabled'
-import { resumeAtom, loadedResumeIdAtom } from '../../atoms/resume'
+import { resumeAtom } from '../../atoms/resume'
 import { FormSkeleton, PreviewSkeleton } from '@/components/ui/skeleton'
 import { hasPdfUrlViewers } from '../../lib/pdfBuffer'
 
@@ -81,16 +78,13 @@ function GeneratorContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
-  const isHydrated = useIsHydrated()
   const urlSection = getValidSection(searchParams.get('section'))
   const [activeSection, setActiveSection] = useState(urlSection)
   const [componentsOpen, setComponentsOpen] = useState(false)
   const [componentsType, setComponentsType] =
     useState<ResumeComponentType>('work')
   const [isDesktopLayout, setIsDesktopLayout] = useState(false)
-  const previewRef = useRef<HTMLDivElement>(null)
   const resumeId = searchParams.get('id')
-  const loadedResumeId = useAtomValue(loadedResumeIdAtom)
   const { data: session, isPending } = authClient.useSession()
   const showRedirectDialog = !isPending && !!session && !resumeId
   const setAgentResumeId = useSetAtom(agentResumeIdAtom)
@@ -134,10 +128,6 @@ function GeneratorContent() {
       return nextOpen
     })
   }, [activeSection])
-
-  const closeComponents = useCallback(() => {
-    setComponentsOpen(false)
-  }, [])
 
   useEffect(() => {
     setAgentResumeId(resumeId)
@@ -190,7 +180,6 @@ function GeneratorContent() {
                 onComponentsToggle={toggleComponents}
                 onSectionChange={changeActiveSection}
                 showComponents={!!resumeId && !!session}
-                formId="resume-form-desktop"
               />
             </div>
           ) : (
@@ -215,31 +204,10 @@ function GeneratorContent() {
             <Form
               activeSection={activeSection}
               formId={isDesktopLayout ? 'resume-form-desktop' : 'resume-form'}
-              onMake={closeComponents}
             />
           </div>
 
-          {!isDesktopLayout && (
-            <div className="flex justify-center">
-              <PrimaryButton
-                type="submit"
-                form="resume-form"
-                disabled={
-                  !isHydrated || (!!resumeId && loadedResumeId !== resumeId)
-                }
-                className="w-full"
-                onClick={() =>
-                  previewRef.current?.scrollIntoView({ behavior: 'smooth' })
-                }
-              >
-                Render
-                <RenderBadge />
-              </PrimaryButton>
-            </div>
-          )}
-
           <div
-            ref={previewRef}
             className={`flex flex-col rounded-app-panel border border-app-border bg-app-surface ${isDesktopLayout ? 'min-h-0' : 'min-h-[70svh]'}`}
           >
             {isDesktopLayout && componentsOpen && resumeId ? (

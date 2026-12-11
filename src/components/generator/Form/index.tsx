@@ -20,7 +20,6 @@ import {
   resumeAtom,
   isLoadingResumeAtom,
   markBuiltAtom,
-  autoRenderAtom,
   resumeTitleAtom,
   loadedResumeIdAtom,
   resumeLoadErrorAtom
@@ -66,7 +65,6 @@ interface FormProps {
   className?: string
   activeSection?: string
   formId?: string
-  onMake?: () => void
   controlsExternalUpdates?: boolean
 }
 
@@ -74,7 +72,6 @@ export function Form({
   className,
   activeSection = 'basics',
   formId = 'resume-form',
-  onMake,
   controlsExternalUpdates = true
 }: FormProps) {
   const searchParams = useSearchParams()
@@ -96,7 +93,6 @@ export function Form({
   const setResumeTitle = useSetAtom(resumeTitleAtom)
   const [loadedResumeId, setLoadedResumeId] = useAtom(loadedResumeIdAtom)
   const pendingEdits = useAtomValue(agentPendingEditsAtom)
-  const autoRender = useAtomValue(autoRenderAtom)
   const formContext = useForm<FormValues>({ defaultValues: initialFormValues })
   const [recovery, setRecovery] = useState<Recovery | null>(null)
   const scheduler = useMemo(() => createRenderScheduler({ compile: latex }), [])
@@ -274,11 +270,7 @@ export function Form({
     let revision = 0
     let timer: ReturnType<typeof setTimeout>
     const enabled = () =>
-      !cancelled &&
-      owner.ready &&
-      !document.hidden &&
-      !isLoadingResume &&
-      autoRender
+      !cancelled && owner.ready && !document.hidden && !isLoadingResume
     const changed = () => {
       const version = ++revision
       clearTimeout(timer)
@@ -319,7 +311,6 @@ export function Form({
   }, [
     formContext,
     pendingEdits,
-    autoRender,
     isLoadingResume,
     generateAndSetResume,
     resumeId,
@@ -336,12 +327,11 @@ export function Form({
 
   const handleFormSubmit = useCallback(async () => {
     if (!owner.ready) return
-    onMake?.()
 
     const formValues = prepareResumeBuild(formContext.getValues(), pendingEdits)
 
     await generateAndSetResume(formValues, undefined, true)
-  }, [formContext, generateAndSetResume, onMake, pendingEdits, owner])
+  }, [formContext, generateAndSetResume, pendingEdits, owner])
 
   // Restoring changes the form, so autosave saves the restored content.
   function restoreDraft() {
