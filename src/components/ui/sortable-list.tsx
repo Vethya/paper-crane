@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useRef,
   useState,
   type PointerEvent,
   type ReactNode
@@ -11,7 +12,8 @@ import {
   Reorder,
   useDragControls,
   useReducedMotion,
-  type DragControls
+  type DragControls,
+  type PanInfo
 } from 'framer-motion'
 import { GripVertical } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -43,6 +45,29 @@ interface SortableItemContext {
 }
 
 const ItemContext = createContext<SortableItemContext | null>(null)
+
+type Point = { x: number; y: number }
+
+// How a SortableGroup hears about its items' drags.
+interface DragEvents {
+  start: (id: string) => void
+  drag: (id: string, point: Point) => void
+  end: (id: string, point: Point) => void
+}
+
+const DragEventsContext = createContext<DragEvents | null>(null)
+
+// The drag state of the item this component sits in, if any.
+export function useSortableItem() {
+  const item = useContext(ItemContext)
+  return { dragging: item?.dragging ?? false }
+}
+
+// framer-motion gives page coordinates; hit tests need viewport ones.
+const viewportPoint = (info: PanInfo) => ({
+  x: info.point.x - window.scrollX,
+  y: info.point.y - window.scrollY
+})
 
 interface SortableListProps {
   ids: string[]
@@ -107,21 +132,84 @@ export function SortableList({
   )
 }
 
-function SortableItem({
+interface SortableGroupProps {
+  ids: string[]
+  // Called on every step of a drag, so the caller's own order stays live.
+  onMove: (from: number, to: number) => void
+  // The pointer position while an item is dragged.
+  onDragAt?: (id: string, point: Point) => void
+  // Called on release. Return true when something outside the list took the
+  // item: it then goes back to where the drag started.
+  onDropAt?: (id: string, point: Point) => boolean
+  children: ReactNode
+}
+
+// A sortable area for callers that render their own SortableItems, in ids
+// order, between other content. Unlike SortableList, it moves the caller's
+// items on each step of the drag, not once on drop.
+export function SortableGroup({
+  ids,
+  onMove,
+  onDragAt,
+  onDropAt,
+  children
+}: SortableGroupProps) {
+  const drag = useRef<{ id: string; start: number } | null>(null)
+
+  return (
+    <Reorder.Group
+      as="div"
+      axis="y"
+      values={ids}
+      onReorder={(next) => {
+        const id = drag.current?.id
+        const from = id ? ids.indexOf(id) : -1
+        const to = id ? next.indexOf(id) : -1
+        if (from !== -1 && to !== -1 && from !== to) onMove(from, to)
+      }}
+    >
+      <DragEventsContext.Provider
+        value={{
+          start: (id) => {
+            drag.current = { id, start: ids.indexOf(id) }
+          },
+          drag: (id, point) => onDragAt?.(id, point),
+          end: (id, point) => {
+            const start = drag.current?.start ?? -1
+            drag.current = null
+            const now = ids.indexOf(id)
+            if (onDropAt?.(id, point) && start !== -1 && now !== start)
+              onMove(now, start)
+          }
+        }}
+      >
+        {children}
+      </DragEventsContext.Provider>
+    </Reorder.Group>
+  )
+}
+
+// One draggable entry. Use it inside SortableList or SortableGroup, and put
+// a SortableHandle inside it. With plain, it adds no lift effect: the content
+// shows the drag itself through useSortableItem.
+export function SortableItem({
   id,
-  as,
+  as = 'div',
   className,
-  disabled,
+  disabled = false,
+  plain = false,
   onDrop,
   children
 }: {
   id: string
-  as: 'div' | 'li'
+  as?: 'div' | 'li'
   className?: string
-  disabled: boolean
-  onDrop: () => void
+  disabled?: boolean
+  plain?: boolean
+  onDrop?: () => void
   children: ReactNode
 }) {
+  const events = useContext(DragEventsContext)
   const controls = useDragControls()
   const reduceMotion = useReducedMotion()
   const [dragging, setDragging] = useState(false)
@@ -136,7 +224,7 @@ function SortableItem({
       data-dragging={dragging || undefined}
       className={cn('relative', className)}
       initial={false}
-      animate={dragging && !reduceMotion ? LIFT : REST}
+      animate={plain ? undefined : dragging && !reduceMotion ? LIFT : REST}
       transition={{
         layout: reduceMotion ? { duration: 0 } : SLIDE,
         default: { type: 'spring', stiffness: 420, damping: 26 }
@@ -145,10 +233,13 @@ function SortableItem({
       onDragStart={() => {
         setDragging(true)
         navigator.vibrate?.(8)
+        events?.start(id)
       }}
-      onDragEnd={() => {
+      onDrag={(_, info) => events?.drag(id, viewportPoint(info))}
+      onDragEnd={(_, info) => {
         setDragging(false)
-        onDrop()
+        events?.end(id, viewportPoint(info))
+        onDrop?.()
       }}
     >
       <ItemContext.Provider value={{ controls, dragging, disabled }}>

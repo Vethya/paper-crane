@@ -19,14 +19,14 @@ export function LiveSections({ children }: { children: ReactNode }) {
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 
 // Drags with pointer events, like a mouse or a finger on the grip.
-export async function dragBy(handle: HTMLElement, dy: number) {
+export async function dragBy(handle: HTMLElement, dy: number, dx = 0) {
   const box = handle.getBoundingClientRect()
   const x = box.left + box.width / 2
   const y = box.top + box.height / 2
-  const at = (clientY: number, buttons = 1) => ({
+  const at = (clientY: number, buttons = 1, clientX = x) => ({
     bubbles: true,
     cancelable: true,
-    clientX: x,
+    clientX,
     clientY,
     pointerId: 1,
     pointerType: 'mouse',
@@ -38,11 +38,14 @@ export async function dragBy(handle: HTMLElement, dy: number) {
   for (let step = 1; step <= 15; step++) {
     await nextFrame()
     window.dispatchEvent(
-      new PointerEvent('pointermove', at(y + (dy * step) / 15))
+      new PointerEvent(
+        'pointermove',
+        at(y + (dy * step) / 15, 1, x + (dx * step) / 15)
+      )
     )
   }
   await nextFrame()
-  window.dispatchEvent(new PointerEvent('pointerup', at(y + dy, 0)))
+  window.dispatchEvent(new PointerEvent('pointerup', at(y + dy, 0, x + dx)))
 }
 
 // The section labels in on-screen order, read from the grips.
