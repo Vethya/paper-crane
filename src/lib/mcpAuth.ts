@@ -2,9 +2,62 @@
 
 export const MCP_SCOPES = ['resumes:read', 'resumes:write'] as const
 
+/**
+ * Discovery documents only change on a redeploy, and each deploy has its own
+ * CDN cache. s-maxage lets Vercel's edge answer them without starting a cold
+ * function, and stale-while-revalidate serves an expired copy while it fetches
+ * a fresh one, so Claude's connector check never waits for a cold start.
+ */
+export const METADATA_CACHE_CONTROL =
+  'public, s-maxage=3600, stale-while-revalidate=86400'
+
 /** The MCP endpoint URL that every access token is bound to. */
 export function mcpResourceUrl(baseUrl: string) {
   return new URL('/api/mcp', baseUrl).toString()
+}
+
+/**
+ * The 401 for a request with no credentials, matching what requireMcpAuth
+ * sends: it points the client at the protected resource metadata (RFC 9728)
+ * and names the scopes to request.
+ */
+export function mcpChallenge(baseUrl: string) {
+  const metadata = new URL(
+    '/.well-known/oauth-protected-resource/api/mcp',
+    baseUrl
+  ).href
+  return Response.json(
+    {
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'missing authorization header' },
+      id: null
+    },
+    {
+      status: 401,
+      headers: {
+        'WWW-Authenticate': `Bearer resource_metadata="${metadata}", scope="${MCP_SCOPES.join(' ')}"`,
+        'Access-Control-Expose-Headers': 'WWW-Authenticate'
+      }
+    }
+  )
+}
+
+/**
+ * RFC 9728 protected resource metadata for /api/mcp. It only depends on the
+ * base URL, so it is built here without loading Better Auth, which would add
+ * a cold start to the second request Claude makes while checking the server.
+ * DPoP is not advertised, so clients send plain bearer tokens.
+ */
+export function protectedResourceMetadata(baseUrl: string) {
+  return Response.json(
+    {
+      resource: mcpResourceUrl(baseUrl),
+      authorization_servers: [new URL('/api/auth', baseUrl).href],
+      bearer_methods_supported: ['header'],
+      scopes_supported: [...MCP_SCOPES]
+    },
+    { headers: { 'Cache-Control': METADATA_CACHE_CONTROL } }
+  )
 }
 
 /** What each scope lets the client do, as shown on the consent page. */
