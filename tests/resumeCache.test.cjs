@@ -332,3 +332,17 @@ test('reopening waits for the full saver flush, including a queued newer edit', 
     await Promise.all([first, fullFlush])
     assert.equal((await opening).content.basics.name, 'Latest')
   }))
+
+test('a save sent while another is in flight names the version after it', () => {
+  versions.setResumeBaseVersion('hide', 4)
+  // The normal autosave of the previous edit is still running.
+  assert.equal(versions.startContentSave('hide'), 4)
+  // Closing the tab sends the last edit before the first one answers.
+  assert.equal(versions.startContentSave('hide'), 5)
+  versions.finishContentSave('hide')
+  versions.finishContentSave('hide')
+  versions.noteAcceptedVersion('hide', 6)
+  // With nothing in flight, the next save uses the stored base again.
+  assert.equal(versions.startContentSave('hide'), 6)
+  versions.finishContentSave('hide')
+})

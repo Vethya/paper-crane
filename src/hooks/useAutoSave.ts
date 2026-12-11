@@ -17,7 +17,7 @@ import {
 import { loadedResumeIdAtom } from '@/atoms/resume'
 import { toast } from '@/components/ui/sonner'
 import { browserStorage, clearDraft, writeDraft } from '@/lib/draftRecovery'
-import { resumeBaseVersion } from '@/lib/resumeVersion'
+import { finishContentSave, startContentSave } from '@/lib/resumeVersion'
 import type { AutoSaver } from '@/lib/autoSaver'
 import { usePatchResume, useResumeSaver } from './useResumeSaver'
 
@@ -35,11 +35,11 @@ export function useAutoSave(
   const saveContent = useCallback(
     async (id: string, snapshot: string, revision: number) => {
       const writer = JSON.stringify({ id: WRITER_ID, revision })
-      const baseVersion = resumeBaseVersion(id)
+      const baseVersion = startContentSave(id)
       const accepted = await patchResume(
         id,
         `{"content":${snapshot},"writer":${writer},"baseVersion":${baseVersion}}`
-      )
+      ).finally(() => finishContentSave(id))
       if (accepted === 'conflict') {
         if (!conflictNotified.has(id)) {
           conflictNotified.add(id)
