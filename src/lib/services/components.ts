@@ -35,6 +35,11 @@ export async function listComponents(userId: string, type: string | null) {
   return { status: 'ok' as const, components }
 }
 
+export async function getComponent(userId: string, id: string) {
+  await connectDB()
+  return ResumeComponent.findOne({ _id: id, userId }).lean()
+}
+
 export async function createComponent(userId: string, input: ComponentInput) {
   const { type, content } = input
   if (!isComponentType(type)) return { status: 'invalid_type' as const }

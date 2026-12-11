@@ -92,6 +92,10 @@ function collection(fallback = {}) {
       calls.push({ op: 'create', doc })
       return Promise.resolve(take('create', { _id: 'created', ...doc }))
     },
+    updateOne(filter, update) {
+      calls.push({ op: 'updateOne', filter, update })
+      return Promise.resolve(take('updateOne', {}))
+    },
     updateMany(filter, update, options) {
       calls.push({ op: 'updateMany', filter, update, options })
       return Promise.resolve(take('updateMany', {}))
