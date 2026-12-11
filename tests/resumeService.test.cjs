@@ -273,6 +273,13 @@ test('updateResumeFields dots content keys and leaves version for metadata', asy
     selectedTemplate: 4,
     headings: { work: 'Jobs', skills: null }
   })
+  // A null headings object is replaced first, so the dotted keys can be set.
+  assert.deepEqual(Resume.calls[0], {
+    op: 'updateOne',
+    filter: { _id: 'id-1', userId: 'user-1', 'content.headings': null },
+    update: { $set: { 'content.headings': {} } }
+  })
+  Resume.calls.shift()
   assert.deepEqual(Resume.calls[0].filter, { _id: 'id-1', userId: 'user-1' })
   assert.deepEqual(Resume.calls[0].update.$set, {
     title: 'CV',
@@ -383,22 +390,28 @@ test('addComponentToResume appends a copy and bumps version', async () => {
     await resumes.addComponentToResume('user-1', 'resume-1', 'comp-1'),
     { status: 'ok', type: 'work', version: 4 }
   )
+  // A null section is replaced with [] first, so $push can add to it.
+  assert.deepEqual(Resume.calls[0], {
+    op: 'updateOne',
+    filter: { _id: 'resume-1', userId: 'user-1', 'content.work': null },
+    update: { $set: { 'content.work': [] } }
+  })
   assert.deepEqual(ResumeComponent.calls[0].filter, {
     _id: 'comp-1',
     userId: 'user-1'
   })
-  assert.deepEqual(Resume.calls[0].filter, {
+  assert.deepEqual(Resume.calls[1].filter, {
     _id: 'resume-1',
     userId: 'user-1'
   })
-  const pushed = Resume.calls[0].update.$push['content.work']
+  const pushed = Resume.calls[1].update.$push['content.work']
   assert.deepEqual(pushed, content)
   assert.notEqual(pushed, content)
   assert.notEqual(pushed.highlights, content.highlights)
-  assert.deepEqual(Resume.calls[0].update.$inc, { version: 1 })
-  assert.equal(Resume.calls[0].update.$set, undefined)
-  assert.equal(Resume.calls[0].options.new, true)
-  assert.equal(Resume.calls[0].options.select.content, 0)
+  assert.deepEqual(Resume.calls[1].update.$inc, { version: 1 })
+  assert.equal(Resume.calls[1].update.$set, undefined)
+  assert.equal(Resume.calls[1].options.new, true)
+  assert.equal(Resume.calls[1].options.select.content, 0)
 })
 
 test('addComponentToResume inserts at $position, and a miss does not write', async () => {
@@ -439,16 +452,16 @@ test('addComponentToResume inserts at $position, and a miss does not write', asy
     ),
     { status: 'ok', type: 'education', version: 2 }
   )
-  assert.deepEqual(insert.Resume.calls[0].filter, {
+  assert.deepEqual(insert.Resume.calls[1].filter, {
     _id: 'resume-1',
     userId: 'user-1'
   })
-  assert.deepEqual(insert.Resume.calls[0].update, {
+  assert.deepEqual(insert.Resume.calls[1].update, {
     $push: { 'content.education': { $each: [content], $position: 0 } },
     $inc: { version: 1 }
   })
   assert.notEqual(
-    insert.Resume.calls[0].update.$push['content.education'].$each[0],
+    insert.Resume.calls[1].update.$push['content.education'].$each[0],
     content
   )
 
@@ -466,13 +479,13 @@ test('addComponentToResume inserts at $position, and a miss does not write', asy
     ),
     { status: 'resume_not_found' }
   )
-  assert.deepEqual(missingResume.Resume.calls[0].filter, {
+  assert.deepEqual(missingResume.Resume.calls[1].filter, {
     _id: 'resume-1',
     userId: 'user-1'
   })
   assert.equal(
-    missingResume.Resume.calls[0].update.$push['content.work'].$position,
+    missingResume.Resume.calls[1].update.$push['content.work'].$position,
     2
   )
-  assert.deepEqual(missingResume.Resume.calls[0].update.$inc, { version: 1 })
+  assert.deepEqual(missingResume.Resume.calls[1].update.$inc, { version: 1 })
 })

@@ -149,6 +149,19 @@ const CONTENT_KEYS = [
 
 type ContentKey = (typeof CONTENT_KEYS)[number]
 
+// MongoDB cannot write inside or push onto a null section, which imports
+// can store. The filter only matches null or missing, so this never loses data.
+export const replaceNull = (
+  userId: string,
+  id: string,
+  path: string,
+  empty: object
+) =>
+  Resume.updateOne(
+    { _id: id, userId, [path]: null },
+    { $set: { [path]: empty } }
+  )
+
 export async function updateResumeFields(
   userId: string,
   id: string,
@@ -179,6 +192,7 @@ export async function updateResumeFields(
     input.sections !== undefined ||
     input.selectedTemplate !== undefined ||
     headingsChanged
+  if (headingsChanged) await replaceNull(userId, id, 'content.headings', {})
   const resume = await Resume.findOneAndUpdate(
     { _id: id, userId },
     { $set, ...(bumpsVersion && { $inc: { version: 1 } }) },
@@ -244,6 +258,7 @@ export async function addComponentToResume(
   // MongoDB applies $position only when the pushed value is an $each list.
   const pushed =
     position === undefined ? copy : { $each: [copy], $position: position }
+  await replaceNull(userId, resumeId, `content.${component.type}`, [])
   const resume = await Resume.findOneAndUpdate(
     { _id: resumeId, userId },
     {
