@@ -159,7 +159,8 @@ function SortableItem({
 }
 
 // The grip that starts a drag. touch-action: none keeps a finger on it from
-// scrolling the page instead.
+// scrolling the page instead. Keyboard users move items with the list's own
+// move buttons, so Tab skips the grip.
 export function SortableHandle({
   label = 'Drag to reorder',
   className
@@ -174,6 +175,7 @@ export function SortableHandle({
   return (
     <button
       type="button"
+      tabIndex={-1}
       aria-label={label}
       disabled={disabled}
       onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
