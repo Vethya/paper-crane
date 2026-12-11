@@ -209,6 +209,7 @@ module.exports = {
   assertRoutesUseService,
   defaultContent,
   harness,
+  load,
   loadSource,
   tagDoc,
   writer

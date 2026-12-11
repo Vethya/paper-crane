@@ -25,3 +25,11 @@ export const Invalid: Story = { args: { invalid: true } }
 export const Multiline: Story = {
   args: { name: 'work.0.highlights.0', label: 'Achievement', multiline: true }
 }
+export const BoldShortcut: Story = {
+  args: {
+    name: 'work.0.highlights.0',
+    label: 'Achievement',
+    multiline: true,
+    boldShortcut: true
+  }
+}

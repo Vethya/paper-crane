@@ -19,8 +19,12 @@ import {
   TEMPLATE9
 } from './constants'
 import { FormValues, TemplateData } from '../../types'
-import { esc } from './escape'
+import { boldify, esc } from './escape'
 import { normalizeSections } from '../sectionOrder'
+
+function boldEscaped(value: string | undefined) {
+  return value === undefined ? undefined : boldify(esc(value))
+}
 
 function sanitizeFormValues(data: FormValues): FormValues {
   return {
@@ -56,7 +60,7 @@ function sanitizeFormValues(data: FormValues): FormValues {
           location: esc(job.location),
           startDate: esc(job.startDate),
           endDate: esc(job.endDate),
-          highlights: job.highlights.map((h) => esc(h) as string)
+          highlights: job.highlights.map((h) => boldEscaped(h) ?? '')
         }))
         .filter(
           (j) =>
@@ -100,7 +104,7 @@ function sanitizeFormValues(data: FormValues): FormValues {
           title: esc(award.title),
           date: esc(award.date),
           awarder: esc(award.awarder),
-          summary: esc(award.summary)
+          summary: boldEscaped(award.summary)
         }))
         .filter((a) => a.title || a.date || a.awarder || a.summary)
       return arr?.length ? arr : undefined
@@ -120,7 +124,7 @@ function sanitizeFormValues(data: FormValues): FormValues {
         ?.map((project) => ({
           ...project,
           name: esc(project.name),
-          description: esc(project.description),
+          description: boldEscaped(project.description),
           keywords: project.keywords?.map((k) => esc(k) as string)
           // url is escaped where it is used, by href()
         }))

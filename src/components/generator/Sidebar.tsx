@@ -2,7 +2,6 @@
 
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import { useAtomValue } from 'jotai'
 import { type DragEvent, useCallback, useEffect, useRef, useState } from 'react'
 import {
   ArrowUpDown,
@@ -11,19 +10,12 @@ import {
   ChevronRight,
   GripVertical
 } from 'lucide-react'
-import { PrimaryButton } from '../core/Button'
 import {
   MoveButton,
   SectionOrderDialog,
   useSectionOrder
 } from './SectionOrderDialog'
 import { navSection, SECTION_LABELS, type SectionId } from '@/lib/sectionOrder'
-import {
-  isLoadingResumeAtom,
-  isPreviewStaleAtom,
-  autoRenderAtom
-} from '@/atoms/resume'
-import { useIsHydrated } from '@/hooks/useIsHydrated'
 
 export const sectionLinks = [
   { label: 'Templates', section: 'templates' },
@@ -55,7 +47,6 @@ interface SidebarProps {
   onComponentsToggle?: () => void
   onSectionChange: (section: string) => void
   showComponents?: boolean
-  formId?: string
 }
 
 export function Sidebar({
@@ -63,11 +54,8 @@ export function Sidebar({
   componentsOpen = false,
   onComponentsToggle,
   onSectionChange,
-  showComponents = false,
-  formId = 'resume-form'
+  showComponents = false
 }: SidebarProps) {
-  const isLoadingResume = useAtomValue(isLoadingResumeAtom)
-  const isHydrated = useIsHydrated()
   const { sections, move, canReorder } = useSectionOrder()
   const [dropIndex, setDropIndex] = useState<number | null>(null)
 
@@ -177,15 +165,6 @@ export function Sidebar({
           Components
         </button>
       )}
-
-      <PrimaryButton
-        form={formId}
-        disabled={!isHydrated || isLoadingResume}
-        className="w-full min-w-0 px-3"
-      >
-        Render
-        <RenderBadge />
-      </PrimaryButton>
     </aside>
   )
 }
@@ -205,20 +184,6 @@ function navButtonClass(active: boolean) {
         : 'text-slate-400 hover:bg-app-hover hover:text-white'
     )
   )
-}
-
-export function RenderBadge() {
-  const autoRender = useAtomValue(autoRenderAtom)
-  const isStale = useAtomValue(isPreviewStaleAtom)
-
-  if (!autoRender && isStale)
-    return (
-      <span
-        className="h-1.5 w-1.5 rounded-full bg-current"
-        aria-hidden="true"
-      />
-    )
-  return null
 }
 
 interface MobileNavProps {

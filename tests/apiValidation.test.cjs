@@ -137,6 +137,22 @@ test('resume schemas reject wrongly shaped fields', async () => {
   }
 })
 
+test('resume update accepts a base version and rejects a bad one', async () => {
+  const { data } = await parse(schemas.UpdateResumeSchema, {
+    title: 'CV',
+    baseVersion: 0
+  })
+  assert.equal(data.baseVersion, 0)
+  for (const body of [
+    { baseVersion: -1 },
+    { baseVersion: 1.5 },
+    { baseVersion: '2' }
+  ]) {
+    const result = await parse(schemas.UpdateResumeSchema, body)
+    assert.equal(result.status, 400, JSON.stringify(body))
+  }
+})
+
 test('resume update keeps the content writer for stale-save checks', async () => {
   const writer = { id: 'page-1', revision: 3 }
   const { data } = await parse(schemas.UpdateResumeSchema, {
