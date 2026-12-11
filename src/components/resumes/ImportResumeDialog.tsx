@@ -20,6 +20,8 @@ import { LoadingLabel } from '@/components/ui/loading-label'
 import { toast } from '@/components/ui/sonner'
 import { errorMessage } from '@/lib/errorMessage'
 
+const JSON_FILE = /\.json$/i
+
 interface ImportResumeDialogProps {
   children: React.ReactNode
 }
@@ -32,6 +34,8 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
 
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
+  // Whether the user typed the title. Until then, each loaded file renames it.
+  const [titleEdited, setTitleEdited] = useState(false)
   const [parsedContent, setParsedContent] = useState<object | null>(null)
   const [fileName, setFileName] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -42,6 +46,7 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
 
   function reset() {
     setTitle('')
+    setTitleEdited(false)
     setParsedContent(null)
     setFileName(null)
     setDragging(false)
@@ -57,7 +62,7 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
   }
 
   function processFile(file: File) {
-    if (!file.name.endsWith('.json')) {
+    if (!JSON_FILE.test(file.name)) {
       setError('Please select a .json file.')
       return
     }
@@ -68,9 +73,9 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
         setParsedContent(parsed)
         setFileName(file.name)
         setError(null)
-        // Pre-fill title from basics.name if available
-        const name = (parsed as { basics?: { name?: string } }).basics?.name
-        if (name && !title) setTitle(name)
+        // Pre-fill the title from the file name, unless the user typed one.
+        const name = file.name.replace(JSON_FILE, '').trim()
+        if (name && !titleEdited) setTitle(name)
       } catch {
         setError('Invalid JSON file.')
         setParsedContent(null)
@@ -129,7 +134,7 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
             <DialogTitle className="text-white">Import Resume</DialogTitle>
           </DialogHeader>
 
-          <div className="flex flex-col gap-4 py-2">
+          <div className="flex min-w-0 flex-col gap-4 py-2">
             {/* Drop zone */}
             <button
               type="button"
@@ -142,7 +147,7 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
               onDrop={handleDrop}
               disabled={isBusy}
               className={[
-                'flex flex-col items-center justify-center gap-2 rounded-app-card border-2 border-dashed px-6 py-10 text-center transition',
+                'flex w-full min-w-0 flex-col items-center justify-center gap-2 rounded-app-card border-2 border-dashed px-6 py-10 text-center transition',
                 isBusy ? 'cursor-wait opacity-70' : '',
                 dragging
                   ? 'border-app-borderStrong bg-app-hover text-slate-200'
@@ -156,9 +161,14 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
                 className={parsedContent ? 'text-green-400' : undefined}
               />
               {parsedContent ? (
-                <span className="text-sm">
-                  <span className="font-medium text-green-400">{fileName}</span>
-                  <span className="ml-1 text-slate-500">loaded</span>
+                <span
+                  className="flex w-full min-w-0 justify-center text-sm"
+                  title={fileName ?? undefined}
+                >
+                  <span className="truncate font-medium text-green-400">
+                    {fileName}
+                  </span>
+                  <span className="ml-1 shrink-0 text-slate-500">loaded</span>
                 </span>
               ) : (
                 <span className="text-sm">
@@ -190,7 +200,10 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
                   id="import-title"
                   placeholder="e.g. Software Engineer – Google"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => {
+                    setTitle(e.target.value)
+                    setTitleEdited(true)
+                  }}
                   onKeyDown={(e) => e.key === 'Enter' && handleImport()}
                   disabled={isBusy}
                   autoFocus

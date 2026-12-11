@@ -14,7 +14,7 @@ const meta = {
     const dialog = within(document.body)
     const file = new File(
       [context.parameters.invalid ? '{' : JSON.stringify(resume)],
-      'resume.json',
+      context.parameters.fileName ?? 'resume.json',
       { type: 'application/json' }
     )
     await context.userEvent.upload(
@@ -23,7 +23,9 @@ const meta = {
     )
     await expect(
       dialog.findByText(
-        context.parameters.invalid ? 'Invalid JSON file.' : 'resume.json'
+        context.parameters.invalid
+          ? 'Invalid JSON file.'
+          : (context.parameters.fileName ?? 'resume.json')
       )
     ).resolves.toBeVisible()
     if (context.parameters.apiLoading)
@@ -41,3 +43,25 @@ export const Loaded: Story = {
 }
 export const Invalid: Story = { parameters: { upload: true, invalid: true } }
 export const Loading: Story = { parameters: { upload: true, apiLoading: true } }
+
+// A long file name truncates inside the drop zone, and the title comes from
+// the file name without its extension.
+export const LongFileName: Story = {
+  parameters: {
+    upload: true,
+    fileName: 'Sopheakvethya_Syna_Software_Engineer_PintsAI.JSON',
+    a11y: { test: 'todo' }
+  },
+  play: async (context) => {
+    await meta.play(context)
+    const dialog = within(document.body).getByRole('dialog')
+    await expect(within(dialog).getByLabelText('Title')).toHaveValue(
+      'Sopheakvethya_Syna_Software_Engineer_PintsAI'
+    )
+    const dialogRight = dialog.getBoundingClientRect().right
+    for (const element of dialog.querySelectorAll('button, input'))
+      await expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(
+        dialogRight
+      )
+  }
+}
