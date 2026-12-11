@@ -18,6 +18,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { agentPendingEditsAtom } from '@/atoms/agentEdits'
 import { TagPicker } from './TagPicker'
+import { SaveStatus } from './SaveStatus'
 import { useAutoSave } from '@/hooks/useAutoSave'
 import { usePatchResume } from '@/hooks/useResumeSaver'
 import {
@@ -236,30 +237,6 @@ export function Header({ className, showTags = true }: HeaderProps) {
       </div>
     </header>
   )
-}
-
-function SaveStatus({
-  state,
-  reviewing
-}: {
-  state: ReturnType<typeof useAutoSave>
-  reviewing: boolean
-}) {
-  if (reviewing)
-    return (
-      <span className="review-accent-text text-xs">
-        Saving paused while you review
-      </span>
-    )
-  if (state === 'error')
-    return <span className="text-xs text-red-400">Couldn’t save</span>
-  if (state === 'pending')
-    return <span className="text-xs text-slate-400">Unsaved changes</span>
-  if (state === 'saving')
-    return <span className="text-xs text-slate-400">Saving…</span>
-  if (state === 'saved')
-    return <span className="text-xs text-slate-400">Saved</span>
-  return null
 }
 
 function ResumeTitle({ resumeId }: { resumeId: string }) {
