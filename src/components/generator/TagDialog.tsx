@@ -12,6 +12,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { TAG_COLORS, TagColor, tagColorMap } from '@/lib/tagColors'
+import { LoadingLabel } from '@/components/ui/loading-label'
 
 export interface TagItem {
   _id: string
@@ -158,10 +159,13 @@ export function TagDialog({
             <button
               onClick={handleDelete}
               disabled={deleting}
+              aria-busy={deleting}
               className="flex items-center gap-1.5 text-sm text-red-400 transition-colors hover:text-red-300 disabled:opacity-50"
             >
-              <FiTrash2 size={13} />
-              {deleting ? 'Deleting…' : 'Delete'}
+              <LoadingLabel loading={deleting}>
+                <FiTrash2 size={13} />
+                Delete
+              </LoadingLabel>
             </button>
           ) : (
             <div />
@@ -177,9 +181,12 @@ export function TagDialog({
             <button
               onClick={handleSave}
               disabled={saving || !name.trim()}
+              aria-busy={saving}
               className="rounded-app-button border border-white/90 bg-white px-3 py-1.5 text-xs font-medium text-app-background transition-colors hover:bg-app-primaryHover disabled:opacity-50"
             >
-              {saving ? 'Saving…' : editTag ? 'Save' : 'Create'}
+              <LoadingLabel loading={saving}>
+                {editTag ? 'Save' : 'Create'}
+              </LoadingLabel>
             </button>
           </div>
         </div>

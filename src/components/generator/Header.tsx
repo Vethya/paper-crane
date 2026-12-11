@@ -40,6 +40,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
+import { LoadingLabel } from '@/components/ui/loading-label'
 
 interface HeaderProps {
   className?: string
@@ -215,9 +216,12 @@ export function Header({ className, showTags = true }: HeaderProps) {
                       <button
                         onClick={handleLogout}
                         disabled={loggingOut}
+                        aria-busy={loggingOut}
                         className="rounded-app-button bg-red-600 px-4 py-2 text-sm font-medium text-[rgb(255_255_255)] transition hover:bg-red-500 hover:text-[rgb(255_255_255)] focus:text-[rgb(255_255_255)] disabled:text-[rgb(255_255_255)] disabled:opacity-50"
                       >
-                        {loggingOut ? 'Logging out…' : 'Log out'}
+                        <LoadingLabel loading={loggingOut}>
+                          Log out
+                        </LoadingLabel>
                       </button>
                     </div>
                   </DialogContent>
