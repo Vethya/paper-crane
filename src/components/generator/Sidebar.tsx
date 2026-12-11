@@ -2,20 +2,15 @@
 
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import { type DragEvent, useCallback, useEffect, useRef, useState } from 'react'
-import {
-  ArrowUpDown,
-  Blocks,
-  ChevronLeft,
-  ChevronRight,
-  GripVertical
-} from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowUpDown, Blocks, ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   MoveButton,
   SectionOrderDialog,
   useSectionOrder
 } from './SectionOrderDialog'
 import { navSection, SECTION_LABELS, type SectionId } from '@/lib/sectionOrder'
+import { SortableHandle, SortableList } from '@/components/ui/sortable-list'
 
 export const sectionLinks = [
   { label: 'Templates', section: 'templates' },
@@ -26,8 +21,6 @@ export const sectionLinks = [
   { label: 'Projects', section: 'projects' },
   { label: 'Awards', section: 'awards' }
 ]
-
-const SECTION_MIME = 'application/x-resume-section'
 
 // Templates and Profile stay pinned; the rest follow the resume's order.
 function useOrderedLinks() {
@@ -57,7 +50,6 @@ export function Sidebar({
   showComponents = false
 }: SidebarProps) {
   const { sections, move, canReorder } = useSectionOrder()
-  const [dropIndex, setDropIndex] = useState<number | null>(null)
 
   return (
     <aside className="flex min-w-0 flex-col">
@@ -72,80 +64,62 @@ export function Sidebar({
             {label}
           </button>
         ))}
-        {sections.map((section, index) => {
-          const label = SECTION_LABELS[section]
-          const active = activeSection === navSection(section)
-          return (
-            <div
-              key={section}
-              draggable={canReorder}
-              onDragStart={(event) => {
-                event.dataTransfer.effectAllowed = 'move'
-                event.dataTransfer.setData(SECTION_MIME, section)
-              }}
-              onDragOver={(event) => {
-                if (!event.dataTransfer.types.includes(SECTION_MIME)) return
-                event.preventDefault()
-                setDropIndex(dropTarget(event, index))
-              }}
-              onDrop={(event) => {
-                event.preventDefault()
-                const dragged = event.dataTransfer.getData(SECTION_MIME)
-                if (dragged)
-                  move(dragged as SectionId, dropTarget(event, index))
-                setDropIndex(null)
-              }}
-              onDragEnd={() => setDropIndex(null)}
-              className={clsx(
-                'group relative w-full border-y-2 border-transparent',
-                dropIndex === index && 'border-t-emerald-400/90',
-                dropIndex === index + 1 &&
-                  index === sections.length - 1 &&
-                  'border-b-emerald-400/90'
-              )}
-            >
-              <GripVertical
-                className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500 opacity-0 transition group-hover:opacity-100"
-                aria-hidden="true"
-              />
-              <button
-                type="button"
-                onClick={() => onSectionChange(navSection(section))}
-                className={twMerge(
-                  navButtonClass(active),
-                  !active && 'group-hover:bg-app-hover group-hover:text-white'
-                )}
-              >
-                {label}
-              </button>
-              {/* Overlays the label's end on hover, so the label keeps its full width. */}
-              <div
-                className={clsx(
-                  'absolute right-1 top-1/2 flex -translate-y-1/2 rounded-app-button opacity-0 transition focus-within:opacity-100 group-hover:opacity-100',
-                  // The row colors are see-through, so paint them over the
-                  // opaque panel color or the label would show beneath.
-                  'bg-app-surface',
-                  active
-                    ? 'bg-[linear-gradient(rgb(var(--app-control)),rgb(var(--app-control)))]'
-                    : 'bg-[linear-gradient(rgb(var(--app-hover)),rgb(var(--app-hover)))]'
-                )}
-              >
-                <MoveButton
-                  direction="up"
-                  label={label}
-                  disabled={!canReorder || index === 0}
-                  onClick={() => move(section, index - 1)}
+        <SortableList
+          ids={sections}
+          disabled={!canReorder}
+          onMove={(from, to) => move(sections[from], to > from ? to + 1 : to)}
+          className="flex w-full min-w-0 flex-col gap-0.5"
+          itemClassName="group w-full rounded-app-button data-[dragging]:z-20 data-[dragging]:bg-app-control"
+        >
+          {(id, index) => {
+            const section = id as SectionId
+            const label = SECTION_LABELS[section]
+            const active = activeSection === navSection(section)
+            return (
+              <>
+                <SortableHandle
+                  label={`Drag ${label} to reorder`}
+                  className="absolute left-1 top-1/2 z-10 h-6 w-5 -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 group-data-[dragging]:opacity-100 [@media(hover:none)]:opacity-100"
                 />
-                <MoveButton
-                  direction="down"
-                  label={label}
-                  disabled={!canReorder || index === sections.length - 1}
-                  onClick={() => move(section, index + 2)}
-                />
-              </div>
-            </div>
-          )
-        })}
+                <button
+                  type="button"
+                  onClick={() => onSectionChange(navSection(section))}
+                  className={twMerge(
+                    navButtonClass(active),
+                    !active && 'group-hover:bg-app-hover group-hover:text-white'
+                  )}
+                >
+                  {label}
+                </button>
+                {/* Overlays the label's end on hover, so the label keeps its full width. */}
+                <div
+                  className={clsx(
+                    'absolute right-1 top-1/2 flex -translate-y-1/2 rounded-app-button opacity-0 transition focus-within:opacity-100 group-hover:opacity-100',
+                    // The row colors are see-through, so paint them over the
+                    // opaque panel color or the label would show beneath.
+                    'bg-app-surface',
+                    active
+                      ? 'bg-[linear-gradient(rgb(var(--app-control)),rgb(var(--app-control)))]'
+                      : 'bg-[linear-gradient(rgb(var(--app-hover)),rgb(var(--app-hover)))]'
+                  )}
+                >
+                  <MoveButton
+                    direction="up"
+                    label={label}
+                    disabled={!canReorder || index === 0}
+                    onClick={() => move(section, index - 1)}
+                  />
+                  <MoveButton
+                    direction="down"
+                    label={label}
+                    disabled={!canReorder || index === sections.length - 1}
+                    onClick={() => move(section, index + 2)}
+                  />
+                </div>
+              </>
+            )
+          }}
+        </SortableList>
       </nav>
 
       {showComponents && (
@@ -167,12 +141,6 @@ export function Sidebar({
       )}
     </aside>
   )
-}
-
-// Dropping on a row's top half lands before it, its bottom half after it.
-function dropTarget(event: DragEvent<HTMLElement>, index: number) {
-  const rect = event.currentTarget.getBoundingClientRect()
-  return event.clientY < rect.top + rect.height / 2 ? index : index + 1
 }
 
 function navButtonClass(active: boolean) {
