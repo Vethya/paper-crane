@@ -1,5 +1,6 @@
 'use client'
 
+import { Fragment } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -16,6 +17,7 @@ import {
   type ResumeComponentContent
 } from '@/lib/resumeComponents'
 import type { Award, Education, Project, Skill, Work } from '@/types'
+import { splitBold } from '@/lib/templates/escape'
 
 interface ComponentDetailsDialogProps {
   component: ResumeComponent | null
@@ -110,13 +112,13 @@ function ComponentReadOnlyFields({
                   key={`${value}-${index}`}
                   className="rounded-app-button border border-app-controlBorder bg-app-surface px-2.5 py-1 text-xs text-slate-200"
                 >
-                  {value}
+                  {row.bold ? <BoldText text={value} /> : value}
                 </span>
               ))}
             </div>
           ) : (
             <div className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-200">
-              {row.value}
+              {row.bold ? <BoldText text={row.value} /> : row.value}
             </div>
           )}
         </div>
@@ -125,12 +127,26 @@ function ComponentReadOnlyFields({
   )
 }
 
-function row(label: string, value?: string | string[]) {
+function BoldText({ text }: { text: string }) {
+  const parts = splitBold(text)
+  if (!parts.some((part) => part.bold)) return text
+  return parts.map((part, index) =>
+    part.bold ? (
+      <strong key={index}>{part.text}</strong>
+    ) : (
+      <Fragment key={index}>{part.text}</Fragment>
+    )
+  )
+}
+
+type DetailRow = { label: string; value: string | string[]; bold?: boolean }
+
+function row(label: string, value?: string | string[], bold = false) {
   if (Array.isArray(value)) {
     const values = value.filter(Boolean)
-    return values.length ? { label, value: values } : null
+    return values.length ? { label, value: values, bold } : null
   }
-  return value?.trim() ? { label, value } : null
+  return value?.trim() ? { label, value, bold } : null
 }
 
 function getRows(
@@ -146,7 +162,7 @@ function getRows(
       row('Location', item.location),
       row('Dates', [item.startDate, item.endDate].filter(Boolean).join(' - ')),
       row('GPA', item.score)
-    ].filter(Boolean) as { label: string; value: string | string[] }[]
+    ].filter(Boolean) as DetailRow[]
   }
   if (type === 'work') {
     const item = content as Work
@@ -155,29 +171,29 @@ function getRows(
       row('Position', item.position),
       row('Location', item.location),
       row('Dates', [item.startDate, item.endDate].filter(Boolean).join(' - ')),
-      row('Responsibilities', item.highlights)
-    ].filter(Boolean) as { label: string; value: string | string[] }[]
+      row('Responsibilities', item.highlights, true)
+    ].filter(Boolean) as DetailRow[]
   }
   if (type === 'skills') {
     const item = content as Skill
     return [row('Skill', item.name), row('Keywords', item.keywords)].filter(
       Boolean
-    ) as { label: string; value: string | string[] }[]
+    ) as DetailRow[]
   }
   if (type === 'projects') {
     const item = content as Project
     return [
       row('Project', item.name),
-      row('Description', item.description),
+      row('Description', item.description, true),
       row('Tools', item.keywords),
       row('URL', item.url)
-    ].filter(Boolean) as { label: string; value: string | string[] }[]
+    ].filter(Boolean) as DetailRow[]
   }
   const item = content as Award
   return [
     row('Award', item.title),
     row('Awarder', item.awarder),
     row('Date', item.date),
-    row('Summary', item.summary)
-  ].filter(Boolean) as { label: string; value: string | string[] }[]
+    row('Summary', item.summary, true)
+  ].filter(Boolean) as DetailRow[]
 }

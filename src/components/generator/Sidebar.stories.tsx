@@ -19,7 +19,6 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 export const ComponentsOpen: Story = { args: { componentsOpen: true } }
-export const Loading: Story = { parameters: { state: { loading: true } } }
 export const Mobile: Story = {
   render: (args) => <MobileNav {...args} />,
   globals: { viewport: { value: 'mobile1', isRotated: false } }

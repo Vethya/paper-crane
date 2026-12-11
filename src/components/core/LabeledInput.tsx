@@ -6,6 +6,7 @@ import { agentPendingEditsAtom, type FieldEdit } from '../../atoms/agentEdits'
 import { formSetValueAtom } from '../../atoms/formData'
 import { useAdvanceFocusedEdit } from '../../hooks/useAdvanceFocusedEdit'
 import { Input, Textarea } from './Input'
+import { BoldHint } from './BoldHint'
 import { EditReviewActions } from './EditReviewActions'
 import type { FormValues } from '../../types'
 import clsx from 'clsx'
@@ -22,6 +23,7 @@ interface Props {
   multiline?: boolean
   textareaRows?: number
   invalid?: boolean
+  boldShortcut?: boolean
 }
 
 export function LabeledInput({
@@ -31,6 +33,7 @@ export function LabeledInput({
   textareaRows,
   invalid = false,
   type,
+  boldShortcut = false,
   ...inputProps
 }: Props) {
   const [pendingEdits, setPendingEdits] = useAtom(agentPendingEditsAtom)
@@ -92,11 +95,17 @@ export function LabeledInput({
         )}
       >
         {multiline ? (
-          <Textarea {...inputProps} rows={textareaRows} />
+          <Textarea
+            {...inputProps}
+            rows={textareaRows}
+            boldShortcut={boldShortcut}
+          />
         ) : (
           <Input {...inputProps} type={type} />
         )}
       </div>
+
+      {multiline && boldShortcut && <BoldHint />}
 
       {fieldEdit && (
         <EditReviewActions

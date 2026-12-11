@@ -19,11 +19,7 @@ import {
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import { LoaderCircle } from 'lucide-react'
-import {
-  resumeAtom,
-  isLoadingResumeAtom,
-  autoRenderAtom
-} from '../../atoms/resume'
+import { resumeAtom, isLoadingResumeAtom } from '../../atoms/resume'
 import { useRenderIndicator } from '@/hooks/useRenderIndicator'
 import { toast } from '@/components/ui/sonner'
 import { formDataAtom } from '../../atoms/formData'
@@ -177,7 +173,6 @@ function triggerDownload(url: string, filename: string) {
 
 export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
   const [resume, setResume] = useAtom(resumeAtom)
-  const [autoRender, setAutoRender] = useAtom(autoRenderAtom)
   const store = useStore()
   const formData = useAtomValue(formDataAtom)
   const isLoadingResume = useAtomValue(isLoadingResumeAtom)
@@ -377,20 +372,6 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
       {/* Toolbar */}
       <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-1 border-b border-app-border py-2 pl-4 pr-2">
         <span className="text-sm font-medium text-white">Preview</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={autoRender}
-          onClick={() => setAutoRender(!autoRender)}
-          className="ml-2 flex items-center gap-1.5 rounded-app-small text-xs text-slate-400 focus-visible:outline focus-visible:outline-2"
-        >
-          Auto render
-          <span
-            data-checked={autoRender}
-            className="h-3.5 w-6 rounded-full bg-app-control p-0.5 after:block after:h-2.5 after:w-2.5 after:rounded-full after:bg-white after:transition-transform data-[checked=true]:bg-slate-400 data-[checked=true]:after:translate-x-2.5"
-            aria-hidden="true"
-          />
-        </button>
         {indicator === 'spinner' && (
           <LoaderCircle
             className="ml-1 h-3 w-3 animate-spin text-slate-400"
@@ -565,7 +546,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
           <div className="flex h-full flex-col items-center justify-center gap-1 px-8 text-center">
             <p className="text-sm font-medium text-white">No preview yet</p>
             <p className="max-w-xs text-xs text-slate-400">
-              Fill in your details, then press Render to build your resume.
+              Fill in your details to build your resume.
             </p>
           </div>
         )}
