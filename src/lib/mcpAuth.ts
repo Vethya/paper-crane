@@ -76,3 +76,17 @@ export function describeScopes(scope: string | null) {
     .filter(Boolean)
     .map((name) => SCOPE_DESCRIPTIONS[name] ?? name)
 }
+
+/**
+ * The host of a URL, or null when the value is not a URL. A client ID that is
+ * a metadata URL (CIMD) is controlled by whoever hosts it, so its host is the
+ * part of the client's identity the user can trust, unlike its chosen name.
+ */
+export function urlHost(value: string | null) {
+  if (!value) return null
+  try {
+    return new URL(value).host || null
+  } catch {
+    return null
+  }
+}
