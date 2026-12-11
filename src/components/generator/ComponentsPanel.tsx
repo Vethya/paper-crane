@@ -6,7 +6,7 @@ import { componentsQuery, queryKeys } from '@/lib/queries'
 import { Skeleton } from '@/components/ui/skeleton'
 
 import Link from 'next/link'
-import { DragEvent, useEffect, useMemo, useState } from 'react'
+import { DragEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { ExternalLink, Plus, Search, X } from 'lucide-react'
 import { toast } from '@/components/ui/sonner'
@@ -26,6 +26,11 @@ import {
   type ResumeComponentContent,
   type ResumeComponentType
 } from '@/lib/resumeComponents'
+import {
+  FORM_ITEM_DROP,
+  FORM_ITEM_HOVER,
+  type FormItemDropDetail
+} from '@/lib/formItemDrop'
 
 const EMPTY_COMPONENTS: ResumeComponent[] = []
 
@@ -53,6 +58,7 @@ export function ComponentsPanel({
   const [details, setDetails] = useState<ResumeComponent | null>(null)
   const [highlightedId, setHighlightedId] = useState<string | null>(null)
   const [dropActive, setDropActive] = useState(false)
+  const dropZoneRef = useRef<HTMLDivElement>(null)
   const formData = useAtomValue(formDataAtom)
   const formSetValue = useAtomValue(formSetValueAtom)
   const setFocusRequest = useSetAtom(componentInsertFocusAtom)
@@ -119,29 +125,43 @@ export function ComponentsPanel({
     toast.success('Component created.')
   }
 
+  // Form items dragged with the pointer arrive as events, not HTML5 drops.
+  useEffect(() => {
+    const zone = dropZoneRef.current
+    if (!zone) return
+    const hover = (event: Event) =>
+      setDropActive((event as CustomEvent<boolean>).detail)
+    const drop = (event: Event) =>
+      void saveFormItem((event as CustomEvent<FormItemDropDetail>).detail)
+    zone.addEventListener(FORM_ITEM_HOVER, hover)
+    zone.addEventListener(FORM_ITEM_DROP, drop)
+    return () => {
+      zone.removeEventListener(FORM_ITEM_HOVER, hover)
+      zone.removeEventListener(FORM_ITEM_DROP, drop)
+    }
+  })
+
   async function saveDroppedFormItem(event: DragEvent<HTMLDivElement>) {
     event.preventDefault()
     setDropActive(false)
     const raw = event.dataTransfer.getData('application/x-resume-form-item')
     if (!raw) return
-
-    let data: {
-      type: ResumeComponentType
-      content: ResumeComponentContent
-    }
+    let parsed: { type?: unknown; content?: unknown }
     try {
-      const parsed = JSON.parse(raw) as {
-        type?: unknown
-        content?: unknown
-      }
-      if (!isComponentType(parsed.type)) return
-      data = {
-        type: parsed.type,
-        content: parsed.content as ResumeComponentContent
-      }
+      parsed = JSON.parse(raw)
     } catch {
       toast.error('Unable to read dropped item.')
       return
+    }
+    await saveFormItem(parsed)
+  }
+
+  async function saveFormItem(parsed: { type?: unknown; content?: unknown }) {
+    setDropActive(false)
+    if (!isComponentType(parsed.type)) return
+    const data = {
+      type: parsed.type,
+      content: parsed.content as ResumeComponentContent
     }
 
     if (!getRequiredValue(data.type, data.content as Record<string, unknown>)) {
@@ -242,6 +262,8 @@ export function ComponentsPanel({
 
         {variant === 'panel' && (
           <div
+            ref={dropZoneRef}
+            data-form-item-drop
             onDrop={saveDroppedFormItem}
             onDragLeave={() => setDropActive(false)}
             onDragOver={(event) => {
