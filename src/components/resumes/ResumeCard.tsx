@@ -93,12 +93,17 @@ export function ResumeCard({
         href={`/generator?id=${id}`}
         className="group relative flex min-h-[8.5rem] flex-col gap-3 rounded-app-card border border-app-border bg-app-surface p-4 transition-colors hover:border-app-controlBorder hover:bg-app-surfaceElevated"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-app-button bg-app-control text-slate-400">
               <FiFileText size={16} />
             </span>
-            <span className="line-clamp-2 font-medium leading-snug text-white">
+            {/* overflow-wrap: anywhere breaks names with no spaces, like
+                file names, so they wrap and clamp instead of overflowing. */}
+            <span
+              title={title}
+              className="line-clamp-2 font-medium leading-snug text-white [overflow-wrap:anywhere]"
+            >
               {title}
             </span>
           </div>
@@ -112,7 +117,7 @@ export function ResumeCard({
                 }}
                 disabled={deleting}
                 aria-label={`Actions for ${title}`}
-                className="flex h-7 w-7 items-center justify-center rounded-app-button text-slate-400 opacity-0 transition hover:bg-app-controlHover hover:text-white focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:bg-app-controlHover data-[state=open]:text-white data-[state=open]:opacity-100"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-app-button text-slate-400 opacity-0 transition hover:bg-app-controlHover hover:text-white focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:bg-app-controlHover data-[state=open]:text-white data-[state=open]:opacity-100"
               >
                 <FiMoreVertical size={15} />
               </button>
@@ -166,7 +171,7 @@ export function ResumeCard({
         >
           <DialogHeader>
             <DialogTitle className="text-white">Delete resume?</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-slate-400 [overflow-wrap:anywhere]">
               &ldquo;{title}&rdquo; will be permanently deleted. This action
               cannot be undone.
             </DialogDescription>
