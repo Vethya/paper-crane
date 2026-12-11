@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FiPlus, FiSearch, FiUpload } from 'react-icons/fi'
 import { authClient } from '@/db/auth-client'
@@ -8,6 +8,7 @@ import { Header } from '@/components/generator/Header'
 import { ResumeCard } from '@/components/resumes/ResumeCard'
 import { CreateResumeDialog } from '@/components/resumes/CreateResumeDialog'
 import { ImportResumeDialog } from '@/components/resumes/ImportResumeDialog'
+import { ResumeFileDrop } from '@/components/resumes/ResumeFileDrop'
 import { tagColorMap } from '@/lib/tagColors'
 import { useQuery } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
@@ -33,6 +34,8 @@ export default function ResumesPage() {
   const error = !resumeRequest.data ? resumeRequest.error?.message : null
   const [query, setQuery] = useState('')
   const [activeTags, setActiveTags] = useState<string[]>([])
+  const [droppedFile, setDroppedFile] = useState<File | null>(null)
+  const clearDroppedFile = useCallback(() => setDroppedFile(null), [])
 
   const usedTags = useMemo(
     () => Array.from(new Set(resumes.flatMap((r) => r.tags ?? []))).sort(),
@@ -66,6 +69,7 @@ export default function ResumesPage() {
 
   return (
     <div className="min-h-screen bg-app-background text-slate-100">
+      <ResumeFileDrop onFile={setDroppedFile} />
       <Header
         showTags={false}
         className="relative z-10 border-b border-app-border bg-app-background/90 backdrop-blur"
@@ -96,7 +100,10 @@ export default function ResumesPage() {
           </div>
 
           <div className="flex items-center gap-2 sm:justify-end">
-            <ImportResumeDialog>
+            <ImportResumeDialog
+              droppedFile={droppedFile}
+              onDroppedFileHandled={clearDroppedFile}
+            >
               <button className="flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-app-button border border-app-border bg-app-surface px-4 text-sm font-medium text-white transition hover:bg-app-control">
                 <FiUpload size={15} />
                 Import
