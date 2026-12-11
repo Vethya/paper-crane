@@ -3,6 +3,11 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Check, LoaderCircle } from 'lucide-react'
 import type { SaveState } from '@/atoms/saveState'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
 
 // Fades the icons in and out. Reduced motion keeps the fade but drops the scale.
 function fade(reduceMotion: boolean | null) {
@@ -15,8 +20,8 @@ function fade(reduceMotion: boolean | null) {
   } as const
 }
 
-// The autosaver turns 'saved' back into 'idle' after a short delay, which
-// fades the check mark out.
+// Always shows an icon: a spinner while a change waits to save or is saving,
+// otherwise a check mark. Hovering or focusing it explains the icon.
 export function SaveStatus({
   state,
   reviewing
@@ -35,32 +40,46 @@ export function SaveStatus({
   if (state === 'error')
     return <span className="text-xs text-red-400">Couldn’t save</span>
 
+  // 'pending' means a change is not saved yet, so it shows the spinner too.
+  const saving = state === 'pending' || state === 'saving'
+
   return (
-    <span
-      role="status"
-      className="relative flex h-4 w-4 items-center justify-center text-slate-400"
-    >
-      <AnimatePresence initial={false}>
-        {state === 'saving' && (
-          <motion.span
-            key="saving"
-            className="absolute"
-            {...fade(reduceMotion)}
-          >
-            <LoaderCircle
-              aria-hidden="true"
-              className="h-3.5 w-3.5 animate-spin"
-            />
-            <span className="sr-only">Saving</span>
-          </motion.span>
-        )}
-        {state === 'saved' && (
-          <motion.span key="saved" className="absolute" {...fade(reduceMotion)}>
-            <Check aria-hidden="true" className="h-3.5 w-3.5" />
-            <span className="sr-only">Saved</span>
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </span>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          role="status"
+          tabIndex={0}
+          className="relative flex h-4 w-4 items-center justify-center rounded-full text-slate-400 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <AnimatePresence initial={false}>
+            {saving ? (
+              <motion.span
+                key="saving"
+                className="absolute"
+                {...fade(reduceMotion)}
+              >
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 animate-spin"
+                />
+                <span className="sr-only">Saving</span>
+              </motion.span>
+            ) : (
+              <motion.span
+                key="saved"
+                className="absolute"
+                {...fade(reduceMotion)}
+              >
+                <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                <span className="sr-only">Saved</span>
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">
+        {saving ? 'Saving…' : 'All changes saved'}
+      </TooltipContent>
+    </Tooltip>
   )
 }
