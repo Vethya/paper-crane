@@ -21,6 +21,10 @@ export const Populated: Story = {}
 export const Empty: Story = { parameters: { empty: true } }
 
 // Double-click a chip to edit it in place without moving the other chips.
+// The edit ring is a 1px inset box-shadow on the chip.
+const hasRing = (element: Element) =>
+  getComputedStyle(element).boxShadow.includes('1px inset')
+
 export const EditInPlace: Story = {
   play: async ({ canvas, userEvent }) => {
     const chip = canvas.getByRole('button', { name: 'TypeScript' })
@@ -32,10 +36,17 @@ export const EditInPlace: Story = {
     const editing = box.getBoundingClientRect()
     await expect(editing.height).toBe(before.height)
     await expect(Math.abs(editing.width - before.width)).toBeLessThanOrEqual(1)
+    await expect(hasRing(box)).toBe(true)
     await userEvent.keyboard('{Control>}a{/Control}TypeScript 5{Enter}')
     await waitFor(() =>
       expect(canvas.getByRole('button', { name: 'TypeScript 5' })).toHaveFocus()
     )
+    // Enter ends edit mode, so the ring goes away even though the chip keeps focus.
+    await expect(
+      hasRing(
+        canvas.getByRole('button', { name: 'TypeScript 5' }).parentElement!
+      )
+    ).toBe(false)
     // Escape cancels and keeps the old value.
     await userEvent.keyboard('{F2}React Native{Escape}')
     await expect(

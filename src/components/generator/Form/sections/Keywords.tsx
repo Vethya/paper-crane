@@ -177,7 +177,15 @@ function KeywordChip({
   }
 
   return (
-    <div className="inline-flex max-w-full min-w-0 items-center gap-0.5 rounded-app-button bg-app-control py-0.5 pl-2.5 pr-1 text-sm focus-within:ring-1 focus-within:ring-ring">
+    <div
+      className={clsx(
+        'inline-flex max-w-full min-w-0 items-center gap-0.5 rounded-app-button bg-app-control py-0.5 pl-2.5 pr-1 text-sm',
+        // The ring marks edit mode only, so it goes away on Enter or Escape.
+        // ring-inset: the list clips anything outside the chip
+        // (overflow-hidden), so an outer ring would lose its top and bottom.
+        editing && 'ring-1 ring-inset ring-ring'
+      )}
+    >
       {editing ? (
         <span className="inline-grid min-w-0 max-w-full grid-cols-[minmax(0,auto)]">
           <span
