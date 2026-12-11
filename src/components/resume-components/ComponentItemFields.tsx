@@ -151,6 +151,7 @@ export function ComponentItemFields({
           placeholder="A video chat app with great picture quality."
           multiline
           textareaRows={4}
+          boldShortcut
           className={wideClassName}
         />
         <LabeledInput
@@ -196,6 +197,7 @@ export function ComponentItemFields({
         placeholder="Recognized for creating the most awesome project at a hackathon."
         multiline
         textareaRows={4}
+        boldShortcut
         className={wideClassName}
       />
     </div>

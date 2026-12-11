@@ -45,6 +45,38 @@ export function href(url: string, text = url): string {
   return `\\href{${escUrl(url)}}{${esc(text)}}`
 }
 
+export type BoldSegment = { bold: boolean; text: string }
+
+// Non-empty **pairs** on one line. A newline or an empty **** stays literal.
+export function splitBold(text: string): BoldSegment[] {
+  const parts: BoldSegment[] = []
+  const pattern = /\*\*([^\n]+?)\*\*/g
+  let cursor = 0
+
+  for (const match of text.matchAll(pattern)) {
+    const index = match.index ?? 0
+    if (index > cursor) {
+      parts.push({ bold: false, text: text.slice(cursor, index) })
+    }
+    parts.push({ bold: true, text: match[1] })
+    cursor = index + match[0].length
+  }
+
+  if (cursor < text.length) {
+    parts.push({ bold: false, text: text.slice(cursor) })
+  }
+
+  return parts
+}
+
+// Must run on text esc() already returned. This inserts \textbf{...}, and
+// running esc() afterwards would turn that into \textbackslash{}textbf\{...\}.
+export function boldify(escaped: string): string {
+  return splitBold(escaped)
+    .map((part) => (part.bold ? `\\textbf{${part.text}}` : part.text))
+    .join('')
+}
+
 // Uppercase escaped text without changing the names of LaTeX commands, so
 // \textbackslash{} does not become the undefined \TEXTBACKSLASH{}.
 export function upper(escaped: string): string {
