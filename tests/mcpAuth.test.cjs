@@ -41,3 +41,14 @@ test('consent lists a description per requested scope', () => {
   assert.deepEqual(describeScopes('unknown'), ['unknown'])
   assert.deepEqual(describeScopes(null), [])
 })
+
+test('consent shows the host of URL client IDs and redirects only', () => {
+  const { urlHost } = load(join(__dirname, '../src/lib/mcpAuth.ts'))
+  assert.equal(
+    urlHost('https://claude.ai/oauth/mcp-oauth-client-metadata'),
+    'claude.ai'
+  )
+  assert.equal(urlHost('http://127.0.0.1:8976/callback'), '127.0.0.1:8976')
+  assert.equal(urlHost('MDsbGLvTnGteLyImsQGwIrVlYQNDfdwZ'), null)
+  assert.equal(urlHost(null), null)
+})
