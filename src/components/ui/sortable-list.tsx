@@ -1,0 +1,195 @@
+'use client'
+
+import {
+  createContext,
+  useContext,
+  useState,
+  type PointerEvent,
+  type ReactNode
+} from 'react'
+import {
+  Reorder,
+  useDragControls,
+  useReducedMotion,
+  type DragControls
+} from 'framer-motion'
+import { GripVertical } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+// The other items glide out of the way with a little overshoot.
+const SLIDE = {
+  type: 'spring',
+  stiffness: 550,
+  damping: 32,
+  mass: 0.9
+} as const
+const LIFT = {
+  scale: 1.035,
+  rotate: -0.6,
+  boxShadow:
+    '0 28px 60px -18px rgba(0,0,0,0.75), 0 0 0 1px rgba(52,211,153,0.55), 0 0 28px -6px rgba(52,211,153,0.35)'
+}
+const REST = {
+  scale: 1,
+  rotate: 0,
+  boxShadow:
+    '0 0 0 0 rgba(0,0,0,0), 0 0 0 0 rgba(52,211,153,0), 0 0 0 0 rgba(52,211,153,0)'
+}
+
+interface SortableItemContext {
+  controls: DragControls
+  dragging: boolean
+  disabled: boolean
+}
+
+const ItemContext = createContext<SortableItemContext | null>(null)
+
+interface SortableListProps {
+  ids: string[]
+  // Called once on drop, with the item's old and new index.
+  onMove: (from: number, to: number) => void
+  children: (id: string, index: number) => ReactNode
+  as?: 'div' | 'ol' | 'ul'
+  className?: string
+  itemClassName?: string
+  disabled?: boolean
+}
+
+// A vertical list the user reorders by dragging an item's SortableHandle.
+// Pointer events drive it, so it works with a mouse, a pen or a finger.
+// While dragging, only the local order changes; onMove runs on drop.
+export function SortableList({
+  ids,
+  onMove,
+  children,
+  as = 'div',
+  className,
+  itemClassName,
+  disabled = false
+}: SortableListProps) {
+  const [order, setOrder] = useState<string[] | null>(null)
+  // An item added or removed mid-drag makes the local order stale.
+  const values =
+    order &&
+    order.length === ids.length &&
+    order.every((id) => ids.includes(id))
+      ? order
+      : ids
+
+  function drop(id: string) {
+    const from = ids.indexOf(id)
+    const to = values.indexOf(id)
+    setOrder(null)
+    if (from !== -1 && from !== to) onMove(from, to)
+  }
+
+  return (
+    <Reorder.Group
+      as={as}
+      axis="y"
+      values={values}
+      onReorder={setOrder}
+      className={className}
+    >
+      {values.map((id) => (
+        <SortableItem
+          key={id}
+          id={id}
+          as={as === 'div' ? 'div' : 'li'}
+          className={itemClassName}
+          disabled={disabled}
+          onDrop={() => drop(id)}
+        >
+          {children(id, ids.indexOf(id))}
+        </SortableItem>
+      ))}
+    </Reorder.Group>
+  )
+}
+
+function SortableItem({
+  id,
+  as,
+  className,
+  disabled,
+  onDrop,
+  children
+}: {
+  id: string
+  as: 'div' | 'li'
+  className?: string
+  disabled: boolean
+  onDrop: () => void
+  children: ReactNode
+}) {
+  const controls = useDragControls()
+  const reduceMotion = useReducedMotion()
+  const [dragging, setDragging] = useState(false)
+
+  return (
+    <Reorder.Item
+      as={as}
+      value={id}
+      dragListener={false}
+      dragControls={controls}
+      layout="position"
+      data-dragging={dragging || undefined}
+      className={cn('relative', className)}
+      initial={false}
+      animate={dragging && !reduceMotion ? LIFT : REST}
+      transition={{
+        layout: reduceMotion ? { duration: 0 } : SLIDE,
+        default: { type: 'spring', stiffness: 420, damping: 26 }
+      }}
+      dragTransition={{ bounceStiffness: 650, bounceDamping: 30 }}
+      onDragStart={() => {
+        setDragging(true)
+        navigator.vibrate?.(8)
+      }}
+      onDragEnd={() => {
+        setDragging(false)
+        onDrop()
+      }}
+    >
+      <ItemContext.Provider value={{ controls, dragging, disabled }}>
+        {children}
+      </ItemContext.Provider>
+    </Reorder.Item>
+  )
+}
+
+// The grip that starts a drag. touch-action: none keeps a finger on it from
+// scrolling the page instead. Keyboard users move items with the list's own
+// move buttons, so Tab skips the grip.
+export function SortableHandle({
+  label = 'Drag to reorder',
+  className
+}: {
+  label?: string
+  className?: string
+}) {
+  const item = useContext(ItemContext)
+  if (!item) return null
+  const { controls, dragging, disabled } = item
+
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={label}
+      disabled={disabled}
+      onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
+        if (disabled || event.button !== 0) return
+        event.preventDefault()
+        controls.start(event)
+      }}
+      className={cn(
+        'flex shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-app-button text-slate-500 transition hover:bg-app-control hover:text-white active:cursor-grabbing disabled:pointer-events-none disabled:opacity-30',
+        dragging && 'cursor-grabbing bg-emerald-400/15 text-emerald-300',
+        className
+      )}
+    >
+      <GripVertical className="h-4 w-4" aria-hidden="true" />
+    </button>
+  )
+}
