@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, waitFor } from 'storybook/test'
+import { expect, fn, waitFor } from 'storybook/test'
 import { FormFixture, withForm } from '@/stories/fixtures/FormFixture'
 import { fullResume, workComponent } from '@/stories/fixtures/resume'
 import { dragBy } from '@/stories/sortableDrag'
-import { FORM_ITEM_DROP, type FormItemDropDetail } from '@/lib/formItemDrop'
+import { ComponentsPanel } from '../../ComponentsPanel'
 import { WorkSection } from './WorkSection'
 
 const meta = {
@@ -60,45 +60,50 @@ export const DragToReorder: Story = {
   }
 }
 
-// A drop on a save target, like the Components panel's "Drop here to save as
-// component", hands it the job and leaves the order as it was.
-export const DropOnSaveTarget: Story = {
+// Dropping a job on the Components panel's "Drop here to save as component"
+// saves it as a component and leaves the job list as it was.
+export const DropOnComponentsPanel: Story = {
   // The job fields have the contrast issues noted on Populated.
   parameters: { a11y: { test: 'todo' } },
-  decorators: [
-    ...withThreeJobs,
-    (Story) => (
-      <div style={{ display: 'flex', gap: 24 }}>
-        <div style={{ flex: 1 }}>
-          <Story />
-        </div>
-        <div
-          data-form-item-drop
-          data-testid="save-target"
-          style={{ width: 160, height: 400 }}
+  decorators: withThreeJobs,
+  render: () => (
+    <div style={{ display: 'flex', gap: 24 }}>
+      <div style={{ flex: 1 }}>
+        <WorkSection />
+      </div>
+      <div style={{ width: 340, height: 640 }}>
+        <ComponentsPanel
+          activeType="work"
+          onActiveTypeChange={fn()}
+          onClose={fn()}
         />
       </div>
-    )
-  ],
+    </div>
+  ),
   play: async ({ canvasElement, canvas }) => {
-    const target = canvas.getByTestId('save-target')
-    const dropped: FormItemDropDetail[] = []
-    target.addEventListener(FORM_ITEM_DROP, (event) =>
-      dropped.push((event as CustomEvent<FormItemDropDetail>).detail)
-    )
-    const [first] = grips(canvasElement)
-    const box = target.getBoundingClientRect()
-    const grip = first.getBoundingClientRect()
-    await dragBy(
-      first,
-      box.top + 60 - grip.top,
-      box.left + box.width / 2 - grip.left
-    )
-    await waitFor(() => expect(dropped).toHaveLength(1))
-    await expect(dropped[0]).toEqual({
-      type: 'work',
-      content: company('Alpha')
-    })
-    await expect(companies(canvasElement)).toEqual(['Alpha', 'Beta', 'Gamma'])
+    const saved: unknown[] = []
+    const fetch = globalThis.fetch
+    globalThis.fetch = (input, init) => {
+      if (String(input).endsWith('/api/components') && init?.method === 'POST')
+        saved.push(JSON.parse(String(init.body)))
+      return fetch(input, init)
+    }
+    try {
+      const zone = await canvas.findByText('Drop here to save as component')
+      const [first] = grips(canvasElement)
+      const to = zone.getBoundingClientRect()
+      const from = first.getBoundingClientRect()
+      await dragBy(
+        first,
+        to.top + to.height / 2 - from.top,
+        to.left + to.width / 2 - from.left
+      )
+      await waitFor(() =>
+        expect(saved).toEqual([{ type: 'work', content: company('Alpha') }])
+      )
+      await expect(companies(canvasElement)).toEqual(['Alpha', 'Beta', 'Gamma'])
+    } finally {
+      globalThis.fetch = fetch
+    }
   }
 }
