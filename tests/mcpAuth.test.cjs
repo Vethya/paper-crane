@@ -87,6 +87,8 @@ test('protected resource metadata names the MCP resource and its issuer', async 
     bearer_methods_supported: ['header'],
     scopes_supported: ['resumes:read', 'resumes:write']
   })
+})
+
 test('consent shows the host of URL client IDs and redirects only', () => {
   const { urlHost } = load(join(__dirname, '../src/lib/mcpAuth.ts'))
   assert.equal(
