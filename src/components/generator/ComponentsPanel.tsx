@@ -106,12 +106,10 @@ export function ComponentsPanel({
 
     if (res.status === 409) {
       setHighlightedId(data?.duplicateId)
-      toast.error('That component is already saved.')
-      throw new Error('Duplicate component')
+      throw new Error('That component is already saved.')
     }
     if (!res.ok) {
-      toast.error(data?.error ?? 'Unable to save component.')
-      throw new Error(data?.error ?? 'Unable to save component')
+      throw new Error(data?.error ?? 'Unable to save component.')
     }
 
     await refreshComponents()

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { expect, fn, waitFor, within } from 'storybook/test'
 import { workComponent } from '@/stories/fixtures/resume'
+import { Toaster, toast } from '@/components/ui/sonner'
 import { ComponentEditorDialog } from './ComponentEditorDialog'
 
 const meta = {
@@ -13,6 +14,15 @@ const meta = {
     onOpenChange: fn(),
     onSave: fn(async () => {})
   },
+  decorators: [
+    (Story) => (
+      <>
+        <Story />
+        <Toaster />
+      </>
+    )
+  ],
+  beforeEach: () => () => toast.dismiss(),
   play: async ({ parameters, userEvent }) => {
     if (!parameters.save) return
     const dialog = within(document.body)
