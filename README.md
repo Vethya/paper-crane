@@ -88,7 +88,7 @@ GOOGLE_GENERATIVE_AI_API_KEY=your-gemini-key
 
 ## Templates
 
-9 templates are included, each compiled with either `pdflatex` or `xelatex` depending on the template's requirements.
+14 templates are included, each compiled with either `pdflatex` or `xelatex` depending on the template's requirements.
 
 ## Hosted and self-hosted
 
