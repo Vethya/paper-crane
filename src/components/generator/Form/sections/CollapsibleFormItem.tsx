@@ -1,12 +1,5 @@
-import { DragEvent, ReactNode, useRef } from 'react'
-import {
-  ChevronDown,
-  ChevronUp,
-  GripVertical,
-  MoveDown,
-  MoveUp,
-  Trash2
-} from 'lucide-react'
+import { ReactNode, useRef } from 'react'
+import { ChevronDown, ChevronUp, MoveDown, MoveUp, Trash2 } from 'lucide-react'
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import { SortableHandle, useSortableItem } from '@/components/ui/sortable-list'
@@ -18,7 +11,6 @@ interface CollapsibleFormItemProps {
   isExpanded: boolean
   onToggle: () => void
   onRemove?: () => void
-  onDragStart?: (event: DragEvent<HTMLButtonElement>) => void
   // Shows a pointer drag grip. The item must sit in a SortableItem.
   sortable?: boolean
   onMoveDown?: () => void
@@ -34,7 +26,6 @@ export function CollapsibleFormItem({
   footer,
   isExpanded,
   onToggle,
-  onDragStart,
   sortable = false,
   onMoveDown,
   onMoveUp,
@@ -66,26 +57,6 @@ export function CollapsibleFormItem({
       >
         {sortable ? (
           <SortableHandle label="Drag to reorder" className="h-7 w-6" />
-        ) : onDragStart ? (
-          <button
-            type="button"
-            draggable
-            onDragStart={(event) => {
-              if (headerRef.current) {
-                const rect = headerRef.current.getBoundingClientRect()
-                event.dataTransfer.setDragImage(
-                  headerRef.current,
-                  event.clientX - rect.left,
-                  event.clientY - rect.top
-                )
-              }
-              onDragStart?.(event)
-            }}
-            aria-label="Drag to reorder"
-            className="flex h-7 w-6 shrink-0 cursor-grab items-center justify-center rounded-app-button text-slate-500 transition hover:bg-app-control hover:text-white active:cursor-grabbing"
-          >
-            <GripVertical className="h-4 w-4" aria-hidden="true" />
-          </button>
         ) : (
           <span className="hidden" />
         )}
