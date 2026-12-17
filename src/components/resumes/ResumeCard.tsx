@@ -22,6 +22,8 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { tagColorMap, type TagColor } from '@/lib/tagColors'
+import type { ResumePreview } from '@/lib/resumePreview'
+import { ResumeThumbnail } from './ResumeThumbnail'
 
 interface TagItem {
   _id: string
@@ -35,6 +37,7 @@ interface ResumeCardProps {
   tags?: string[]
   tagMap?: Record<string, TagItem>
   updatedAt: string
+  preview?: ResumePreview
   onDelete?: (id: string) => void
 }
 
@@ -57,6 +60,7 @@ export function ResumeCard({
   tags,
   tagMap,
   updatedAt,
+  preview,
   onDelete
 }: ResumeCardProps) {
   const client = useQueryClient()
@@ -93,6 +97,7 @@ export function ResumeCard({
         href={`/generator?id=${id}`}
         className="group relative flex min-h-[8.5rem] flex-col gap-3 rounded-app-card border border-app-border bg-app-surface p-4 transition-colors hover:border-app-controlBorder hover:bg-app-surfaceElevated"
       >
+        <ResumeThumbnail preview={preview} />
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-app-button bg-app-control text-slate-400">
