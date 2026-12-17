@@ -36,7 +36,11 @@ function contact(values: FormValues) {
   ].filter(Boolean)
 
   if (!rows.length) return ''
-  return [r`\sectionhead[6.8bp]{Contact}`, rows.join('\n\\contactgap\n'), r`\vspace{3.5bp}`].join('\n')
+  return [
+    r`\sectionhead[6.8bp]{Contact}`,
+    rows.join('\n\\contactgap\n'),
+    r`\vspace{3.5bp}`
+  ].join('\n')
 }
 
 const renderers: SectionRenderers = {
@@ -67,9 +71,10 @@ const renderers: SectionRenderers = {
       const list = keywords.filter(Boolean).join(', ')
       return name ? r`\skillline{${name}:}{${list}}` : r`\skillline{}{${list}}`
     })
-    return [r`\sectionhead[3.6bp]{${headings.skills || 'Skills'}}`, ...lines].join(
-      '\n'
-    )
+    return [
+      r`\sectionhead[3.6bp]{${headings.skills || 'Skills'}}`,
+      ...lines
+    ].join('\n')
   },
 
   work({ work, headings }) {
