@@ -67,7 +67,12 @@ export function websiteKind(url: string): WebsiteKind {
 
 // The URL shown without its scheme, www. or trailing slash, escaped
 export function displayUrl(url: string) {
-  return esc(url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, ''))
+  return esc(
+    url
+      .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+      .replace(/^www\./i, '')
+      .replace(/\/+$/, '')
+  )
 }
 
 // A clickable link, adding https:// when the user left out the scheme
@@ -102,4 +107,47 @@ export function renderSections(
     .map((section) => renderers[section]?.(values) ?? '')
     .filter((latex) => latex.trim())
     .join(`\n${gap}\n`)
+}
+
+export type ContactItem = { icon: string; text: string }
+
+// The contact details in display order, each with its icon macro. Websites
+// show without their scheme, except a LinkedIn profile, which shows the
+// person's name when there is one.
+export function contactItems(values: FormValues): ContactItem[] {
+  const { name, email, phone, location, website } = values.basics ?? {}
+  const items: (ContactItem | undefined)[] = [
+    phone ? { icon: '\\iconPhone', text: phone } : undefined,
+    email ? { icon: '\\iconEmail', text: email } : undefined,
+    website
+      ? {
+          icon: WEBSITE_ICON[websiteKind(website)],
+          text: link(
+            website,
+            websiteKind(website) === 'linkedin' && name ? name : undefined
+          )
+        }
+      : undefined,
+    location?.address
+      ? { icon: '\\iconAddress', text: location.address }
+      : undefined
+  ]
+  return items.filter((item): item is ContactItem => Boolean(item))
+}
+
+const WEBSITE_ICON: Record<WebsiteKind, string> = {
+  linkedin: '\\iconLinkedin',
+  github: '\\iconGithub',
+  website: '\\iconGlobe'
+}
+
+// A bulleted list in the template's own `bullets` list, or nothing
+export function bulletList(items: string[]) {
+  const filled = items.filter(Boolean)
+  if (!filled.length) return ''
+  return [
+    '\\begin{bullets}',
+    ...filled.map((item) => `\\item ${item}`),
+    '\\end{bullets}'
+  ].join('\n')
 }
