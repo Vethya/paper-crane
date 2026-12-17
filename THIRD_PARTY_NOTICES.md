@@ -22,6 +22,7 @@ Two templates have terms that MIT does not allow. Check them before reusing this
 | 7 | moderncv | Xavier Danaux | [LPPL 1.3c](https://www.latex-project.org/lppl/) | [moderncv/moderncv](https://github.com/moderncv/moderncv) |
 | 8 | McDowell CV | Daniil Belyakov | MIT (notice in `mcdowellcv.cls`) | [dnl-blkv/mcdowell-cv](https://github.com/dnl-blkv/mcdowell-cv) |
 | 9 | Your new CV | Frits Wenneker | Free to distribute if the credit to HowToTeX.com is kept | [Overleaf](https://www.overleaf.com/latex/templates/your-new-cv/xqzhcmqkqrtw) |
+| 10 to 14 | Original designs made for Paper Crane | Paper Crane contributors | MIT, like the app code | — |
 
 ## Other bundled TeX files
 
@@ -35,13 +36,15 @@ Two templates have terms that MIT does not allow. Check them before reusing this
 
 | Font | Used by | Copyright | License |
 | --- | --- | --- | --- |
-| FontAwesome 4 | Template 2 | Dave Gandy | [OFL-1.1](licenses/OFL-1.1.txt) |
+| FontAwesome 4 | Templates 2 and 10 to 14 | Dave Gandy | [OFL-1.1](licenses/OFL-1.1.txt) |
 | Roboto | Template 2 | Google | [Apache-2.0](licenses/Apache-2.0.txt) |
 | Source Sans Pro | Template 2 | Adobe Systems Incorporated, Reserved Font Name "Source" | [OFL-1.1](licenses/OFL-1.1.txt) |
 | Latin Modern Math | Template 2 | B. Jackowski, P. Strzelczyk, P. Pianowski (GUST) | [GUST Font License](licenses/GUST-Font-License.txt) |
 | Raleway | Template 4 | Matt McInerney, Pablo Impallari, Rodrigo Fuenzalida | [OFL-1.1](licenses/OFL-1.1.txt) |
 | Crimson Text | Template 6 | Sebastian Kosch, Reserved Font Name "Crimson Text" | [OFL-1.1](licenses/OFL-1.1.txt) |
 | Montserrat | Template 6 | Julieta Ulanovsky, Reserved Font Name "Montserrat" | [OFL-1.1](licenses/OFL-1.1.txt) |
+| Kumbh Sans | Templates 10 to 14 | The KumbhSans Project Authors ([xconsau/KumbhSans](https://github.com/xconsau/KumbhSans)) | [OFL-1.1](licenses/OFL-1.1.txt) |
+| Public Sans | Templates 10 to 14 | The Public Sans Project Authors (U.S. Web Design System), based on Libre Franklin by Pablo Impallari and Rodrigo Fuenzalida ([uswds/public-sans](https://github.com/uswds/public-sans)) | [OFL-1.1](licenses/OFL-1.1.txt) |
 
 ## TeX Live packages
 
@@ -49,7 +52,7 @@ Two templates have terms that MIT does not allow. Check them before reusing this
 
 | License | Packages |
 | --- | --- |
-| [LPPL](https://www.latex-project.org/lppl/) | changepage, contract, everysel, footmisc, hyphenat, ifmtarg, isodate, koma-script, linegoal, makerobust, metalogo, ncctools, parskip, pdfcolmk, ragged2e, sectsty, setspace, substr, tabu, textpos, tipa, tocloft, varwidth, xcolor, xifthen, xltxtra, xpatch, xunicode, zref |
+| [LPPL](https://www.latex-project.org/lppl/) | changepage, contract, everysel, footmisc, hyphenat, ifmtarg, isodate, koma-script, linegoal, makerobust, metalogo, ncctools, paracol, parskip, pdfcolmk, ragged2e, sectsty, setspace, substr, tabu, textpos, tipa, tocloft, varwidth, xcolor, xifthen, xltxtra, xpatch, xunicode, zref |
 | MIT | enumitem, titlesec |
 | [GPL-2.0](licenses/GPL-2.0.txt) | bigfoot |
 | GPL ([GPL-2.0](licenses/GPL-2.0.txt) text) | helvetic (URW Nimbus Sans fonts, from urw-base35) |

@@ -360,7 +360,7 @@ function TemplatesSection() {
   return (
     <section id="templates" className="scroll-mt-16 border-b border-[#e4e4e0]">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-8">
-        <SectionTitle>Nine professional designs</SectionTitle>
+        <SectionTitle>Fourteen professional designs</SectionTitle>
         <p className="mt-4 max-w-2xl text-base leading-7 text-[#71717a]">
           Pick one you like. You can switch anytime without retyping anything.
         </p>

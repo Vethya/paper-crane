@@ -14,6 +14,7 @@ import {
   updateResumeSection
 } from '@/lib/services/resumes'
 import { createTag, listTags } from '@/lib/services/tags'
+import { TEMPLATES } from '@/lib/templates/constants'
 import { resumeId } from './readTools'
 import { editorUrl, fail, ok } from './results'
 
@@ -35,7 +36,10 @@ function present<T extends z.ZodType>(schema: z.ZodOptional<z.ZodNullable<T>>) {
 }
 
 const content = ResumeContentSchema.shape
-const selectedTemplate = present(content.selectedTemplate).min(1).max(9)
+const LAST_TEMPLATE = Math.max(...TEMPLATES)
+const selectedTemplate = present(content.selectedTemplate)
+  .min(1)
+  .max(LAST_TEMPLATE)
 
 function sectionInput<const S extends string>(section: S, value: z.ZodType) {
   return z.object({ id: resumeId, section: z.literal(section), value })
@@ -47,7 +51,9 @@ const updateResumeInput = z
     title: UpdateResumeSchema.shape.title.describe('New title'),
     tags: UpdateResumeSchema.shape.tags.describe('Existing tag names'),
     sections: present(content.sections).optional().describe('Section order'),
-    selectedTemplate: selectedTemplate.optional().describe('Template 1 to 9'),
+    selectedTemplate: selectedTemplate
+      .optional()
+      .describe(`Template 1 to ${LAST_TEMPLATE}`),
     headings: present(content.headings)
       .optional()
       .describe('Heading keys to set')
@@ -112,8 +118,7 @@ export function registerWriteTools(server: McpServer, userId: string) {
     'update_resume',
     {
       title: 'Update resume',
-      description:
-        'Change a resume title, tags, section order, template or headings. Send only the fields to change. Title and tags are metadata and do not bump the content version. tags replaces the tag list; every name must already exist (list_tags). sections replaces the section order (profile, education, work, skills, projects, awards). profile is the basics block. selectedTemplate is an integer from 1 to 9. headings writes only the included keys (basics, work, education, awards, skills, projects). sections, selectedTemplate and headings are content: each is stored with an atomic field update and the version is bumped so an open editor reloads instead of saving over the change. Does not change basics, work, education, skills, projects or awards entries. Returns the editor url.',
+      description: `Change a resume title, tags, section order, template or headings. Send only the fields to change. Title and tags are metadata and do not bump the content version. tags replaces the tag list; every name must already exist (list_tags). sections replaces the section order (profile, education, work, skills, projects, awards). profile is the basics block. selectedTemplate is an integer from 1 to ${LAST_TEMPLATE}. headings writes only the included keys (basics, work, education, awards, skills, projects). sections, selectedTemplate and headings are content: each is stored with an atomic field update and the version is bumped so an open editor reloads instead of saving over the change. Does not change basics, work, education, skills, projects or awards entries. Returns the editor url.`,
       inputSchema: updateResumeInput,
       annotations: marks(false, false),
       scopeChallenge: canWrite
