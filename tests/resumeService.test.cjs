@@ -350,6 +350,22 @@ test('new resumes default version to 0', () => {
   assert.equal(Resume.schema.path('version').options.default, 0)
 })
 
+test("getResumeVersion reads only the version of the user's resume", async () => {
+  const { resumes, Resume } = harness()
+  Resume.queue('findOne', { version: 4 })
+  assert.equal(await resumes.getResumeVersion('user-1', 'id-1'), 4)
+  assert.deepEqual(Resume.calls[0].filter, { _id: 'id-1', userId: 'user-1' })
+  assert.deepEqual(Resume.calls[0].projection, { version: 1 })
+
+  const missing = harness()
+  assert.equal(await missing.resumes.getResumeVersion('user-1', 'gone'), null)
+
+  // Resumes saved before versions existed count as version 0.
+  const legacy = harness()
+  legacy.Resume.queue('findOne', {})
+  assert.equal(await legacy.resumes.getResumeVersion('user-1', 'id-1'), 0)
+})
+
 test('PATCH maps a version conflict to 409', async () => {
   let received
   const { PATCH } = load(

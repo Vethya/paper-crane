@@ -72,8 +72,8 @@ function collection(fallback = {}) {
       calls.push(meta)
       return chain(take('find', fallback.find ?? []), meta)
     },
-    findOne(filter) {
-      calls.push({ op: 'findOne', filter })
+    findOne(filter, projection) {
+      calls.push({ op: 'findOne', filter, projection })
       return chain(take('findOne', null))
     },
     findOneAndUpdate(filter, update, options) {
