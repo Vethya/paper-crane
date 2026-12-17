@@ -20,8 +20,7 @@ const meta = {
     onToggle: fn(),
     onRemove: fn(),
     onMoveUp: fn(),
-    onMoveDown: fn(),
-    onDragStart: fn()
+    onMoveDown: fn()
   }
 } satisfies Meta<typeof CollapsibleFormItem>
 export default meta
