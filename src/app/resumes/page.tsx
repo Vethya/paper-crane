@@ -241,6 +241,7 @@ export default function ResumesPage() {
                 tags={resume.tags}
                 tagMap={tagMap}
                 updatedAt={resume.updatedAt}
+                preview={resume.preview}
               />
             ))}
           </div>

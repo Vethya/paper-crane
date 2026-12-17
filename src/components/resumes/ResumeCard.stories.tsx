@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { fn } from 'storybook/test'
+import { expect, fn } from 'storybook/test'
 import { ResumeCard } from './ResumeCard'
 
 const meta = {
@@ -10,6 +10,11 @@ const meta = {
     id: 'jordan',
     title: 'Senior Frontend Engineer',
     updatedAt: '2025-06-12T12:00:00Z',
+    preview: {
+      name: 'Jordan Diaz',
+      contact: 'jordan@example.com · Seattle, WA',
+      sections: ['Work Experience', 'Skills', 'Education', 'Projects']
+    },
     onDelete: fn()
   },
   beforeEach: () => {
@@ -29,5 +34,26 @@ export const LongTitle: Story = {
   args: {
     title:
       'Senior Frontend Platform Engineer | Design Systems and Developer Experience | Northstar Labs'
+  }
+}
+
+// The preview shows the real name and headings, and screen readers skip it:
+// the card's link text is the title.
+export const WithPreview: Story = {
+  play: async ({ canvas }) => {
+    const name = canvas.getByText('Jordan Diaz')
+    await expect(name.closest('[aria-hidden="true"]')).not.toBeNull()
+    await expect(canvas.getByText('Work Experience')).toBeInTheDocument()
+    await expect(canvas.getByRole('link')).toHaveAccessibleName(
+      /Senior Frontend Engineer/
+    )
+  }
+}
+
+// A new resume with no name or sections still shows a blank page.
+export const EmptyPreview: Story = {
+  args: { preview: { sections: [] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText('Jordan Diaz')).toBeNull()
   }
 }
