@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "security-deps-dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["exec", "next", "dev", "-p", "3026"],
+      "port": 3026
+    },
+    {
+      "name": "security-deps-prod",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["exec", "next", "start", "-p", "3026"],
+      "port": 3026
+    },
+    {
+      "name": "deps-baseline-prod",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": ["-c", "cd ../deps-baseline && exec pnpm exec next start -p 3027"],
+      "port": 3027
+    }
+  ]
+}
