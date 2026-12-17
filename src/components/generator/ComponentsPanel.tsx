@@ -6,7 +6,7 @@ import { componentsQuery, queryKeys } from '@/lib/queries'
 import { Skeleton } from '@/components/ui/skeleton'
 
 import Link from 'next/link'
-import { DragEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { ExternalLink, Plus, Search, X } from 'lucide-react'
 import { toast } from '@/components/ui/sonner'
@@ -125,7 +125,8 @@ export function ComponentsPanel({
     toast.success('Component created.')
   }
 
-  // Form items dragged with the pointer arrive as events, not HTML5 drops.
+  // Form items are dragged with the pointer, so they arrive as these events
+  // from lib/formItemDrop, not as HTML5 drops.
   useEffect(() => {
     const zone = dropZoneRef.current
     if (!zone) return
@@ -140,21 +141,6 @@ export function ComponentsPanel({
       zone.removeEventListener(FORM_ITEM_DROP, drop)
     }
   })
-
-  async function saveDroppedFormItem(event: DragEvent<HTMLDivElement>) {
-    event.preventDefault()
-    setDropActive(false)
-    const raw = event.dataTransfer.getData('application/x-resume-form-item')
-    if (!raw) return
-    let parsed: { type?: unknown; content?: unknown }
-    try {
-      parsed = JSON.parse(raw)
-    } catch {
-      toast.error('Unable to read dropped item.')
-      return
-    }
-    await saveFormItem(parsed)
-  }
 
   async function saveFormItem(parsed: { type?: unknown; content?: unknown }) {
     setDropActive(false)
@@ -264,18 +250,6 @@ export function ComponentsPanel({
           <div
             ref={dropZoneRef}
             data-form-item-drop
-            onDrop={saveDroppedFormItem}
-            onDragLeave={() => setDropActive(false)}
-            onDragOver={(event) => {
-              if (
-                event.dataTransfer.types.includes(
-                  'application/x-resume-form-item'
-                )
-              ) {
-                event.preventDefault()
-                setDropActive((active) => (active ? active : true))
-              }
-            }}
             className={`rounded-app-card border border-dashed px-4 py-4 text-center text-sm transition ${
               dropActive
                 ? 'border-emerald-400 bg-emerald-400/10 text-emerald-200'
