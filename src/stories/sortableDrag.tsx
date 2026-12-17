@@ -1,6 +1,11 @@
 import { useEffect, type ReactNode } from 'react'
 import { useSetAtom } from 'jotai'
+import type { Decorator } from '@storybook/nextjs-vite'
+import { expect, waitFor } from 'storybook/test'
 import { formDataAtom, formSetValueAtom } from '@/atoms/formData'
+import { FormFixture } from '@/stories/fixtures/FormFixture'
+import { fullResume } from '@/stories/fixtures/resume'
+import type { FormValues } from '@/types'
 
 // The seeded form does not feed changes back into formDataAtom. This harness
 // writes each setValue into it, as the real form's watcher does.
@@ -53,3 +58,44 @@ export const sectionOrder = (root: ParentNode) =>
   Array.from(root.querySelectorAll('[aria-label^="Drag "]')).map((handle) =>
     handle.getAttribute('aria-label')!.replace(/^Drag (.*) to reorder$/, '$1')
   )
+
+// Seeds a form array with these items, so a drag has rows to pass.
+export const withItems = (
+  field: keyof FormValues,
+  items: unknown[]
+): Decorator[] => [
+  (Story) => (
+    <FormFixture values={{ ...fullResume, [field]: items } as FormValues}>
+      <Story />
+    </FormFixture>
+  )
+]
+
+// The collapsible form items' titles, in on-screen order.
+export const itemTitles = (root: HTMLElement) =>
+  Array.from(
+    root.querySelectorAll('button[aria-expanded]:not([aria-label])')
+  ).map((button) => button.querySelector('span span')?.textContent)
+
+// Drags the first form item's grip past the next two, so it ends third.
+export async function dragFirstItemToThird({
+  canvasElement,
+  canvas,
+  userEvent
+}: {
+  canvasElement: HTMLElement
+  canvas: { queryAllByLabelText: (label: string) => HTMLElement[] }
+  userEvent: { click: (element: Element) => Promise<void> }
+}) {
+  // Collapse the open item so all rows are the same height.
+  const [open] = canvas.queryAllByLabelText('Collapse item')
+  if (open) await userEvent.click(open)
+  const [a, b, c] = itemTitles(canvasElement)
+  const [first, , third] = canvasElement.querySelectorAll<HTMLElement>(
+    '[aria-label="Drag to reorder"]'
+  )
+  const distance =
+    third.getBoundingClientRect().top - first.getBoundingClientRect().top
+  await dragBy(first, distance + 20)
+  await waitFor(() => expect(itemTitles(canvasElement)).toEqual([b, c, a]))
+}
