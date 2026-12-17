@@ -28,7 +28,7 @@ function contact(values: FormValues) {
     phone && r`\contactrow{\iconPhone}{${phone}}`,
     email && r`\contactrow{\iconEmail}{${email}}`,
     website &&
-      r`\contactrow{${WEBSITE_ICONS[websiteKind(website)]}}{\underline{${link(
+      r`\contactrow{${WEBSITE_ICONS[websiteKind(website)]}}{\ul{${link(
         website,
         websiteKind(website) === 'linkedin' && name ? name : undefined
       )}}}`,
@@ -36,7 +36,7 @@ function contact(values: FormValues) {
   ].filter(Boolean)
 
   if (!rows.length) return ''
-  return [r`\sectionhead{Contact}`, ...rows].join('\n')
+  return [r`\sectionhead[6.8bp]{Contact}`, rows.join('\n\\contactgap\n'), r`\vspace{3.5bp}`].join('\n')
 }
 
 const renderers: SectionRenderers = {
@@ -56,7 +56,7 @@ const renderers: SectionRenderers = {
       ].join('')
     })
     return [
-      r`\sectionhead{${headings.education || 'Education'}}`,
+      r`\sectionhead[6.5bp]{${headings.education || 'Education'}}`,
       entries.join('\n\\entrygap\n')
     ].join('\n')
   },
@@ -67,7 +67,7 @@ const renderers: SectionRenderers = {
       const list = keywords.filter(Boolean).join(', ')
       return name ? r`\skillline{${name}:}{${list}}` : r`\skillline{}{${list}}`
     })
-    return [r`\sectionhead{${headings.skills || 'Skills'}}`, ...lines].join(
+    return [r`\sectionhead[3.6bp]{${headings.skills || 'Skills'}}`, ...lines].join(
       '\n'
     )
   },
@@ -76,7 +76,7 @@ const renderers: SectionRenderers = {
     if (!work) return ''
     const entries = work.map((job) => {
       const meta = joinParts([
-        job.company && r`\textcolor{link}{\underline{${job.company}}}`,
+        job.company && r`{\regularfont\textcolor{link}{\ul{${job.company}}}}`,
         dateRange(job.startDate, job.endDate),
         job.location
       ])
@@ -91,8 +91,8 @@ const renderers: SectionRenderers = {
       ].join('\n')
     })
     return [
-      r`\sectionhead{${headings.work || 'Experience'}}`,
-      entries.join('\n\\entrygap\n')
+      r`\sectionhead[12.7bp]{${headings.work || 'Experience'}}`,
+      entries.join('\n\\workgap\n')
     ].join('\n')
   },
 
@@ -104,7 +104,7 @@ const renderers: SectionRenderers = {
       return joinParts(
         [
           title &&
-            r`{\bfseries\textcolor{link}{\underline{${title}${description ? ':' : ''}}}}`,
+            r`{\bfseries\textcolor{link}{\ul{${title}}}${description ? ':' : ''}}`,
           description,
           tags && r`\\{\color{muted}${tags}}`
         ],
@@ -112,7 +112,7 @@ const renderers: SectionRenderers = {
       )
     })
     return [
-      r`\sectionhead{${headings.projects || 'Projects'}}`,
+      r`\sectionhead[5.6bp]{${headings.projects || 'Projects'}}`,
       r`\begin{bullets}`,
       ...items.map((item) => r`\item ${item}`),
       r`\end{bullets}`
@@ -126,7 +126,7 @@ const renderers: SectionRenderers = {
       return joinParts(
         [
           title &&
-            r`{\bfseries\textcolor{link}{${title}${summary ? ':' : ''}}}`,
+            r`{\bfseries\textcolor{link}{${title}}${summary ? ':' : ''}}`,
           summary,
           meta && r`\\{\color{muted}${meta}}`
         ],
@@ -134,7 +134,7 @@ const renderers: SectionRenderers = {
       )
     })
     return [
-      r`\sectionhead{${headings.awards || 'Awards'}}`,
+      r`\sectionhead[5.6bp]{${headings.awards || 'Awards'}}`,
       r`\begin{bullets}`,
       ...items.map((item) => r`\item ${item}`),
       r`\end{bullets}`
@@ -171,42 +171,50 @@ ${ICONS_PREAMBLE}
 \exhyphenpenalty=10000
 \setlength{\columnsep}{41.2bp}
 \columnratio{0.3433}
-\fontsize{8.7bp}{15.2bp}\selectfont
+\renewcommand\normalsize{\fontsize{8.7bp}{15.2bp}\selectfont}
+\normalsize
 
 % The beige sidebar, behind every page
 \AddToHook{shipout/background}{%
   \setlength{\unitlength}{1bp}%
   \put(17.5,-827.5){\color{sand}\rule{211.5bp}{813.2bp}}}
 
-\newcommand\sectionhead[1]{%
-  {\displayfont\fontsize{19bp}{22bp}\selectfont #1\par}\vspace{9bp}}
-\newcommand\sectiongap{\par\vspace{19bp}}
+% The space under a heading differs per section in the reference design
+\newcommand\sectionhead[2][9bp]{%
+  {\displayfont\fontsize{19bp}{22bp}\selectfont #2\par}\vspace{#1}}
+\newcommand\sidegap{\par\vspace{17.2bp}}
+\newcommand\maingap{\par\vspace{21.2bp}}
 \newcommand\entrygap{\par\vspace{11.5bp}}
+\newcommand\workgap{\par\vspace{15.2bp}}
+
+% An underline at a fixed depth, like the reference, not below descenders
+\newcommand\ul[1]{\leavevmode\setbox0\hbox{#1}\rlap{\rule[-0.24em]{\wd0}{0.08em}}\box0}
 
 \newcommand\contactrow[2]{%
   \par\noindent
   \makebox[15bp][c]{\color{bark}\fontsize{13bp}{13bp}\selectfont #1}%
-  \hspace{9.3bp}{\color{bark}\rule[-4.5bp]{0.75bp}{16.1bp}}\hspace{7.2bp}%
-  \parbox[t]{\dimexpr\linewidth-31.8bp}{\raggedright #2}\par\vspace{11.5bp}}
+  \hspace{9.3bp}{\color{bark}\rule[-4.5bp]{0.75bp}{16.1bp}}\hspace{6.75bp}%
+  \parbox[t]{\dimexpr\linewidth-31.8bp}{\raggedright #2}\par}
+\newcommand\contactgap{\vspace{7.9bp}}
 
 \newcommand\educationentry[3]{%
   {\regularfont\fontsize{11.59bp}{15.9bp}\selectfont #1\par}%
-  \vspace{5.7bp}%
-  {\bfseries\underline{#2}\par}%
-  \vspace{2.4bp}%
+  \vspace{3.6bp}%
+  {\bfseries\ul{#2}\par}%
+  \vspace{5.8bp}%
   {\fontsize{7.7bp}{10bp}\selectfont #3\par}}
 
 \newcommand\skillline[2]{{\bfseries #1} #2\par}
 
 \newcommand\workentry[2]{%
-  \par\noindent
-  \tikz[overlay,baseline=0]{%
-    \fill[bark] (6.25bp,4.6bp) ellipse (5.45bp and 4.75bp);
-    \draw[bark,line width=0.75bp] (6.2bp,4bp) -- (6.2bp,-12.2bp);}%
+  \par
   {\leftskip=20.9bp
+    \noindent\llap{\makebox[20.9bp][l]{\tikz[overlay,baseline=0]{%
+      \fill[bark] (6.25bp,5.4bp) ellipse (5.45bp and 4.75bp);
+      \draw[bark,line width=0.75bp] (6.2bp,4bp) -- (6.2bp,-12.2bp);}}}%
     {\regularfont\fontsize{11.59bp}{14.8bp}\selectfont #1\par}
     {\fontsize{8.7bp}{12bp}\selectfont #2\par}}%
-  \vspace{4.3bp}}
+  \vspace{3.6bp}}
 
 \newlist{bullets}{itemize}{1}
 \setlist[bullets]{
@@ -227,10 +235,10 @@ function template10(values: FormValues) {
     PREAMBLE,
     r`\begin{document}`,
     r`\begin{paracol}{2}`,
-    renderSections(side, renderers, values, r`\sectiongap`),
+    renderSections(side, renderers, values, r`\sidegap`),
     r`\switchcolumn`,
     header,
-    renderSections(main, renderers, values, r`\sectiongap`),
+    renderSections(main, renderers, values, r`\maingap`),
     r`\end{paracol}`,
     r`\end{document}`
   ].join('\n')
