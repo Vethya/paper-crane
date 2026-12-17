@@ -1,5 +1,5 @@
 // Slate and amber: a centred name over two equal columns, amber underlines
-// under the headings and skills set as rounded tags.
+// under the headings and skills set as tags with round corners.
 import type { FormValues } from '../../types'
 import {
   ICONS_PREAMBLE,
