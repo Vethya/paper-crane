@@ -5,16 +5,24 @@ import { esc, escUrl } from './escape'
 
 export type SectionId = FormValues['sections'][number]
 
-// Fonts and the icon font every colored template can load from fonts/
+const ICON_FONT = '/templates/template2/fonts/FontAwesome.otf'
+
+// Fonts and the icon font templates 11 to 14 can load from fonts/
 export const STYLED_FONTS = [
-  '/templates/styled/fonts/KumbhSans-Light.ttf',
   '/templates/styled/fonts/KumbhSans-Regular.ttf',
   '/templates/styled/fonts/KumbhSans-Bold.ttf',
   '/templates/styled/fonts/PublicSans-Regular.ttf',
   '/templates/styled/fonts/PublicSans-Italic.ttf',
   '/templates/styled/fonts/PublicSans-SemiBold.ttf',
   '/templates/styled/fonts/PublicSans-Bold.ttf',
-  '/templates/template2/fonts/FontAwesome.otf'
+  ICON_FONT
+]
+
+export const TEMPLATE10_FONTS = [
+  '/templates/template6/fonts/Montserrat-Light.otf',
+  '/templates/template6/fonts/Montserrat-Bold.ttf',
+  '/templates/styled/fonts/PublicSans-Bold.ttf',
+  ICON_FONT
 ]
 
 // The bundles fontspec, TikZ and hyperref pull in under XeLaTeX
@@ -31,7 +39,11 @@ export const STYLED_BUNDLES = [
 
 export const STYLED_PACKAGES = ['enumitem', 'paracol']
 
-// FontAwesome 4 glyphs the templates use, defined without fontawesome.sty
+// FontAwesome 4 glyphs the templates use, defined without fontawesome.sty.
+// The glyphs differ in width and height, so these two line them up:
+// \icon{size}{glyph} centres a glyph on the capitals of the text beside it,
+// and \iconbox{width}{size}{glyph} also centres it in a fixed width, so
+// stacked icons share one centre line.
 export const ICONS_PREAMBLE = String.raw`
 \newfontfamily\FA{FontAwesome}[Path=fonts/,Extension=.otf]
 \newcommand\iconPhone{{\FA\symbol{"F10B}}}
@@ -40,6 +52,13 @@ export const ICONS_PREAMBLE = String.raw`
 \newcommand\iconGithub{{\FA\symbol{"F09B}}}
 \newcommand\iconGlobe{{\FA\symbol{"F0AC}}}
 \newcommand\iconAddress{{\FA\symbol{"F041}}}
+% The height of a capital H (character 72) in the current font
+\newcommand\capheight{\fontcharht\font72 }
+\newcommand\icon[2]{\leavevmode
+  \setbox0\hbox{\fontsize{#1}{#1}\selectfont #2}%
+  \dimen0=\dimexpr(\capheight-\ht0+\dp0)/2\relax
+  \ht0=0pt \dp0=0pt \raise\dimen0\box0 }
+\newcommand\iconbox[3]{\makebox[#1][c]{\icon{#2}{#3}}}
 `
 
 export function dateRange(start?: string, end?: string, separator = ' - ') {
