@@ -20,7 +20,7 @@ export function FormItemDropZone({
         className={clsx(
           'my-3 flex min-h-24 items-center rounded-app-card border border-dashed transition',
           active
-            ? 'border-emerald-400/70 bg-emerald-400/5'
+            ? 'border-white/70 bg-white/5'
             : 'border-app-controlBorder bg-transparent'
         )}
       >
@@ -49,7 +49,7 @@ function DropIndicator({ active }: { active: boolean }) {
     <div
       className={clsx(
         'h-0.5 w-full rounded-full transition',
-        active ? 'bg-emerald-400/90' : 'bg-transparent'
+        active ? 'bg-white/90' : 'bg-transparent'
       )}
     />
   )
