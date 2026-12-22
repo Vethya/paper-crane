@@ -154,7 +154,7 @@ ${PHOTO_PREAMBLE}
   \vspace{12bp}{\color{slate}\rule{\linewidth}{0.8bp}}\par\vspace{16bp}}
 
 % One contact detail under the name, with amber dots in between
-\newcommand\contact[2]{\mbox{{\color{amber}\fontsize{9bp}{9bp}\selectfont #1}\hspace{4bp}#2}}
+\newcommand\contact[2]{\mbox{{\color{amber}\icon{9bp}{#1}}\hspace{4bp}#2}}
 \newcommand\contactsep{\hspace{6bp plus 2bp}{\color{amber}\textbullet}\hspace{6bp plus 2bp}\allowbreak}
 
 \newcommand\sectiongap{\par\vspace{16bp}}

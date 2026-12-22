@@ -159,8 +159,8 @@ ${PHOTO_PREAMBLE}
   \nointerlineskip\vspace{4bp}{\color{ice}\rule{\linewidth}{0.4bp}}\par\vspace{7bp}}
 
 \newcommand\contactrow[2]{%
-  \makebox[14bp][l]{\color{ice}\fontsize{10bp}{10bp}\selectfont #1}%
-  \parbox[t]{\dimexpr\linewidth-14bp}{\raggedright #2}\par\vspace{4bp}}
+  {\color{ice}\iconbox{10bp}{10bp}{#1}}\hspace{6bp}%
+  \parbox[t]{\dimexpr\linewidth-16bp}{\raggedright #2}\par\vspace{4bp}}
 
 \newcommand\educationentry[4]{%
   \if\relax\detokenize{#1}\relax\else{\semibold #1\par}\fi
@@ -189,7 +189,7 @@ ${PHOTO_PREAMBLE}
 
 \newlist{bullets}{itemize}{1}
 \setlist[bullets]{
-  label={\color{navy}\rule[0.25em]{3bp}{3bp}},
+  label={\color{navy}\rule[\dimexpr(1ex-3bp)/2\relax]{3bp}{3bp}},
   leftmargin=11bp, labelsep=6bp,
   topsep=0pt, partopsep=0pt, itemsep=1.5bp, parsep=0pt}
 `

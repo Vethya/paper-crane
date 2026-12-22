@@ -151,13 +151,13 @@ ${PHOTO_PREAMBLE}
 
 % A heading that starts with a small maroon square
 \newcommand\heading[1]{%
-  {\color{maroon}\rule{6.5bp}{6.5bp}\hspace{7bp}%
-   \semibold\fontsize{12bp}{14bp}\selectfont #1\par}%
+  {\color{maroon}\semibold\fontsize{12bp}{14bp}\selectfont
+   \rule[\dimexpr(\capheight-6.5bp)/2\relax]{6.5bp}{6.5bp}\hspace{7bp}#1\par}%
   \nobreak\vspace{7bp}\nobreak}
 
 \newcommand\contactrow[2]{%
-  \makebox[15bp][l]{\color{maroon}\fontsize{10bp}{10bp}\selectfont #1}%
-  \parbox[t]{\dimexpr\linewidth-15bp}{\raggedright #2}\par\vspace{4.5bp}}
+  {\color{maroon}\iconbox{10bp}{10bp}{#1}}\hspace{6bp}%
+  \parbox[t]{\dimexpr\linewidth-16bp}{\raggedright #2}\par\vspace{4.5bp}}
 
 \newcommand\sideentry[3]{%
   \if\relax\detokenize{#1}\relax\else{\semibold #1\par}\fi

@@ -42,8 +42,8 @@ Two templates have terms that MIT does not allow. Check them before reusing this
 | Latin Modern Math | Template 2 | B. Jackowski, P. Strzelczyk, P. Pianowski (GUST) | [GUST Font License](licenses/GUST-Font-License.txt) |
 | Raleway | Template 4 | Matt McInerney, Pablo Impallari, Rodrigo Fuenzalida | [OFL-1.1](licenses/OFL-1.1.txt) |
 | Crimson Text | Template 6 | Sebastian Kosch, Reserved Font Name "Crimson Text" | [OFL-1.1](licenses/OFL-1.1.txt) |
-| Montserrat | Template 6 | Julieta Ulanovsky, Reserved Font Name "Montserrat" | [OFL-1.1](licenses/OFL-1.1.txt) |
-| Kumbh Sans | Templates 10 to 14 | The KumbhSans Project Authors ([xconsau/KumbhSans](https://github.com/xconsau/KumbhSans)) | [OFL-1.1](licenses/OFL-1.1.txt) |
+| Montserrat | Templates 6 and 10 | Julieta Ulanovsky, Reserved Font Name "Montserrat" | [OFL-1.1](licenses/OFL-1.1.txt) |
+| Kumbh Sans | Templates 11 to 14 | The KumbhSans Project Authors ([xconsau/KumbhSans](https://github.com/xconsau/KumbhSans)) | [OFL-1.1](licenses/OFL-1.1.txt) |
 | Public Sans | Templates 10 to 14 | The Public Sans Project Authors (U.S. Web Design System), based on Libre Franklin by Pablo Impallari and Rodrigo Fuenzalida ([uswds/public-sans](https://github.com/uswds/public-sans)) | [OFL-1.1](licenses/OFL-1.1.txt) |
 
 ## TeX Live packages
