@@ -9,7 +9,7 @@ const generator: Generator = {
       return ''
     }
 
-    const { name, email, phone, location = {}, website } = basics
+    const { name, email, phone, location = {}, website, summary } = basics
     const websiteLine = website ? href(website) : ''
 
     const info = [email, phone, location.address, websiteLine]
@@ -20,6 +20,7 @@ const generator: Generator = {
       \\MyName{${name || ''}}
       \\bigskip
       {\\small \\hfill ${info || ''}}
+      ${summary ? `\\par\\bigskip\\noindent ${summary}\\par` : ''}
     `
   },
 

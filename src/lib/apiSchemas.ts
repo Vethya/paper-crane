@@ -38,6 +38,7 @@ export const ResumeContentSchema = z.object({
       email: text,
       phone: text,
       website: text,
+      summary: text,
       location: z.object({ address: text }).nullish()
     })
     .nullish(),

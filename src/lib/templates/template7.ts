@@ -253,6 +253,7 @@ function template7(values: FormValues) {
     ${generator.profileSection(values.basics)}
     \\begin{document}
     ${values.basics ? '\\makecvtitle' : ''}
+    ${values.basics?.summary ? `\\cvitem{}{${values.basics.summary}}` : ''}
     ${values.sections
       .map((section) => {
         switch (section) {

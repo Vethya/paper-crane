@@ -194,7 +194,7 @@ ${ICONS_PREAMBLE}
 
 function template11(values: FormValues) {
   const [side, main] = splitColumns(values.sections, SIDEBAR)
-  const name = values.basics?.name
+  const { name, summary } = values.basics ?? {}
 
   return [
     PREAMBLE,
@@ -205,6 +205,7 @@ function template11(values: FormValues) {
     renderSections(side, renderers, values, r`\sidegap`),
     r`\switchcolumn`,
     r`\color{ink}`,
+    summary ? r`\mainhead{Profile}${summary}\par\maingap` : '',
     renderSections(main, renderers, values, r`\maingap`),
     r`\end{paracol}`,
     r`\end{document}`

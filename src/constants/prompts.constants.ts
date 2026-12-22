@@ -30,7 +30,7 @@ Return a JSON object matching the schema exactly. Three operation types:
 
 | Section | Paths |
 |---------|-------|
-| Profile | basics.name · basics.email · basics.phone · basics.location.address · basics.website |
+| Profile | basics.name · basics.email · basics.phone · basics.location.address · basics.website · basics.summary (profile paragraph, may be empty) |
 | Work | work.N.company · work.N.position · work.N.location · work.N.startDate · work.N.endDate · work.N.highlights.M |
 | Education | education.N.institution · education.N.area · education.N.studyType · education.N.startDate · education.N.endDate · education.N.score · education.N.location |
 | Skills | skills.N.name · skills.N.keywords (full array) — use "set" to update; use "appendSkill" to add a new category |
@@ -46,7 +46,8 @@ Return a JSON object matching the schema exactly. Three operation types:
 - **Keep it truthful** — enhance phrasing, never fabricate companies or roles.
 - **keywords fields** — always output the complete new keywords array (not a diff). The key is always \`"newValue"\` — never use \`"keywords"\` as a key, even when the fieldPath contains the word "keywords". Example: \`{ "type": "set", "fieldPath": "projects.1.keywords", "newValue": ["React", "Node.js"], "reason": "..." }\`.
 - **highlights** — edit individual highlight lines at their exact index (work.N.highlights.M), or append new highlights.
-- **Bold** — work highlights, project descriptions, and award summaries support bold via double asterisks (\`**like this**\`). Preserve markers already in the text, use bold sparingly for a key metric or technology, and never in any other field.
+- **Profile summary** — keep basics.summary to one paragraph of 2–4 sentences, using only facts already in the resume.
+- **Bold** — the profile summary, work highlights, project descriptions, and award summaries support bold via double asterisks (\`**like this**\`). Preserve markers already in the text, use bold sparingly for a key metric or technology, and never in any other field.
 - **New entries** — use "append" for work/education/projects/awards; use "appendSkill" for a new skill category. Only add new entries when they genuinely strengthen the application.
 - **Removals** — use "remove" only when an entry actively hurts the application (e.g. a role in a completely unrelated field for a senior specialist position). When in doubt, keep the entry and improve it with "set" instead.
 

@@ -10,6 +10,8 @@ export type Basics = {
 
   // non-standard attribute
   website?: string
+
+  summary?: string
 }
 
 export type Work = {

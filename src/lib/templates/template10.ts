@@ -172,6 +172,7 @@ ${ICONS_PREAMBLE}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
 \raggedright
+\newcommand\justifying{\rightskip=0pt\parfillskip=0pt plus 1fil}
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 \setlength{\columnsep}{41.2bp}
@@ -231,10 +232,15 @@ ${ICONS_PREAMBLE}
 
 function template10(values: FormValues) {
   const [side, main] = splitColumns(values.sections, SIDEBAR)
-  const name = values.basics?.name
-  const header = name
-    ? r`{\displayfont\fontsize{24bp}{28bp}\selectfont ${name}\par}\vspace{24bp}`
-    : ''
+  const { name, summary } = values.basics ?? {}
+  const block = [
+    name && r`{\displayfont\fontsize{24bp}{28bp}\selectfont ${name}\par}`,
+    name && summary && r`\vspace{8bp}`,
+    summary && r`{\justifying ${summary}\par}`
+  ]
+    .filter(Boolean)
+    .join('\n')
+  const header = block && r`${block}\vspace{24bp}`
 
   return [
     PREAMBLE,

@@ -9,7 +9,10 @@ const generator: Generator = {
       return '\\namesection{Your}{Name}{}'
     }
 
-    const { name, email, phone, location = {}, website } = profile
+    const { name, email, phone, location = {}, website, summary } = profile
+    const summaryLine = summary
+      ? `\\par\\vspace{20pt}{\\raggedright ${summary}\\par}\\vspace{4pt}`
+      : ''
 
     let nameStart = ''
     let nameEnd = ''
@@ -47,12 +50,14 @@ const generator: Generator = {
           \\fontsize{11pt}{14pt}
           \\selectfont ${info}
         }
+        ${summaryLine}
       `
     }
 
     return stripIndent`
       ${sectionHeader}
       \\namesection{${nameStart}}{${nameEnd}}{${info}}
+      ${summaryLine}
     `
   },
 

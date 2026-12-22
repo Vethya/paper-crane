@@ -143,10 +143,12 @@ ${ICONS_PREAMBLE}
 \normalsize
 \color{ink}
 
-\newcommand\header[2]{%
+\newcommand\header[3]{%
   {\centering
    {\display\color{slate}\fontsize{28bp}{32bp}\selectfont #1\par}%
-   \if\relax\detokenize{#2}\relax\else\vspace{7bp}{\color{muted}#2\par}\fi}%
+   \if\relax\detokenize{#2}\relax\else\vspace{7bp}{\color{muted}#2\par}\fi
+   \if\relax\detokenize{#3}\relax\else
+     \vspace{9bp}{\leftskip=40bp plus 1fil\rightskip=\leftskip #3\par}\fi}%
   \vspace{12bp}{\color{slate}\rule{\linewidth}{0.8bp}}\par\vspace{16bp}}
 
 % One contact detail under the name, with amber dots in between
@@ -184,7 +186,7 @@ ${ICONS_PREAMBLE}
 
 function template14(values: FormValues) {
   const [right, left] = splitColumns(values.sections, RIGHT_COLUMN)
-  const name = values.basics?.name ?? ''
+  const { name = '', summary } = values.basics ?? {}
   const contact = values.sections.includes('profile')
     ? contactItems(values)
         .map(({ icon, text }) => r`\contact{${icon}}{${text}}`)
@@ -194,7 +196,9 @@ function template14(values: FormValues) {
   return [
     PREAMBLE,
     r`\begin{document}`,
-    name || contact ? r`\header{${name}}{${contact}}` : '',
+    name || contact || summary
+      ? r`\header{${name}}{${contact}}{${summary ?? ''}}`
+      : '',
     r`\begin{paracol}{2}`,
     renderSections(left, renderers, values, r`\sectiongap`),
     r`\switchcolumn`,

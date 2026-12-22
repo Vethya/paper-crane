@@ -28,6 +28,7 @@ const BasicsSchema = new Schema(
     email: String,
     phone: String,
     website: String,
+    summary: String,
     location: LocationSchema
   },
   { _id: false }

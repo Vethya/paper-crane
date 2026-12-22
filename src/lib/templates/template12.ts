@@ -172,7 +172,7 @@ ${ICONS_PREAMBLE}
 `
 
 function template12(values: FormValues) {
-  const name = values.basics?.name ?? ''
+  const { name = '', summary } = values.basics ?? {}
   const contact = values.sections.includes('profile')
     ? contactItems(values)
         .map(({ icon, text }) => r`\contact{${icon}}{${text}}`)
@@ -183,6 +183,7 @@ function template12(values: FormValues) {
     PREAMBLE,
     r`\begin{document}`,
     name || contact ? r`\header{${name}}{${contact}}` : '',
+    summary ? r`\tag{Profile}${summary}\par\sectiongap` : '',
     renderSections(values.sections, renderers, values, r`\sectiongap`),
     r`\end{document}`
   ].join('\n')
