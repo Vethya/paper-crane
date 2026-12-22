@@ -17,7 +17,7 @@ const source = ts.transpileModule(
   }
 ).outputText
 
-function loadModule(file, globals = {}) {
+function loadModule(file) {
   const exports = {}
   const moduleSource = ts.transpileModule(readFileSync(file, 'utf8'), {
     compilerOptions: {
@@ -27,8 +27,7 @@ function loadModule(file, globals = {}) {
   }).outputText
   vm.runInNewContext(moduleSource, {
     exports,
-    require: (name) => loadModule(join(dirname(file), `${name}.ts`), globals),
-    ...globals
+    require: (name) => loadModule(join(dirname(file), `${name}.ts`))
   })
   return exports
 }
@@ -100,23 +99,10 @@ function harness({
     }
   }
 
-  async function fetch(path) {
-    if (fetchResponse) return fetchResponse(path)
-    const text = await fetchAsset(path)
-    return {
-      ok: true,
-      arrayBuffer: async () => new TextEncoder().encode(text).buffer
-    }
-  }
-  const photos = loadModule(join(__dirname, '../src/lib/resumePhoto.ts'), {
-    fetch,
-    AbortSignal
-  })
-
   vm.runInNewContext(source, {
     exports,
+    atob,
     require(name) {
-      if (name === './resumePhoto') return photos
       if (name.startsWith('./')) {
         return loadModule(join(__dirname, '../src/lib', `${name}.ts`))
       }
@@ -134,17 +120,17 @@ function harness({
         return url
       }
     },
-    fetch
+    async fetch(path) {
+      if (fetchResponse) return fetchResponse(path)
+      const text = await fetchAsset(path)
+      return {
+        ok: true,
+        arrayBuffer: async () => new TextEncoder().encode(text).buffer
+      }
+    }
   })
 
-  return {
-    ...exports,
-    photos,
-    latex: exports.default,
-    calls,
-    blobs,
-    bundleFetches
-  }
+  return { ...exports, latex: exports.default, calls, blobs, bundleFetches }
 }
 
 const pdf = (text) => ({
@@ -381,60 +367,11 @@ test('changed template assets produce a new PDF across page loads', async () => 
   }
 })
 
-const PHOTO = '/api/resumes/1/photo?v=2'
-const photoOpts = { ...opts, photo: PHOTO }
-
-test('renders share one photo download until sign-out forgets it', async () => {
-  const paths = []
-  const { latex, calls, photos } = harness({
-    fetchAsset: async (path) => {
-      paths.push(path)
-      return path
-    },
-    compile: (texDoc) => pdf(texDoc)
-  })
-  await latex('first', photoOpts)
-  await latex('second', photoOpts)
-  assert.deepEqual(paths, ['/template.cls', PHOTO])
-  const { additionalFiles } = calls[1].options
-  assert.equal(new TextDecoder().decode(additionalFiles['photo.jpg']), PHOTO)
-
-  photos.forgetPhoto()
-  await latex('third', photoOpts)
-  // The template file stays cached. Only the photo is personal.
-  assert.deepEqual(paths, ['/template.cls', PHOTO, PHOTO])
-})
-
-test('a photo that fails to load is reported as such and tried again', async () => {
-  let ok = false
-  const { latex, calls, photos } = harness({
-    fetchResponse: async (path) => ({
-      ok: path !== PHOTO || ok,
-      arrayBuffer: async () => new ArrayBuffer(1)
-    }),
-    compile: (texDoc) => pdf(texDoc)
-  })
-  await assert.rejects(latex('document', photoOpts), photos.PhotoLoadError)
-  assert.equal(calls.length, 0)
-  ok = true
-  // It is not tried again at once, so renders do not each wait for it.
-  await assert.rejects(latex('document', photoOpts), photos.PhotoLoadError)
-  photos.retryPhoto()
-  await latex('document', photoOpts)
-  assert.equal(calls.length, 1)
-})
-
-test('a missing template file is not reported as a missing photo', async () => {
-  const { latex, photos } = harness({
-    fetchResponse: async (path) => ({
-      ok: path === PHOTO,
-      arrayBuffer: async () => new ArrayBuffer(1)
-    })
-  })
-  await assert.rejects(latex('document', photoOpts), (error) => {
-    assert.ok(!(error instanceof photos.PhotoLoadError))
-    return /Failed to load LaTeX asset/.test(error.message)
-  })
+test('the photo is written beside the document', async () => {
+  const { latex, calls } = harness({ compile: (texDoc) => pdf(texDoc) })
+  await latex('document', { ...opts, photo: btoa('jpeg') })
+  const { additionalFiles } = calls[0].options
+  assert.equal(new TextDecoder().decode(additionalFiles['photo.jpg']), 'jpeg')
 })
 
 const plain = (value) => JSON.parse(JSON.stringify(value))

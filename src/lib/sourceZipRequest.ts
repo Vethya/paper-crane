@@ -1,5 +1,5 @@
 import type { FormValues } from '@/types'
-import { photoAsBase64 } from './resumePhoto'
+import { loadPhoto } from './resumePhoto'
 import { supportsPhoto } from './templates/photo'
 
 /**
@@ -12,7 +12,7 @@ export async function requestSourceZip(
 ) {
   const wanted = supportsPhoto(values.selectedTemplate) && photoUrl
   const photo = wanted
-    ? await photoAsBase64(wanted).catch(() => undefined)
+    ? await loadPhoto(wanted).catch(() => undefined)
     : undefined
   const response = await fetch('/api/generate-source', {
     method: 'POST',
