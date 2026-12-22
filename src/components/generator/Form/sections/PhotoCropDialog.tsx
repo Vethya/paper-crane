@@ -47,7 +47,7 @@ export function PhotoCropDialog({
       <DialogContent
         showCloseButton={false}
         onCloseAutoFocus={onCloseAutoFocus}
-        className="max-w-md border border-app-border bg-app-surface text-slate-100"
+        className="max-h-[calc(100svh-2rem)] max-w-md overflow-y-auto border border-app-border bg-app-surface text-slate-100"
       >
         <DialogHeader>
           <DialogTitle className="text-white">Crop photo</DialogTitle>
