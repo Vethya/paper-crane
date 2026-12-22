@@ -431,7 +431,7 @@ export function Form({
                       ? 'Load latest discards your unsaved edits and the agent review. To keep yours, finish the review first.'
                       : 'Load latest discards your unsaved edits. Keep mine replaces the other change.'}
                   </p>
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     <PrimaryButton
                       type="button"
                       className="h-8"
