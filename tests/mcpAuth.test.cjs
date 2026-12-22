@@ -20,6 +20,7 @@ function load(filename) {
 
 const {
   mcpResourceUrl,
+  claudeInstallUrl,
   describeScopes,
   mcpChallenge,
   protectedResourceMetadata
@@ -98,4 +99,12 @@ test('consent shows the host of URL client IDs and redirects only', () => {
   assert.equal(urlHost('http://127.0.0.1:8976/callback'), '127.0.0.1:8976')
   assert.equal(urlHost('MDsbGLvTnGteLyImsQGwIrVlYQNDfdwZ'), null)
   assert.equal(urlHost(null), null)
+})
+
+test('the Claude install link carries the name and the MCP address', () => {
+  const link = claudeInstallUrl('https://papercrane.vethya.com', 'Paper Crane')
+  assert.equal(
+    link,
+    'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Paper%20Crane&connectorUrl=https%3A%2F%2Fpapercrane.vethya.com%2Fapi%2Fmcp'
+  )
 })

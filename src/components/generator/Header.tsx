@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { FiChevronDown } from 'react-icons/fi'
-import { FileText, LogOut, Moon, Sun } from 'lucide-react'
+import { FileText, LogOut, Moon, Plug, Sun } from 'lucide-react'
 import { Logo } from '../core/Logo'
 import { LibraryNav } from '../library/LibraryNav'
 import { authClient } from '@/db/auth-client'
@@ -179,6 +179,17 @@ export function Header({ className, showTags = true }: HeaderProps) {
                         <FileText className="text-slate-400" />
                         My Resumes
                       </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <a
+                        href="/connect/claude"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
+                      >
+                        <Plug className="text-slate-400" />
+                        Add to Claude
+                      </a>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => setLogoutConfirmOpen(true)}
