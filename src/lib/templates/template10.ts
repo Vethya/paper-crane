@@ -179,7 +179,6 @@ ${PHOTO_PREAMBLE}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
 \raggedright
-\newcommand\justifying{\rightskip=0pt\parfillskip=0pt plus 1fil\emergencystretch=2em}
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 \setlength{\columnsep}{37.4bp}
@@ -258,7 +257,7 @@ function template10(values: FormValues) {
   const block = [
     name && r`{\displayfont\fontsize{24bp}{28bp}\selectfont ${name}\par}`,
     name && summary && r`\vspace{8bp}`,
-    summary && r`{\justifying ${summary}\par}`
+    summary && r`${summary}\par`
   ]
     .filter(Boolean)
     .join('\n')
