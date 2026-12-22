@@ -64,7 +64,8 @@ test('without storage, reads and copies find nothing', async () => {
   assert.deepEqual(calls, [])
 })
 
-test('a missing file reads as null, and an outage throws', async () => {
+test('a missing file reads as null, and an outage throws', async (t) => {
+  const log = t.mock.method(console, 'error', () => {})
   const env = { BLOB_READ_WRITE_TOKEN: 'token' }
   assert.equal(await storage(env).readPhoto('user-1', 'p1'), null)
   const down = storage(env, () => {
@@ -72,10 +73,37 @@ test('a missing file reads as null, and an outage throws', async () => {
   })
   await assert.rejects(down.readPhoto('user-1', 'p1'), /store is down/)
   await assert.rejects(down.copyPhoto('user-1', 'p1'), /store is down/)
+  const copyId = down.calls[1][2].split('/')[2].replace('.jpg', '')
+  assert.ok(log.mock.calls[0].arguments[0].endsWith(copyId))
   const missing = storage(env, () => {
     throw new BlobNotFoundError()
   })
   assert.equal(await missing.copyPhoto('user-1', 'p1'), null)
+  assert.equal(log.mock.callCount(), 1)
+})
+
+// A file whose download sends its first bytes, then does what `then` says.
+const download = (then) => () => ({
+  stream: new ReadableStream({
+    start(controller) {
+      controller.enqueue(JPEG)
+      then(controller)
+    }
+  })
+})
+
+test('a photo is returned only after the whole file arrived', async () => {
+  const env = { BLOB_READ_WRITE_TOKEN: 'token' }
+  const whole = storage(
+    env,
+    download((body) => body.close())
+  )
+  assert.deepEqual(Buffer.from(await whole.readPhoto('user-1', 'p1')), JPEG)
+  const cut = storage(
+    env,
+    download((body) => body.error(new Error('connection cut')))
+  )
+  await assert.rejects(cut.readPhoto('user-1', 'p1'), /connection cut/)
 })
 
 test('a copy gets its own name', async () => {
@@ -100,20 +128,18 @@ test('a failed delete is logged and does not throw', async (t) => {
 })
 
 // Stands for the SDK, which keeps retrying through an outage.
-function outage(t) {
+function outage(t, answer = () => new Promise(() => {})) {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  return storage(
-    { BLOB_READ_WRITE_TOKEN: 'token' },
-    () => new Promise(() => {})
-  )
+  return storage({ BLOB_READ_WRITE_TOKEN: 'token' }, answer)
 }
 
 test('an upload in an outage fails after five seconds', async (t) => {
+  const log = t.mock.method(console, 'error', () => {})
   const { calls, savePhoto } = outage(t)
   let settled = false
   const upload = savePhoto('user-1', JPEG).finally(() => (settled = true))
   const failed = assert.rejects(upload, /did not answer in time/)
-  const { abortSignal } = calls[0][3]
+  const [, key, , { abortSignal }] = calls[0]
   t.mock.timers.tick(4_999)
   await new Promise(setImmediate)
   assert.equal(settled, false)
@@ -121,6 +147,9 @@ test('an upload in an outage fails after five seconds', async (t) => {
   t.mock.timers.tick(1)
   await failed
   assert.equal(abortSignal.aborted, true)
+  // The store may still finish saving it, so the log names the file.
+  const photoId = key.split('/')[2].replace('.jpg', '')
+  assert.ok(log.mock.calls[0].arguments[0].endsWith(photoId))
 })
 
 test('a delete in an outage stops waiting after five seconds', async (t) => {
@@ -131,4 +160,20 @@ test('a delete in an outage stops waiting after five seconds', async (t) => {
   await removal
   assert.equal(calls[0][2].abortSignal.aborted, true)
   assert.equal(log.mock.callCount(), 1)
+})
+
+test('a download that stalls halfway fails after five seconds', async (t) => {
+  const { calls, readPhoto } = outage(
+    t,
+    download(() => {})
+  )
+  const failed = assert.rejects(
+    readPhoto('user-1', 'p1'),
+    /did not answer in time/
+  )
+  // Let the headers and the first bytes arrive before the time runs out.
+  await new Promise(setImmediate)
+  t.mock.timers.tick(5_000)
+  await failed
+  assert.equal(calls[0][2].abortSignal.aborted, true)
 })
