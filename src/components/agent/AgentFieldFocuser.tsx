@@ -183,7 +183,9 @@ export function AgentFieldFocuser() {
         const formRect = formEl.getBoundingClientRect()
         const elRect = el.getBoundingClientRect()
         const target =
-          formEl.scrollTop + (elRect.top - formRect.top) - PADDING_TOP
+          formEl.scrollTop +
+          (elRect.top - formRect.top) -
+          (parseFloat(getComputedStyle(formEl).scrollPaddingTop) || PADDING_TOP)
         smoothScrollTo(formEl, target, scrollCancelRef)
       } else {
         // Mobile: form expands to content, window is the scroll container.
