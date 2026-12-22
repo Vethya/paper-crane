@@ -11,8 +11,8 @@ import {
 } from '@/lib/contentWriter'
 import { resumePreview } from '@/lib/resumePreview'
 
-// `content: 0` cannot be combined with nested content paths. One field per
-// section array counts entries without loading highlight text.
+// `content: 0` cannot be combined with nested content paths, so this names the
+// fields to keep. It leaves out the long text, like highlights.
 const listProjection = {
   userId: 1,
   title: 1,
@@ -25,13 +25,11 @@ const listProjection = {
   'content.basics.name': 1,
   'content.basics.email': 1,
   'content.basics.location.address': 1,
-  'content.sections': 1,
   'content.headings': 1,
-  'content.education.institution': 1,
+  'content.work.position': 1,
   'content.work.company': 1,
-  'content.skills.name': 1,
-  'content.projects.name': 1,
-  'content.awards.title': 1
+  'content.skills.keywords': 1,
+  'content.projects.name': 1
 }
 
 export async function listResumes(userId: string) {

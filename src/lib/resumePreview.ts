@@ -1,63 +1,73 @@
-import {
-  normalizeSections,
-  SECTION_LABELS,
-  type SectionId
-} from './sectionOrder'
+import { SECTION_LABELS } from './sectionOrder'
 
 export type ResumePreview = {
   name?: string
   contact?: string
-  sections: string[]
+  sections: { heading: string; text: string }[]
 }
 
-type EntrySection = Exclude<SectionId, 'profile'>
+type Text = string | null
 
 type PreviewContent = {
   basics?: {
-    name?: string | null
-    email?: string | null
-    location?: { address?: string | null } | null
+    name?: Text
+    email?: Text
+    location?: { address?: Text } | null
   } | null
-  headings?: Partial<Record<EntrySection, string | null>> | null
-  sections?: readonly string[] | null
-  education?: readonly unknown[] | null
-  work?: readonly unknown[] | null
-  skills?: readonly unknown[] | null
-  projects?: readonly unknown[] | null
-  awards?: readonly unknown[] | null
+  headings?: { work?: Text; skills?: Text; projects?: Text } | null
+  work?: readonly { position?: Text; company?: Text }[] | null
+  skills?: readonly { keywords?: readonly Text[] | null }[] | null
+  projects?: readonly { name?: Text }[] | null
 }
 
-function clean(value: string | null | undefined) {
-  if (typeof value !== 'string') return
-  const trimmed = value.trim()
-  return trimmed || undefined
+// The card shows two lines per section, so longer text is never seen.
+const MAX_TEXT = 160
+
+function clean(value: unknown) {
+  return (typeof value === 'string' && value.trim()) || undefined
 }
 
-function sectionLabel(
-  section: EntrySection,
-  headings: PreviewContent['headings']
-) {
-  return clean(headings?.[section]) ?? SECTION_LABELS[section]
+function joinText(values: unknown[], separator: string) {
+  return values.map(clean).filter(Boolean).join(separator)
 }
 
-// The name and contact line are the profile block, so it has no heading here.
+function list<T>(value: readonly T[] | null | undefined): readonly T[] {
+  return Array.isArray(value) ? value : []
+}
+
+// Copies of one resume share the name, contact line, and section headings.
+// Projects and skills are what people tailor, so the preview shows their text.
+// Job titles stand in when there are no projects.
 export function resumePreview(content?: PreviewContent | null): ResumePreview {
   const basics = content?.basics
   const name = clean(basics?.name)
-  const contact = [clean(basics?.email), clean(basics?.location?.address)]
-    .filter((part) => part !== undefined)
-    .join(' · ')
+  const contact = joinText([basics?.email, basics?.location?.address], ' · ')
 
-  const sections = normalizeSections(content?.sections).flatMap((section) => {
-    if (section === 'profile') return []
-    const entries = content?.[section]
-    if (!Array.isArray(entries) || entries.length === 0) return []
-    return [sectionLabel(section, content?.headings)]
-  })
+  const projects = list(content?.projects).map((project) => project?.name)
+  const jobs = list(content?.work).map(
+    (job) => clean(job?.position) ?? job?.company
+  )
+  const skills = list(content?.skills).flatMap((skill) => list(skill?.keywords))
+
+  const section = (
+    id: 'projects' | 'work' | 'skills',
+    values: unknown[],
+    separator: string
+  ) => {
+    const text = joinText(values, separator).slice(0, MAX_TEXT)
+    const heading = clean(content?.headings?.[id]) ?? SECTION_LABELS[id]
+    return text ? [{ heading, text }] : []
+  }
+  const projectSection = section('projects', projects, ' · ')
 
   return {
     ...(name ? { name } : {}),
     ...(contact ? { contact } : {}),
-    sections
+    sections: [
+      ...(projectSection.length
+        ? projectSection
+        : section('work', jobs, ' · ')),
+      ...section('skills', skills, ', ')
+    ]
   }
 }

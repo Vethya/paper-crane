@@ -13,7 +13,10 @@ const meta = {
     preview: {
       name: 'Jordan Diaz',
       contact: 'jordan@example.com · Seattle, WA',
-      sections: ['Work Experience', 'Skills', 'Education', 'Projects']
+      sections: [
+        { heading: 'Projects', text: 'Trail Map · Recipe Box' },
+        { heading: 'Skills', text: 'React, Next.js, TypeScript, Tailwind CSS' }
+      ]
     },
     onDelete: fn()
   },
@@ -37,13 +40,13 @@ export const LongTitle: Story = {
   }
 }
 
-// The preview shows the real name and headings, and screen readers skip it:
+// The preview shows the real name, projects, and skills, and screen readers skip it:
 // the card's link text is the title.
 export const WithPreview: Story = {
   play: async ({ canvas }) => {
     const name = canvas.getByText('Jordan Diaz')
     await expect(name.closest('[aria-hidden="true"]')).not.toBeNull()
-    await expect(canvas.getByText('Work Experience')).toBeInTheDocument()
+    await expect(canvas.getByText('Trail Map · Recipe Box')).toBeInTheDocument()
     await expect(canvas.getByRole('link')).toHaveAccessibleName(
       /Senior Frontend Engineer/
     )

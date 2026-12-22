@@ -61,7 +61,7 @@ export default function ResumesPage() {
     }
   }, [session, isPending, router])
 
-  if (isPending) return <LibrarySkeleton title="My Resumes" />
+  if (isPending) return <LibrarySkeleton title="My Resumes" preview />
   if (!session) return null
 
   return (
@@ -181,7 +181,7 @@ export default function ResumesPage() {
             </button>
           </p>
         )}
-        {loading && <CardSkeletons label="Loading resumes" />}
+        {loading && <CardSkeletons label="Loading resumes" preview />}
 
         {error && (
           <div className="rounded-app-card border border-red-500/20 bg-red-500/10 px-5 py-4 text-sm text-red-400">
