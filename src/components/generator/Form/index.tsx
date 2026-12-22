@@ -160,9 +160,11 @@ export function Form({
       if (store.get(resumePhotoAtom) !== url) return
       if (owner.missingPhoto?.url !== url) {
         const message = toast.error(
-          'Unable to load your photo, so the preview does not show it.',
+          'Unable to load your photo, so the PDF does not show it.',
           {
-            duration: 15_000,
+            // Until the photo loads, so there is always a way to retry.
+            duration: Infinity,
+            closeButton: true,
             action: {
               label: 'Retry',
               // Submitting the form is the manual rebuild.
@@ -189,10 +191,10 @@ export function Form({
     ) => {
       const buildPayload = prepareResumeBuild(formValues)
       setResume((current) => ({ ...current, isError: false, isLoading: true }))
-      if (force) clearMissingPhoto()
       const photoUrl = supportsPhoto(buildPayload.selectedTemplate)
         ? store.get(resumePhotoAtom)
         : null
+      if (force || !photoUrl) clearMissingPhoto()
       // Loaded before the build is queued, so a slow photo holds up no other.
       const turn = (owner.waiting = {})
       const missing = owner.missingPhoto
@@ -203,7 +205,8 @@ export function Form({
       ) {
         photo = await loadPhoto(photoUrl).catch(() => null)
         if (!owner.active || owner.waiting !== turn) return
-        if (!photo) reportMissingPhoto(photoUrl)
+        if (photo) clearMissingPhoto()
+        else reportMissingPhoto(photoUrl)
       }
       owner.waiting = null
       owner.renders++
