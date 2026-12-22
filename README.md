@@ -86,6 +86,19 @@ AI_FEATURES_ENABLED=true
 GOOGLE_GENERATIVE_AI_API_KEY=your-gemini-key
 ```
 
+**Profile photos**
+
+Photos are optional and are stored in a private [Vercel Blob](https://vercel.com/docs/vercel-blob/private-storage) store. Without one, the app works, but photos cannot be uploaded.
+
+1. In your Vercel project, open **Storage** and create a Blob store with **Private** access. You cannot change the access later.
+2. Create a second private store for development. Two stores keep test uploads and cleanup away from real photos.
+3. Connect the first store to the **Production** environment only, and the second to **Preview** and **Development**. Deployments then sign in to the store without a token.
+4. For local development, or to host the app outside Vercel, set the store's read-write token:
+
+```bash
+BLOB_READ_WRITE_TOKEN=your-read-write-token
+```
+
 ## Templates
 
 14 templates are included, each compiled with either `pdflatex` or `xelatex` depending on the template's requirements.

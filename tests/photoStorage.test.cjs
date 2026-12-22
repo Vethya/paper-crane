@@ -1,0 +1,100 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Node test harness. */
+const assert = require('node:assert/strict')
+const { join } = require('node:path')
+const { test } = require('node:test')
+const { BlobNotFoundError } = require('@vercel/blob')
+const { load } = require('./serviceHarness.cjs')
+/* eslint-enable @typescript-eslint/no-require-imports */
+
+const JPEG = Buffer.from([0xff, 0xd8, 0xff])
+const UUID = '[0-9a-f-]{36}'
+
+// Loads the module with a fake SDK whose calls all go through `answer`.
+function storage(env, answer = () => null) {
+  const calls = []
+  const sdk = { BlobNotFoundError }
+  for (const op of ['put', 'get', 'copy', 'del'])
+    sdk[op] = async (...args) => {
+      calls.push([op, ...args])
+      return answer(op)
+    }
+  const module = load(join(__dirname, '../src/lib/photoStorage.ts'), {
+    '@/env': { env },
+    '@vercel/blob': sdk
+  })
+  return { calls, ...module }
+}
+
+test('either credential turns photos on', () => {
+  assert.equal(storage({}).photosEnabled(), false)
+  assert.equal(
+    storage({ BLOB_READ_WRITE_TOKEN: '', BLOB_STORE_ID: '' }).photosEnabled(),
+    false
+  )
+  assert.equal(storage({ BLOB_READ_WRITE_TOKEN: 't' }).photosEnabled(), true)
+  assert.equal(storage({ BLOB_STORE_ID: 's' }).photosEnabled(), true)
+})
+
+test('files are private and named by user and a new ID', async () => {
+  const { calls, savePhoto } = storage({ BLOB_READ_WRITE_TOKEN: 'token' })
+  const first = await savePhoto('user-1', JPEG)
+  const second = await savePhoto('user-1', JPEG)
+  assert.notEqual(first, second)
+  const [op, key, body, options] = calls[0]
+  assert.equal(op, 'put')
+  assert.match(key, new RegExp(`^photos/user-1/${UUID}\\.jpg$`))
+  assert.equal(key, `photos/user-1/${first}.jpg`)
+  assert.equal(body, JPEG)
+  assert.equal(options.access, 'private')
+  assert.equal(options.contentType, 'image/jpeg')
+  assert.equal(options.token, 'token')
+  assert.equal(options.allowOverwrite, undefined)
+})
+
+test('a store ID alone leaves sign-in to the SDK', async () => {
+  const { calls, savePhoto } = storage({ BLOB_STORE_ID: 'store_1' })
+  await savePhoto('user-1', JPEG)
+  assert.equal(calls[0][3].token, undefined)
+})
+
+test('without storage, reads and copies find nothing', async () => {
+  const { calls, readPhoto, copyPhoto } = storage({})
+  assert.equal(await readPhoto('user-1', 'p1'), null)
+  assert.equal(await copyPhoto('user-1', 'p1'), null)
+  assert.deepEqual(calls, [])
+})
+
+test('a missing file reads as null, and an outage throws', async () => {
+  const env = { BLOB_READ_WRITE_TOKEN: 'token' }
+  assert.equal(await storage(env).readPhoto('user-1', 'p1'), null)
+  const down = storage(env, () => {
+    throw new Error('store is down')
+  })
+  await assert.rejects(down.readPhoto('user-1', 'p1'), /store is down/)
+  await assert.rejects(down.copyPhoto('user-1', 'p1'), /store is down/)
+  const missing = storage(env, () => {
+    throw new BlobNotFoundError()
+  })
+  assert.equal(await missing.copyPhoto('user-1', 'p1'), null)
+})
+
+test('a copy gets its own name', async () => {
+  const { calls, copyPhoto } = storage({ BLOB_READ_WRITE_TOKEN: 'token' })
+  const copyId = await copyPhoto('user-1', 'p1')
+  assert.deepEqual(calls[0].slice(0, 3), [
+    'copy',
+    'photos/user-1/p1.jpg',
+    `photos/user-1/${copyId}.jpg`
+  ])
+  assert.notEqual(copyId, 'p1')
+})
+
+test('a failed delete is logged and does not throw', async (t) => {
+  const log = t.mock.method(console, 'error', () => {})
+  const { deletePhoto } = storage({ BLOB_READ_WRITE_TOKEN: 'token' }, () => {
+    throw new Error('store is down')
+  })
+  await deletePhoto('user-1', 'p1')
+  assert.equal(log.mock.callCount(), 1)
+  assert.match(log.mock.calls[0].arguments[0], /p1/)
+})

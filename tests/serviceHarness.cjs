@@ -132,6 +132,39 @@ function database() {
   return state
 }
 
+// Photo storage in memory. `calls` is shared with the Resume model, so a test
+// can check the order of file and database steps.
+function photoStorage(calls) {
+  const files = new Map()
+  let next = 0
+  const add = (userId, jpeg) => {
+    const photoId = `photo-${++next}`
+    files.set(`${userId}/${photoId}`, jpeg)
+    return photoId
+  }
+  return {
+    files,
+    async savePhoto(userId, jpeg) {
+      const photoId = add(userId, jpeg)
+      calls.push({ op: 'savePhoto', filter: { userId }, photoId })
+      return photoId
+    },
+    async readPhoto(userId, photoId) {
+      calls.push({ op: 'readPhoto', filter: { userId }, photoId })
+      return files.get(`${userId}/${photoId}`) ?? null
+    },
+    async copyPhoto(userId, photoId) {
+      calls.push({ op: 'copyPhoto', filter: { userId }, photoId })
+      const jpeg = files.get(`${userId}/${photoId}`)
+      return jpeg ? add(userId, jpeg) : null
+    },
+    async deletePhoto(userId, photoId) {
+      calls.push({ op: 'deletePhoto', filter: { userId }, photoId })
+      files.delete(`${userId}/${photoId}`)
+    }
+  }
+}
+
 function tagDoc(fields = {}) {
   const tag = {
     name: 'Old',
@@ -151,11 +184,13 @@ function harness() {
   const Resume = collection()
   const Tag = collection()
   const ResumeComponent = collection()
+  const photos = photoStorage(Resume.calls)
   const stubs = {
     '@/db': db,
     '@/db/models/resume': { Resume },
     '@/db/models/tag': { Tag },
-    '@/db/models/resumeComponent': { ResumeComponent }
+    '@/db/models/resumeComponent': { ResumeComponent },
+    '@/lib/photoStorage': photos
   }
   const service = (name) =>
     load(join(root, 'src/lib/services', `${name}.ts`), stubs)
@@ -164,6 +199,7 @@ function harness() {
     Resume,
     Tag,
     ResumeComponent,
+    photos,
     // Getters so each test file loads only the service it covers.
     get resumes() {
       return service('resumes')

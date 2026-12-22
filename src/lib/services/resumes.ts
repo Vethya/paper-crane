@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import type { z } from 'zod'
 import { connectDB } from '@/db'
 import { Resume } from '@/db/models/resume'
@@ -10,6 +9,12 @@ import {
   parseWriter,
   type ContentWriter
 } from '@/lib/contentWriter'
+import {
+  copyPhoto,
+  deletePhoto,
+  readPhoto,
+  savePhoto
+} from '@/lib/photoStorage'
 
 export async function listResumes(userId: string) {
   await connectDB()
@@ -135,7 +140,9 @@ async function unmatched(
 
 export async function deleteResume(userId: string, id: string) {
   await connectDB()
-  return Boolean(await Resume.findOneAndDelete({ _id: id, userId }))
+  const resume = await Resume.findOneAndDelete({ _id: id, userId }).lean()
+  if (resume?.photoId) await deletePhoto(userId, resume.photoId)
+  return Boolean(resume)
 }
 
 // Only these keys are written under content.headings, so a dotted path cannot escape.
@@ -225,41 +232,52 @@ export async function duplicateResume(
   title?: string
 ) {
   await connectDB()
-  const source = await Resume.findOne({ _id: id, userId }, '+photo').lean()
+  const source = await Resume.findOne({ _id: id, userId }).lean()
   if (!source) return null
+  // Its own file, so deleting one resume cannot break the other.
+  const photoId = source.photoId && (await copyPhoto(userId, source.photoId))
   const resume = await Resume.create({
     userId,
     title: title ?? `${source.title} (copy)`,
     tags: source.tags ?? [],
     templateId: source.templateId,
     content: source.content,
-    ...(source.photo && { photo: source.photo, photoId: source.photoId })
+    ...(photoId && { photoId })
   })
   return { _id: resume._id, title: resume.title }
 }
 
+/** Streams the photo, or returns null when there is none. */
 export async function getResumePhoto(userId: string, id: string) {
   await connectDB()
-  const resume = await Resume.findOne({ _id: id, userId }, 'photo').lean()
-  // Lean reads return a BSON Binary, not a Buffer.
-  return resume?.photo ? new Uint8Array(resume.photo.buffer) : null
+  const resume = await Resume.findOne({ _id: id, userId }, 'photoId').lean()
+  return resume?.photoId ? readPhoto(userId, resume.photoId) : null
 }
 
-// Photo changes leave version alone: a content save never writes the photo,
-// so an open editor has nothing to conflict with.
+// Save the new file, point the resume at it, then delete the old file. Any
+// failure can only leave an unused file, never a resume with a missing photo.
+// Photo changes leave version alone: a content save never writes photoId, so
+// an open editor has nothing to conflict with.
 export async function setResumePhoto(
   userId: string,
   id: string,
   photo: Buffer | null
 ) {
   await connectDB()
-  const photoId = photo ? randomUUID() : null
-  const resume = await Resume.findOneAndUpdate(
-    { _id: id, userId },
-    photo ? { $set: { photo, photoId } } : { $unset: { photo: 1, photoId: 1 } },
-    { select: { _id: 1 } }
+  const filter = { _id: id, userId }
+  if (photo && !(await Resume.exists(filter))) return null
+  const photoId = photo ? await savePhoto(userId, photo) : null
+  // Returns the resume as it was, so of two uploads at once, each deletes only
+  // the file it replaced. If this throws, the write may still have happened,
+  // so the new file stays.
+  const before = await Resume.findOneAndUpdate(
+    filter,
+    photoId ? { $set: { photoId } } : { $unset: { photoId: 1 } },
+    { select: { photoId: 1 } }
   ).lean()
-  return resume ? { photoId } : null
+  const unused = before ? before.photoId : photoId
+  if (unused) await deletePhoto(userId, unused)
+  return before ? { photoId } : null
 }
 
 // Copy one library entry onto the resume in a single update. $push leaves
