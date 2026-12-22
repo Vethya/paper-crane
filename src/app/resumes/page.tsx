@@ -64,7 +64,7 @@ export default function ResumesPage() {
     }
   }, [session, isPending, router])
 
-  if (isPending) return <LibrarySkeleton title="My Resumes" />
+  if (isPending) return <LibrarySkeleton title="My Resumes" preview />
   if (!session) return null
 
   return (
@@ -188,7 +188,7 @@ export default function ResumesPage() {
             </button>
           </p>
         )}
-        {loading && <CardSkeletons label="Loading resumes" />}
+        {loading && <CardSkeletons label="Loading resumes" preview />}
 
         {error && (
           <div className="rounded-app-card border border-red-500/20 bg-red-500/10 px-5 py-4 text-sm text-red-400">
@@ -239,7 +239,7 @@ export default function ResumesPage() {
           )}
 
         {!loading && !error && visibleResumes.length > 0 && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="stagger-children grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {visibleResumes.map((resume) => (
               <ResumeCard
                 key={resume._id}
@@ -248,6 +248,7 @@ export default function ResumesPage() {
                 tags={resume.tags}
                 tagMap={tagMap}
                 updatedAt={resume.updatedAt}
+                preview={resume.preview}
               />
             ))}
           </div>

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { fn } from 'storybook/test'
+import { expect, fn, within } from 'storybook/test'
 import { ResumeCard } from './ResumeCard'
 
 const meta = {
@@ -10,6 +10,14 @@ const meta = {
     id: 'jordan',
     title: 'Senior Frontend Engineer',
     updatedAt: '2025-06-12T12:00:00Z',
+    preview: {
+      name: 'Jordan Diaz',
+      contact: 'jordan@example.com · Seattle, WA',
+      sections: [
+        { heading: 'Projects', text: 'Trail Map · Recipe Box' },
+        { heading: 'Skills', text: 'React, Next.js, TypeScript, Tailwind CSS' }
+      ]
+    },
     onDelete: fn()
   },
   beforeEach: () => {
@@ -29,5 +37,82 @@ export const LongTitle: Story = {
   args: {
     title:
       'Senior Frontend Platform Engineer | Design Systems and Developer Experience | Northstar Labs'
+  }
+}
+
+// A name with no spaces, like a file name, has no place to wrap.
+const UNBROKEN =
+  'Sopheakvethya_Syna_Software_Engineer_PintsAI_Application_Final_Version_2026'
+
+// Every element must end at or before the right edge of its box.
+async function expectInside(elements: Element[], box: Element) {
+  const right = box.getBoundingClientRect().right
+  for (const element of elements)
+    await expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(
+      right + 0.5
+    )
+}
+
+// The card sits in a narrow grid column, as on the resumes page.
+export const LongUnbrokenTitle: Story = {
+  args: { title: UNBROKEN },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 320 }}>
+        <Story />
+      </div>
+    )
+  ],
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole('link')
+    await expectInside(
+      [
+        canvas.getByText(UNBROKEN),
+        canvas.getByRole('button', { name: `Actions for ${UNBROKEN}` })
+      ],
+      card
+    )
+  }
+}
+
+export const LongUnbrokenTitleDelete: Story = {
+  args: { title: UNBROKEN },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: `Actions for ${UNBROKEN}` })
+    )
+    const body = within(document.body)
+    await userEvent.click(await body.findByRole('menuitem', { name: 'Delete' }))
+    const dialog = await body.findByRole('dialog')
+    const inDialog = within(dialog)
+    await expectInside(
+      [
+        inDialog.getByText(/will be permanently deleted/),
+        inDialog.getByRole('button', { name: 'Cancel' }),
+        inDialog.getByRole('button', { name: 'Delete' })
+      ],
+      dialog
+    )
+  }
+}
+
+// The preview shows the real name, projects, and skills, and screen readers skip it:
+// the card's link text is the title.
+export const WithPreview: Story = {
+  play: async ({ canvas }) => {
+    const name = canvas.getByText('Jordan Diaz')
+    await expect(name.closest('[aria-hidden="true"]')).not.toBeNull()
+    await expect(canvas.getByText('Trail Map · Recipe Box')).toBeInTheDocument()
+    await expect(canvas.getByRole('link')).toHaveAccessibleName(
+      /Senior Frontend Engineer/
+    )
+  }
+}
+
+// A new resume with no name or sections still shows a blank page.
+export const EmptyPreview: Story = {
+  args: { preview: { sections: [] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText('Jordan Diaz')).toBeNull()
   }
 }
