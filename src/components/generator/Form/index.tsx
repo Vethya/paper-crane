@@ -413,38 +413,40 @@ export function Form({
         ) : (
           <>
             {external.changedElsewhere && (
-              <div
-                role="status"
-                className="review-accent-border sticky top-0 z-10 mb-4 rounded-app-card border bg-app-background p-4 text-sm"
-              >
-                <p className="review-accent-text font-medium">
-                  This resume was changed somewhere else (for example by
-                  Claude).
-                </p>
-                <p className="mt-1 text-app-textMuted">
-                  {external.reviewing
-                    ? 'Load latest discards your unsaved edits and the agent review. To keep yours, finish the review first.'
-                    : 'Load latest discards your unsaved edits. Keep mine replaces the other change.'}
-                </p>
-                <div className="mt-3 flex gap-2">
-                  <PrimaryButton
-                    type="button"
-                    className="h-8"
-                    disabled={external.loading}
-                    onClick={() => void external.loadLatest()}
-                  >
-                    Load latest
-                  </PrimaryButton>
-                  {!external.reviewing && (
-                    <Button
+              <div className="sticky top-0 z-10 rounded-t-app-panel bg-app-surface px-6 pt-6">
+                <div
+                  role="status"
+                  className="review-accent-border rounded-app-card border bg-app-background p-4 text-sm"
+                >
+                  <p className="review-accent-text font-medium">
+                    This resume was changed somewhere else (for example by
+                    Claude).
+                  </p>
+                  <p className="mt-1 text-app-textMuted">
+                    {external.reviewing
+                      ? 'Load latest discards your unsaved edits and the agent review. To keep yours, finish the review first.'
+                      : 'Load latest discards your unsaved edits. Keep mine replaces the other change.'}
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    <PrimaryButton
                       type="button"
                       className="h-8"
                       disabled={external.loading}
-                      onClick={() => void external.keepMine()}
+                      onClick={() => void external.loadLatest()}
                     >
-                      Keep mine
-                    </Button>
-                  )}
+                      Load latest
+                    </PrimaryButton>
+                    {!external.reviewing && (
+                      <Button
+                        type="button"
+                        className="h-8"
+                        disabled={external.loading}
+                        onClick={() => void external.keepMine()}
+                      >
+                        Keep mine
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
