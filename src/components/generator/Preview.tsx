@@ -286,10 +286,10 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
   const handleDownloadLatex = useCallback(async () => {
     if (!formData) return
     try {
-      const photo =
-        photoUrl && supportsPhoto(formData.selectedTemplate)
-          ? await photoAsBase64(photoUrl)
-          : undefined
+      const wanted = supportsPhoto(formData.selectedTemplate) && photoUrl
+      const photo = wanted
+        ? await photoAsBase64(wanted).catch(() => undefined)
+        : undefined
       const res = await fetch('/api/generate-source', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -300,6 +300,8 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
       const url = URL.createObjectURL(blob)
       triggerDownload(url, 'resume.zip')
       URL.revokeObjectURL(url)
+      if (wanted && !photo)
+        toast.error('Unable to load your photo, so the ZIP does not have it.')
     } catch (err) {
       console.error('[Preview] LaTeX download failed:', err)
       toast.error('Unable to download the LaTeX source.')

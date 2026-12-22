@@ -322,12 +322,14 @@ function formHarness() {
   const effects = [],
     callbacks = [],
     memos = [],
-    marked = []
+    marked = [],
+    messages = []
+  let photo = null
   let resume = { url: '', isLoading: false, isError: false }
   let values = {},
     changed,
     timer
-  const store = { get: () => resume }
+  const store = { get: (atom) => (atom === 'photo' ? photo : resume) }
   const setResume = (update) => {
     resume = typeof update === 'function' ? update(resume) : update
   }
@@ -360,6 +362,7 @@ function formHarness() {
     })
     return exports
   }
+  const photos = load('src/lib/resumePhoto.ts')
   const { Form } = load(
     'src/components/generator/Form/index.tsx',
     {
@@ -391,13 +394,21 @@ function formHarness() {
         useSetAtom: (atom) =>
           atom === 'built' ? (payload) => marked.push(payload) : () => {}
       },
-      '../../../atoms/resume': { resumeAtom: 'resume', markBuiltAtom: 'built' },
+      '../../../atoms/resume': {
+        resumeAtom: 'resume',
+        resumePhotoAtom: 'photo',
+        markBuiltAtom: 'built'
+      },
+      '../../../lib/resumePhoto': photos,
+      '../../ui/sonner': {
+        toast: { error: (message) => messages.push(message) }
+      },
       '../../../lib/resumeBuild': load('src/lib/resumeBuild.ts'),
       '../../../lib/renderScheduler': { createRenderScheduler: () => h },
       // A template fixture where empty work entries leave the LaTeX unchanged.
       '../../../lib/templates': {
-        default: (payload) => ({
-          texDoc: JSON.stringify(payload.basics ?? {}),
+        default: (payload, url) => ({
+          texDoc: JSON.stringify(payload.basics ?? {}) + (url ?? ''),
           opts
         })
       },
@@ -424,7 +435,12 @@ function formHarness() {
   Form({})
   return {
     ...h,
+    ...photos,
     marked,
+    messages,
+    setPhoto(url) {
+      photo = url
+    },
     owner: memos[1],
     generate: callbacks[0],
     get resume() {
@@ -506,3 +522,49 @@ for (const guard of ['inactive owner', 'cancelled commit']) {
     assert.deepEqual(plain(h.marked), [payload])
   })
 }
+
+// Fails the photo render and finishes the one without it.
+async function renderWithoutPhoto(h, payload) {
+  const count = h.calls.length
+  const render = h.generate(payload)
+  await waitFor(() => h.calls.length === count + 1)
+  h.calls[count].reject(new h.PhotoLoadError())
+  await waitFor(() => h.calls.length === count + 2)
+  h.calls[count + 1].resolve(`blob:${count}`)
+  await render
+  return h.calls[count + 1].texDoc
+}
+
+test('a photo that cannot load is left out, and the user is told once', async () => {
+  const h = formHarness()
+  h.setPhoto('photo-1')
+  const first = { basics: { name: 'Ada' } }
+  assert.equal(await renderWithoutPhoto(h, first), '{"name":"Ada"}')
+  assert.deepEqual(plain(h.marked), [first])
+  assert.deepEqual(plain(h.resume), {
+    url: 'blob:0',
+    isLoading: false,
+    isError: false
+  })
+  await renderWithoutPhoto(h, { basics: { name: 'Ada L' } })
+  assert.equal(h.messages.length, 1)
+
+  // A new photo that fails too is news.
+  h.setPhoto('photo-2')
+  await renderWithoutPhoto(h, { basics: { name: 'Ada Lo' } })
+  assert.equal(h.messages.length, 2)
+})
+
+test('other failures still show an error, with or without a photo', async () => {
+  for (const photo of [null, 'photo-1']) {
+    const h = formHarness()
+    h.setPhoto(photo)
+    const render = h.generate({ basics: { name: 'Ada' } })
+    await waitFor(() => h.calls.length === 1)
+    h.calls[0].reject(new Error('Expected: missing font'))
+    await render
+    assert.equal(h.calls.length, 1)
+    assert.equal(h.resume.isError, true)
+    assert.deepEqual(h.messages, [])
+  }
+})

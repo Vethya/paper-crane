@@ -2,6 +2,7 @@ import { LaTeXOpts } from '../types'
 import { templateAssetEntries } from './latexAssets'
 import { type Engine, engineTemplateBundles } from './templates/engines'
 import { PHOTO_FILE } from './templates/photo'
+import { loadPhoto } from './resumePhoto'
 
 const SIGLUM_BASE_URL = 'https://cdn.siglum.org/tl2025'
 
@@ -269,13 +270,15 @@ async function compileLatex(texDoc: string, opts: LaTeXOpts): Promise<string> {
 async function resolveAssets(
   opts: LaTeXOpts
 ): Promise<Record<string, Uint8Array>> {
-  const entries = templateAssetEntries(opts)
-  if (opts.photo) entries.push([PHOTO_FILE, opts.photo])
-  return Object.fromEntries(
-    await Promise.all(
-      entries.map(async ([name, path]) => [name, await fetchAsset(path)])
-    )
+  const files = templateAssetEntries(opts).map(
+    async ([name, path]): Promise<[string, Uint8Array]> => [
+      name,
+      await fetchAsset(path)
+    ]
   )
+  if (opts.photo)
+    files.push(loadPhoto(opts.photo).then((bytes) => [PHOTO_FILE, bytes]))
+  return Object.fromEntries(await Promise.all(files))
 }
 
 function fetchAsset(assetPath: string): Promise<Uint8Array> {

@@ -46,7 +46,8 @@ import latex, { prewarm } from '../../../lib/latex'
 import getTemplateData from '../../../lib/templates'
 import { templateEngine } from '../../../lib/templates/engines'
 import { prepareResumeBuild } from '../../../lib/resumeBuild'
-import { resumePhotoUrl } from '../../../lib/resumePhoto'
+import { PhotoLoadError, resumePhotoUrl } from '../../../lib/resumePhoto'
+import { toast } from '../../ui/sonner'
 import { createRenderScheduler } from '../../../lib/renderScheduler'
 
 const initialFormValues: FormValues = {
@@ -101,7 +102,14 @@ export function Form({
   const [recovery, setRecovery] = useState<Recovery | null>(null)
   const scheduler = useMemo(() => createRenderScheduler({ compile: latex }), [])
   const owner = useMemo(
-    () => ({ resumeId, active: true, ready: !resumeId, renders: 0 }),
+    () => ({
+      resumeId,
+      active: true,
+      ready: !resumeId,
+      renders: 0,
+      // The photo the user was told is missing, so each edit does not repeat it.
+      missingPhoto: null as string | null
+    }),
     [resumeId]
   )
 
@@ -136,13 +144,22 @@ export function Form({
       owner.renders++
       setResume((current) => ({ ...current, isError: false, isLoading: true }))
       try {
-        const result = await scheduler.request(
-          {
-            ...getTemplateData(buildPayload, store.get(resumePhotoAtom)),
-            owner
-          },
-          { force }
-        )
+        const photoUrl = store.get(resumePhotoAtom)
+        const build = (url: string | null) =>
+          scheduler.request(
+            { ...getTemplateData(buildPayload, url), owner },
+            { force }
+          )
+        const result = await build(photoUrl).catch((error) => {
+          if (!(error instanceof PhotoLoadError)) throw error
+          if (owner.missingPhoto !== photoUrl) {
+            owner.missingPhoto = photoUrl
+            toast.error(
+              'Unable to load your photo, so the preview does not show it.'
+            )
+          }
+          return build(null)
+        })
         if (result.status === 'skipped') {
           if (result.built && owner.active && shouldCommit())
             markBuilt(buildPayload)
