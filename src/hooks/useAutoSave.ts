@@ -61,7 +61,7 @@ export function useAutoSave(
   const [reviewTarget, setReviewTarget] = useAtom(agentReviewTargetAtom)
   const paused = edits.some((e) => e.status === 'pending')
   const loadedResumeId = useAtomValue(loadedResumeIdAtom)
-  const saverRef = useResumeSaver(resumeId, saveContent)
+  const saverRef = useResumeSaver(resumeId, saveContent, undefined, true)
   // The saver whose baseline was set. The baseline is the loaded resume, so
   // it must not replace a backup that the generator may still offer back.
   const startedRef = useRef<AutoSaver | null>(null)
