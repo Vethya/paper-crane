@@ -204,8 +204,25 @@ test('a database error keeps the new file, since the write may have happened', a
       throw new Error('connection lost')
     }
   })
-  await assert.rejects(resumes.setResumePhoto('user-1', ID, JPEG))
+  await assert.rejects(
+    resumes.setResumePhoto('user-1', ID, JPEG),
+    /connection lost/
+  )
   assert.equal(photos.files.size, 1)
+  assert.deepEqual(photos.unused, ['photo-1'])
+  await assert.rejects(resumes.setResumePhoto('user-1', ID, null))
+  assert.deepEqual(photos.unused, ['photo-1'])
+})
+
+test('a duplicate that cannot be created logs its copied photo', async () => {
+  const { resumes, Resume, photos } = harness()
+  photos.files.set('user-1/p1', JPEG)
+  Resume.queue('findOne', { title: 'CV', photoId: 'p1' })
+  Resume.create = async () => {
+    throw new Error('connection lost')
+  }
+  await assert.rejects(resumes.duplicateResume('user-1', ID), /connection lost/)
+  assert.deepEqual(photos.unused, ['photo-1'])
 })
 
 test('a duplicate gets its own file, and deleting it keeps the original', async () => {

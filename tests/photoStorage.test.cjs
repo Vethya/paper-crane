@@ -64,7 +64,8 @@ test('without storage, reads and copies find nothing', async () => {
   assert.deepEqual(calls, [])
 })
 
-test('a missing file reads as null, and an outage throws', async () => {
+test('a missing file reads as null, and an outage throws', async (t) => {
+  const log = t.mock.method(console, 'error', () => {})
   const env = { BLOB_READ_WRITE_TOKEN: 'token' }
   assert.equal(await storage(env).readPhoto('user-1', 'p1'), null)
   const down = storage(env, () => {
@@ -72,10 +73,13 @@ test('a missing file reads as null, and an outage throws', async () => {
   })
   await assert.rejects(down.readPhoto('user-1', 'p1'), /store is down/)
   await assert.rejects(down.copyPhoto('user-1', 'p1'), /store is down/)
+  const copyId = down.calls[1][2].split('/')[2].replace('.jpg', '')
+  assert.ok(log.mock.calls[0].arguments[0].endsWith(copyId))
   const missing = storage(env, () => {
     throw new BlobNotFoundError()
   })
   assert.equal(await missing.copyPhoto('user-1', 'p1'), null)
+  assert.equal(log.mock.callCount(), 1)
 })
 
 // A file whose download sends its first bytes, then does what `then` says.
@@ -130,11 +134,12 @@ function outage(t, answer = () => new Promise(() => {})) {
 }
 
 test('an upload in an outage fails after five seconds', async (t) => {
+  const log = t.mock.method(console, 'error', () => {})
   const { calls, savePhoto } = outage(t)
   let settled = false
   const upload = savePhoto('user-1', JPEG).finally(() => (settled = true))
   const failed = assert.rejects(upload, /did not answer in time/)
-  const { abortSignal } = calls[0][3]
+  const [, key, , { abortSignal }] = calls[0]
   t.mock.timers.tick(4_999)
   await new Promise(setImmediate)
   assert.equal(settled, false)
@@ -142,6 +147,9 @@ test('an upload in an outage fails after five seconds', async (t) => {
   t.mock.timers.tick(1)
   await failed
   assert.equal(abortSignal.aborted, true)
+  // The store may still finish saving it, so the log names the file.
+  const photoId = key.split('/')[2].replace('.jpg', '')
+  assert.ok(log.mock.calls[0].arguments[0].endsWith(photoId))
 })
 
 test('a delete in an outage stops waiting after five seconds', async (t) => {

@@ -36,12 +36,21 @@ function limited<T>(call: (options: GetCommandOptions) => Promise<T>) {
 export const photosEnabled = () =>
   Boolean(env.BLOB_READ_WRITE_TOKEN || env.BLOB_STORE_ID)
 
+/** Handles a failure: names the file that may now be unused, then rethrows. */
+export const logUnused = (photoId?: string | null) => (error: unknown) => {
+  if (photoId)
+    console.error(`[photo] Storage may hold an unused file: ${photoId}`)
+  throw error
+}
+
 /** Stores a new file and returns its photo ID. */
 export async function savePhoto(userId: string, jpeg: Buffer) {
   const photoId = randomUUID()
-  await limited((options) =>
-    put(key(userId, photoId), jpeg, { ...options, contentType: 'image/jpeg' })
-  )
+  await limited(
+    (options) =>
+      put(key(userId, photoId), jpeg, { ...options, contentType: 'image/jpeg' })
+    // The store may still have saved it, for example after the time limit.
+  ).catch(logUnused(photoId))
   return photoId
 }
 
@@ -69,7 +78,7 @@ export async function copyPhoto(userId: string, photoId: string) {
     return copyId
   } catch (error) {
     if (error instanceof BlobNotFoundError) return null
-    throw error
+    return logUnused(copyId)(error)
   }
 }
 

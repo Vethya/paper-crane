@@ -12,6 +12,7 @@ import {
 import {
   copyPhoto,
   deletePhoto,
+  logUnused,
   readPhoto,
   savePhoto
 } from '@/lib/photoStorage'
@@ -243,7 +244,7 @@ export async function duplicateResume(
     templateId: source.templateId,
     content: source.content,
     ...(photoId && { photoId })
-  })
+  }).catch(logUnused(photoId))
   return { _id: resume._id, title: resume.title }
 }
 
@@ -274,7 +275,9 @@ export async function setResumePhoto(
     filter,
     photoId ? { $set: { photoId } } : { $unset: { photoId: 1 } },
     { select: { photoId: 1 } }
-  ).lean()
+  )
+    .lean()
+    .catch(logUnused(photoId))
   const unused = before ? before.photoId : photoId
   if (unused) await deletePhoto(userId, unused)
   return before ? { photoId } : null
