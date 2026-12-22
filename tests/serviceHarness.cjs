@@ -136,6 +136,7 @@ function database() {
 // can check the order of file and database steps.
 function photoStorage(calls) {
   const files = new Map()
+  const unused = []
   let next = 0
   const add = (userId, jpeg) => {
     const photoId = `photo-${++next}`
@@ -144,6 +145,11 @@ function photoStorage(calls) {
   }
   return {
     files,
+    unused,
+    logUnused: (photoId) => (error) => {
+      if (photoId) unused.push(photoId)
+      throw error
+    },
     async savePhoto(userId, jpeg) {
       const photoId = add(userId, jpeg)
       calls.push({ op: 'savePhoto', filter: { userId }, photoId })

@@ -7,29 +7,30 @@ import { MAX_PHOTO_BYTES, isJpeg } from '@/lib/templates/photo'
 
 type Context = { params: Promise<{ id: string }> }
 
-const unauthorized = () =>
-  NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-const notFound = () =>
-  NextResponse.json({ error: 'Not found' }, { status: 404 })
+const fail = (status: number, error: string) =>
+  NextResponse.json({ error }, { status })
+const notFound = () => fail(404, 'Not found')
+
+/** Returns the user and resume IDs, or the response that refuses the request. */
+async function authorize(request: NextRequest, { params }: Context) {
+  const session = await auth.api.getSession({ headers: request.headers })
+  if (!session) return fail(401, 'Unauthorized')
+
+  const { id } = await params
+  return invalidId(id) ?? { userId: session.user.id, id }
+}
 
 function unavailable(error: unknown) {
   console.error('[photo] Storage failed:', error)
-  return NextResponse.json(
-    { error: 'Photo storage is unavailable' },
-    { status: 503 }
-  )
+  return fail(503, 'Photo storage is unavailable')
 }
 
-export async function GET(request: NextRequest, { params }: Context) {
-  const session = await auth.api.getSession({ headers: request.headers })
-  if (!session) return unauthorized()
-
-  const { id } = await params
-  const badId = invalidId(id)
-  if (badId) return badId
+export async function GET(request: NextRequest, context: Context) {
+  const ids = await authorize(request, context)
+  if (ids instanceof Response) return ids
 
   try {
-    const photo = await getResumePhoto(session.user.id, id)
+    const photo = await getResumePhoto(ids.userId, ids.id)
     if (!photo) return notFound()
     return new Response(photo, {
       headers: {
@@ -45,40 +46,28 @@ export async function GET(request: NextRequest, { params }: Context) {
 }
 
 /** Stores the raw JPEG in the request body as the resume's photo. */
-export async function PUT(request: NextRequest, { params }: Context) {
-  const session = await auth.api.getSession({ headers: request.headers })
-  if (!session) return unauthorized()
+export async function PUT(request: NextRequest, context: Context) {
+  const ids = await authorize(request, context)
+  if (ids instanceof Response) return ids
 
-  const { id } = await params
-  const badId = invalidId(id)
-  if (badId) return badId
-
-  if (!photosEnabled())
-    return NextResponse.json(
-      { error: 'Photo storage is not set up' },
-      { status: 503 }
-    )
+  if (!photosEnabled()) return fail(503, 'Photo storage is not set up')
 
   const photo = await readBytes(request, MAX_PHOTO_BYTES)
   if (!photo) return tooLarge('The photo must be 300 KB or smaller')
   if (!isJpeg(photo)) return badRequest('The photo must be a JPEG')
 
   try {
-    const result = await setResumePhoto(session.user.id, id, photo)
+    const result = await setResumePhoto(ids.userId, ids.id, photo)
     return result ? NextResponse.json(result) : notFound()
   } catch (error) {
     return unavailable(error)
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: Context) {
-  const session = await auth.api.getSession({ headers: request.headers })
-  if (!session) return unauthorized()
+export async function DELETE(request: NextRequest, context: Context) {
+  const ids = await authorize(request, context)
+  if (ids instanceof Response) return ids
 
-  const { id } = await params
-  const badId = invalidId(id)
-  if (badId) return badId
-
-  const result = await setResumePhoto(session.user.id, id, null)
+  const result = await setResumePhoto(ids.userId, ids.id, null)
   return result ? new NextResponse(null, { status: 204 }) : notFound()
 }
