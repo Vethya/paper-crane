@@ -179,7 +179,7 @@ ${ICONS_PREAMBLE}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
 \raggedright
-\newcommand\justifying{\rightskip=0pt\parfillskip=0pt plus 1fil}
+\newcommand\justifying{\rightskip=0pt\parfillskip=0pt plus 1fil\emergencystretch=2em}
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 \setlength{\columnsep}{37.4bp}
