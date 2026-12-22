@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Node test harness. */
 const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 const { test } = require('node:test')
 const { assertOwned, harness, load } = require('./serviceHarness.cjs')
@@ -8,8 +9,20 @@ const { assertOwned, harness, load } = require('./serviceHarness.cjs')
 const ID = '64b7f0c2a1b2c3d4e5f60718'
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])
 
-function route({ user = 'user-1', stored = JPEG, found = true } = {}) {
+// Hides the storage errors that a test causes on purpose.
+const quiet = (t) => t.mock.method(console, 'error', () => {})
+
+function route({
+  user = 'user-1',
+  stored = JPEG,
+  found = true,
+  enabled = true,
+  down = false
+} = {}) {
   const saved = []
+  const outage = () => {
+    if (down) throw new Error('store is down')
+  }
   const handlers = load(
     join(__dirname, '../src/app/api/resumes/[id]/photo/route.ts'),
     {
@@ -20,9 +33,11 @@ function route({ user = 'user-1', stored = JPEG, found = true } = {}) {
           }
         }
       },
+      '@/lib/photoStorage': { photosEnabled: () => enabled },
       '@/lib/services/resumes': {
-        getResumePhoto: async () => stored,
+        getResumePhoto: async () => (outage(), stored),
         setResumePhoto: async (...args) => {
+          outage()
           saved.push(args)
           return found ? { photoId: args[2] ? 'new' : null } : null
         }
@@ -73,34 +88,158 @@ test('a missing resume or photo is 404', async () => {
   assert.equal((await route({ found: false }).send('DELETE')).status, 404)
 })
 
-test('photo writes are limited to the owner and leave version alone', async () => {
-  const { resumes, Resume } = harness()
-  Resume.queue('findOneAndUpdate', { _id: ID })
-  Resume.queue('findOneAndUpdate', { _id: ID })
-  const first = await resumes.setResumePhoto('user-1', ID, JPEG)
-  assert.ok(first.photoId)
+test('without storage only PUT is refused', async () => {
+  const { saved, send } = route({ enabled: false, stored: null })
+  assert.equal((await send('PUT', JPEG)).status, 503)
+  assert.deepEqual(saved, [])
+  assert.equal((await send('GET')).status, 404)
+  assert.equal((await send('DELETE')).status, 204)
+})
+
+test('a storage outage is 503', async (t) => {
+  quiet(t)
+  const { send } = route({ down: true })
+  assert.equal((await send('GET')).status, 503)
+  assert.equal((await send('PUT', JPEG)).status, 503)
+})
+
+test('the photo address never chooses the file', async () => {
+  const { resumes, Resume, photos } = harness()
+  photos.files.set('user-1/current', JPEG)
+  Resume.queue('findOne', { photoId: 'current' })
+  assert.equal(await resumes.getResumePhoto('user-1', ID), JPEG)
+  assert.equal(Resume.calls[1].photoId, 'current')
+  assertOwned(Resume.calls)
+  const source = readFileSync(
+    join(__dirname, '../src/app/api/resumes/[id]/photo/route.ts'),
+    'utf8'
+  )
+  assert.doesNotMatch(source, /searchParams/)
+})
+
+const ops = (Resume) => Resume.calls.map((call) => call.op)
+
+test('an upload saves the file, moves the pointer, then deletes the old file', async () => {
+  const { resumes, Resume, photos } = harness()
+  photos.files.set('user-1/old', JPEG)
+  Resume.queue('exists', { _id: ID })
+  Resume.queue('findOneAndUpdate', { _id: ID, photoId: 'old' })
+  const { photoId } = await resumes.setResumePhoto('user-1', ID, JPEG)
+  assert.deepEqual(ops(Resume), [
+    'exists',
+    'savePhoto',
+    'findOneAndUpdate',
+    'deletePhoto'
+  ])
+  assertOwned(Resume.calls)
+  // Leaves version alone, and asks for the resume as it was.
+  assert.deepEqual(Resume.calls[2].update, { $set: { photoId } })
+  assert.equal(Resume.calls[2].options.new, undefined)
+  assert.deepEqual([...photos.files.keys()], [`user-1/${photoId}`])
+})
+
+test('removing a photo clears the pointer, then deletes the file', async () => {
+  const { resumes, Resume, photos } = harness()
+  photos.files.set('user-1/old', JPEG)
+  Resume.queue('findOneAndUpdate', { _id: ID, photoId: 'old' })
   assert.deepEqual(await resumes.setResumePhoto('user-1', ID, null), {
     photoId: null
   })
-  assert.equal(await resumes.setResumePhoto('user-1', 'gone', JPEG), null)
-  assertOwned(Resume.calls)
-  assert.deepEqual(Resume.calls[0].update, {
-    $set: { photo: JPEG, photoId: first.photoId }
-  })
-  assert.deepEqual(Resume.calls[1].update, {
-    $unset: { photo: 1, photoId: 1 }
-  })
+  assert.deepEqual(ops(Resume), ['findOneAndUpdate', 'deletePhoto'])
+  assert.deepEqual(Resume.calls[0].update, { $unset: { photoId: 1 } })
+  assert.equal(photos.files.size, 0)
 })
 
-test('duplicating a resume copies its photo', async () => {
+test("another user's resume never reaches storage", async () => {
   const { resumes, Resume } = harness()
-  Resume.queue('findOne', { title: 'CV', photo: JPEG, photoId: 'p1' })
-  await resumes.duplicateResume('user-1', ID)
-  assert.equal(Resume.calls[1].doc.photo, JPEG)
-  assert.equal(Resume.calls[1].doc.photoId, 'p1')
+  assert.equal(await resumes.getResumePhoto('user-2', ID), null)
+  assert.equal(await resumes.setResumePhoto('user-2', ID, JPEG), null)
+  assert.equal(await resumes.setResumePhoto('user-2', ID, null), null)
+  assert.equal(await resumes.duplicateResume('user-2', ID), null)
+  assert.equal(await resumes.deleteResume('user-2', ID), false)
+  assert.equal(
+    ops(Resume).some((op) => op.endsWith('Photo')),
+    false
+  )
+  assertOwned(Resume.calls, 'user-2')
 })
 
-test('normal reads leave the photo out', () => {
+test('two uploads at once leave only the current file', async () => {
+  const { resumes, Resume, photos } = harness()
+  Resume.queue('exists', { _id: ID })
+  Resume.queue('exists', { _id: ID })
+  // The second update sees what the first one stored.
+  Resume.queue('findOneAndUpdate', { _id: ID })
+  Resume.queue('findOneAndUpdate', { _id: ID, photoId: 'photo-1' })
+  const [, second] = await Promise.all([
+    resumes.setResumePhoto('user-1', ID, JPEG),
+    resumes.setResumePhoto('user-1', ID, JPEG)
+  ])
+  assert.equal(second.photoId, 'photo-2')
+  assert.deepEqual([...photos.files.keys()], ['user-1/photo-2'])
+})
+
+test('a failed upload leaves the resume unchanged', async () => {
+  const { resumes, Resume, photos } = harness()
+  Resume.queue('exists', { _id: ID })
+  photos.savePhoto = async () => {
+    throw new Error('store is down')
+  }
+  await assert.rejects(resumes.setResumePhoto('user-1', ID, JPEG))
+  assert.deepEqual(ops(Resume), ['exists'])
+})
+
+test('a resume deleted during an upload leaves no file', async () => {
+  const { resumes, Resume, photos } = harness()
+  Resume.queue('exists', { _id: ID })
+  assert.equal(await resumes.setResumePhoto('user-1', ID, JPEG), null)
+  assert.equal(photos.files.size, 0)
+})
+
+test('a database error keeps the new file, since the write may have happened', async () => {
+  const { resumes, Resume, photos } = harness()
+  Resume.queue('exists', { _id: ID })
+  Resume.findOneAndUpdate = () => ({
+    lean: async () => {
+      throw new Error('connection lost')
+    }
+  })
+  await assert.rejects(resumes.setResumePhoto('user-1', ID, JPEG))
+  assert.equal(photos.files.size, 1)
+})
+
+test('a duplicate gets its own file, and deleting it keeps the original', async () => {
+  const { resumes, Resume, photos } = harness()
+  photos.files.set('user-1/p1', JPEG)
+  Resume.queue('findOne', { title: 'CV', photoId: 'p1' })
+  await resumes.duplicateResume('user-1', ID)
+  assert.deepEqual(ops(Resume), ['findOne', 'copyPhoto', 'create'])
+  const { photoId } = Resume.calls[2].doc
+  assert.notEqual(photoId, 'p1')
+  assert.equal(photos.files.size, 2)
+
+  Resume.queue('findOneAndDelete', { _id: 'copy', photoId })
+  assert.equal(await resumes.deleteResume('user-1', 'copy'), true)
+  assert.deepEqual(ops(Resume).slice(3), ['findOneAndDelete', 'deletePhoto'])
+  assert.deepEqual([...photos.files.keys()], ['user-1/p1'])
+})
+
+test('a duplicate leaves out a missing photo, and fails if the copy fails', async () => {
+  const { resumes, Resume, photos } = harness()
+  Resume.queue('findOne', { title: 'CV', photoId: 'gone' })
+  await resumes.duplicateResume('user-1', ID)
+  assert.equal('photoId' in Resume.calls[2].doc, false)
+
+  photos.copyPhoto = async () => {
+    throw new Error('store is down')
+  }
+  Resume.queue('findOne', { title: 'CV', photoId: 'p1' })
+  await assert.rejects(resumes.duplicateResume('user-1', ID))
+  assert.equal(ops(Resume).filter((op) => op === 'create').length, 1)
+})
+
+test('the resume keeps only the photo ID', () => {
   const { Resume } = load(join(__dirname, '../src/db/models/resume.ts'), {})
-  assert.equal(Resume.schema.path('photo').options.select, false)
+  assert.equal(Resume.schema.path('photo'), undefined)
+  assert.ok(Resume.schema.path('photoId'))
 })
