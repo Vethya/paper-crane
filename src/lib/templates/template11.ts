@@ -3,6 +3,7 @@
 import type { FormValues } from '../../types'
 import {
   ICONS_PREAMBLE,
+  PHOTO_PREAMBLE,
   bulletList,
   contactItems,
   dateRange,
@@ -126,6 +127,7 @@ const PREAMBLE = r`
 \newfontfamily\semibold{PublicSans}[Path=fonts/,Extension=.ttf,UprightFont=*-SemiBold,BoldFont=*-Bold]
 \newfontfamily\spaced{PublicSans}[Path=fonts/,Extension=.ttf,UprightFont=*-SemiBold,LetterSpace=12]
 ${ICONS_PREAMBLE}
+${PHOTO_PREAMBLE}
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
@@ -194,13 +196,14 @@ ${ICONS_PREAMBLE}
 
 function template11(values: FormValues) {
   const [side, main] = splitColumns(values.sections, SIDEBAR)
-  const { name, summary } = values.basics ?? {}
+  const { name, summary, image } = values.basics ?? {}
 
   return [
     PREAMBLE,
     r`\begin{document}`,
     r`\begin{paracol}{2}`,
     r`\color{white}`,
+    image ? r`\photo{104bp}{2.5bp}{ice}\par\vspace{16bp}` : '',
     name ? r`\name{${name}}` : '',
     renderSections(side, renderers, values, r`\sidegap`),
     r`\switchcolumn`,

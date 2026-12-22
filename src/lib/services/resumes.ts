@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { z } from 'zod'
 import { connectDB } from '@/db'
 import { Resume } from '@/db/models/resume'
@@ -224,16 +225,41 @@ export async function duplicateResume(
   title?: string
 ) {
   await connectDB()
-  const source = await Resume.findOne({ _id: id, userId }).lean()
+  const source = await Resume.findOne({ _id: id, userId }, '+photo').lean()
   if (!source) return null
   const resume = await Resume.create({
     userId,
     title: title ?? `${source.title} (copy)`,
     tags: source.tags ?? [],
     templateId: source.templateId,
-    content: source.content
+    content: source.content,
+    ...(source.photo && { photo: source.photo, photoId: source.photoId })
   })
   return { _id: resume._id, title: resume.title }
+}
+
+export async function getResumePhoto(userId: string, id: string) {
+  await connectDB()
+  const resume = await Resume.findOne({ _id: id, userId }, 'photo').lean()
+  // Lean reads return a BSON Binary, not a Buffer.
+  return resume?.photo ? new Uint8Array(resume.photo.buffer) : null
+}
+
+// Photo changes leave version alone: a content save never writes the photo,
+// so an open editor has nothing to conflict with.
+export async function setResumePhoto(
+  userId: string,
+  id: string,
+  photo: Buffer | null
+) {
+  await connectDB()
+  const photoId = photo ? randomUUID() : null
+  const resume = await Resume.findOneAndUpdate(
+    { _id: id, userId },
+    photo ? { $set: { photo, photoId } } : { $unset: { photo: 1, photoId: 1 } },
+    { select: { _id: 1 } }
+  ).lean()
+  return resume ? { photoId } : null
 }
 
 // Copy one library entry onto the resume in a single update. $push leaves
