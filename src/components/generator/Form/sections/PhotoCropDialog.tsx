@@ -52,8 +52,9 @@ export function PhotoCropDialog({
         <DialogHeader>
           <DialogTitle className="text-white">Crop photo</DialogTitle>
           <DialogDescription className="text-slate-400">
-            Drag the square to move it, or a corner to resize it. Most templates
-            show only the circle.
+            Drag the square to move it, or a corner to resize it. You can also
+            use Tab and the arrow keys. Most templates with a photo show only
+            the circle.
           </DialogDescription>
         </DialogHeader>
         <div className="flex justify-center rounded-app-small bg-[rgb(0_0_0/0.4)] p-4">
