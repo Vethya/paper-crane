@@ -22,11 +22,13 @@ export function useExternalChanges({
   resumeId,
   account,
   ready,
+  recovering,
   applyServer
 }: {
   resumeId: string | null
   account: string | null
   ready: boolean
+  recovering: boolean
   applyServer: (data: SavedResume, discardLocal: boolean) => void
 }) {
   const client = useQueryClient()
@@ -37,15 +39,14 @@ export function useExternalChanges({
   const [conflictVersion, setConflictVersion] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
   const live = useRef({
-    reviewing,
     generation: 0,
     checking: false,
+    localWork: false,
     formData,
     applyServer
   }).current
-  live.reviewing = reviewing
-  live.formData = formData
-  live.applyServer = applyServer
+  const localWork = reviewing || recovering
+  Object.assign(live, { localWork, formData, applyServer })
 
   useEffect(() => {
     if (!resumeId || !account || !ready) return
@@ -73,13 +74,13 @@ export function useExternalChanges({
         const action = externalChangeAction(
           version,
           resumeBaseVersion(resumeId),
-          hasLocalWork(live.reviewing)
+          hasLocalWork(live.localWork)
         )
         if (action !== 'reload')
           return setConflictVersion(action === 'banner' ? version : null)
         const data = await loadResume(client, account, resumeId, true)
         if (generation !== live.generation || saverBusy()) return
-        if (hasLocalWork(live.reviewing)) return setConflictVersion(version)
+        if (hasLocalWork(live.localWork)) return setConflictVersion(version)
         live.applyServer(data, false)
         setConflictVersion(null)
         toast('Updated with changes made in another place.')

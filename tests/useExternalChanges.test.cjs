@@ -10,7 +10,12 @@ const settle = () => new Promise((resolve) => setImmediate(resolve))
 
 // Runs useExternalChanges with a fake React: effects run once, state lives
 // between renders, and render() calls the hook again like a re-render would.
-function setup({ version = 5, base = 4, reviewing = false } = {}) {
+function setup({
+  version = 5,
+  base = 4,
+  reviewing = false,
+  recovering = false
+} = {}) {
   const sync = load(src('lib/externalChanges.ts'), {})
   const versions = load(src('lib/resumeVersion.ts'), {})
   const env = {
@@ -110,6 +115,7 @@ function setup({ version = 5, base = 4, reviewing = false } = {}) {
       resumeId: 'r',
       account: 'alice',
       ready: true,
+      recovering,
       applyServer: (data, discardLocal) => applied.push({ data, discardLocal })
     })
   }
@@ -141,6 +147,15 @@ test('a newer version with nothing local reloads quietly once', async (t) => {
   assert.equal(env.applied[0].discardLocal, false)
   assert.equal(env.toasts.length, 1)
   assert.equal(env.render().changedElsewhere, false)
+})
+
+// A reload counts as saved, so autosave would delete the backup of the edits.
+test('edits waiting to be restored show the banner instead of reloading', async (t) => {
+  const env = setup({ recovering: true })
+  t.after(env.restore)
+  await env.check()
+  assert.equal(env.applied.length, 0)
+  assert.equal(env.render().changedElsewhere, true)
 })
 
 test('a focused input or an agent review shows the banner instead of reloading', async (t) => {

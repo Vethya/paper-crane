@@ -336,6 +336,7 @@ export function Form({
     resumeId,
     account,
     ready: !!resumeId && loadedResumeId === resumeId && !isLoadingResume,
+    recovering: !!recovery,
     applyServer: (data, discardLocal) => {
       if (!resumeId) return
       if (discardLocal) {

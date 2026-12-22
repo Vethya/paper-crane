@@ -36,8 +36,7 @@ export const externalChangeAction = (
   unsaved: boolean
 ) => (serverVersion <= baseVersion ? 'none' : unsaved ? 'banner' : 'reload')
 
-// Work a reload would throw away: an agent review in progress, or an input in
-// focus, such as the "Add highlight" box, which keeps its text outside the form
-// until it is added.
-export const hasLocalWork = (reviewing: boolean) =>
-  reviewing || !!document.activeElement?.closest('[data-resume-form]')
+// Work a reload would lose: an agent review, edits waiting to be restored, or
+// a focused input, such as "Add highlight", whose text is not in the form yet.
+export const hasLocalWork = (unfinished: boolean) =>
+  unfinished || !!document.activeElement?.closest('[data-resume-form]')
