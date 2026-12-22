@@ -90,7 +90,7 @@ GOOGLE_GENERATIVE_AI_API_KEY=your-gemini-key
 
 Photos are optional and are stored in a private [Vercel Blob](https://vercel.com/docs/vercel-blob/private-storage) store. Without one, the app works, but photos cannot be uploaded.
 
-1. In your Vercel project, open **Storage** and create a Blob store with **Private** access. You cannot change the access later. Vercel connects it to both **Production** and **Preview**.
+1. In your Vercel project, open **Storage** and create a Blob store with **Private** access, in the same region as your functions. You cannot change the access or the region later. Vercel connects it to both **Production** and **Preview**.
 2. On the store's **Projects** tab, open the ⋯ menu next to your project, select **Update Project Connection**, and keep only **Production**. Otherwise preview deployments use the real photos.
 3. Then create a second private store for previews and development, from a folder linked with `vercel link`:
 
@@ -98,7 +98,7 @@ Photos are optional and are stored in a private [Vercel Blob](https://vercel.com
    vercel blob create-store photos-dev --access private --environment preview --environment development
    ```
 
-4. For local development, copy the second store's `BLOB_READ_WRITE_TOKEN` from the project's environment variables into `.env.local`. Never use the production store's token there.
+4. For local development, copy the second store's `BLOB_READ_WRITE_TOKEN` from the project's environment variables into `.env.local`. Never use the production store's token there. Redeploy after you change a connection, because existing deployments keep their old settings.
 
 To host the app outside Vercel, select **Add a read-write token env var to this connection** when you create the first store, and set that token on your host.
 
