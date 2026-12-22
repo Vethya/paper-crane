@@ -162,7 +162,7 @@ function GeneratorContent() {
   return (
     <main className="relative flex min-h-screen flex-col bg-app-background text-slate-100 xl:h-screen xl:overflow-hidden">
       <div className="relative z-10 flex flex-1 flex-col xl:min-h-0">
-        <Header className="z-10 border-b border-app-border bg-app-background/90 backdrop-blur" />
+        <Header className="z-20 border-b border-app-border bg-app-background/90 backdrop-blur" />
 
         {/* Keep the form mounted when the layout changes to preserve drafts. */}
         <div
