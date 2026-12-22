@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { BlobNotFoundError, copy, del, get, put } from '@vercel/blob'
+import type { GetCommandOptions } from '@vercel/blob'
 import { env } from '@/env'
 
 // Photos live in a private Vercel Blob store. A file never changes: each
@@ -7,17 +8,29 @@ import { env } from '@/env'
 const key = (userId: string, photoId: string) =>
   `photos/${userId}/${photoId}.jpg`
 
-// The SDK retries for minutes during an outage, so stop it after 10 seconds.
-// AbortSignal.timeout does not work here: the SDK retries its TimeoutError.
-function options() {
+const TIME_LIMIT = 5_000
+
+/**
+ * Runs one SDK call with a time limit. In an outage the SDK retries for about
+ * 17 minutes, and it notices an abort only at its next attempt, so this stops
+ * waiting by itself. The abort then ends the attempts left behind.
+ */
+function limited<T>(call: (options: GetCommandOptions) => Promise<T>) {
   const controller = new AbortController()
-  setTimeout(() => controller.abort(), 10_000).unref()
-  return {
-    access: 'private' as const,
-    // Without a token the SDK uses BLOB_STORE_ID and Vercel's own credentials.
-    token: env.BLOB_READ_WRITE_TOKEN || undefined,
-    abortSignal: controller.signal
-  }
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      controller.abort()
+      reject(new Error('Photo storage did not answer in time'))
+    }, TIME_LIMIT)
+    call({
+      access: 'private',
+      // Without a token the SDK uses BLOB_STORE_ID and Vercel's own credentials.
+      token: env.BLOB_READ_WRITE_TOKEN || undefined,
+      abortSignal: controller.signal
+    })
+      .then(resolve, reject)
+      .finally(() => clearTimeout(timer))
+  })
 }
 
 export const photosEnabled = () =>
@@ -26,17 +39,17 @@ export const photosEnabled = () =>
 /** Stores a new file and returns its photo ID. */
 export async function savePhoto(userId: string, jpeg: Buffer) {
   const photoId = randomUUID()
-  await put(key(userId, photoId), jpeg, {
-    ...options(),
-    contentType: 'image/jpeg'
-  })
+  await limited((options) =>
+    put(key(userId, photoId), jpeg, { ...options, contentType: 'image/jpeg' })
+  )
   return photoId
 }
 
 /** Returns null when the file is missing, and throws when the store is down. */
 export async function readPhoto(userId: string, photoId: string) {
   if (!photosEnabled()) return null
-  return (await get(key(userId, photoId), options()))?.stream ?? null
+  const file = await limited((options) => get(key(userId, photoId), options))
+  return file?.stream ?? null
 }
 
 /** Returns the copy's photo ID, or null when there is no file to copy. */
@@ -44,10 +57,12 @@ export async function copyPhoto(userId: string, photoId: string) {
   if (!photosEnabled()) return null
   const copyId = randomUUID()
   try {
-    await copy(key(userId, photoId), key(userId, copyId), {
-      ...options(),
-      contentType: 'image/jpeg'
-    })
+    await limited((options) =>
+      copy(key(userId, photoId), key(userId, copyId), {
+        ...options,
+        contentType: 'image/jpeg'
+      })
+    )
     return copyId
   } catch (error) {
     if (error instanceof BlobNotFoundError) return null
@@ -58,7 +73,7 @@ export async function copyPhoto(userId: string, photoId: string) {
 /** Never throws: nothing points at the file any more, so a leftover is unused. */
 export async function deletePhoto(userId: string, photoId: string) {
   try {
-    await del(key(userId, photoId), options())
+    await limited((options) => del(key(userId, photoId), options))
   } catch (error) {
     console.error(`[photo] Unused file left in storage: ${photoId}`, error)
   }

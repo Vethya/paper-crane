@@ -98,3 +98,37 @@ test('a failed delete is logged and does not throw', async (t) => {
   assert.equal(log.mock.callCount(), 1)
   assert.match(log.mock.calls[0].arguments[0], /p1/)
 })
+
+// Stands for the SDK, which keeps retrying through an outage.
+function outage(t) {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  return storage(
+    { BLOB_READ_WRITE_TOKEN: 'token' },
+    () => new Promise(() => {})
+  )
+}
+
+test('an upload in an outage fails after five seconds', async (t) => {
+  const { calls, savePhoto } = outage(t)
+  let settled = false
+  const upload = savePhoto('user-1', JPEG).finally(() => (settled = true))
+  const failed = assert.rejects(upload, /did not answer in time/)
+  const { abortSignal } = calls[0][3]
+  t.mock.timers.tick(4_999)
+  await new Promise(setImmediate)
+  assert.equal(settled, false)
+  assert.equal(abortSignal.aborted, false)
+  t.mock.timers.tick(1)
+  await failed
+  assert.equal(abortSignal.aborted, true)
+})
+
+test('a delete in an outage stops waiting after five seconds', async (t) => {
+  const log = t.mock.method(console, 'error', () => {})
+  const { calls, deletePhoto } = outage(t)
+  const removal = deletePhoto('user-1', 'p1')
+  t.mock.timers.tick(5_000)
+  await removal
+  assert.equal(calls[0][2].abortSignal.aborted, true)
+  assert.equal(log.mock.callCount(), 1)
+})
