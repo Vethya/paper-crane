@@ -317,7 +317,8 @@ test('returning to a superseded running document schedules a publishable render'
 })
 
 // Run Form's real hooks with controlled effects, timers, atoms, and compiler.
-// `saved` is what the server returns for a signed-in user's resume.
+// `saved` is what the server returns for a signed-in user's resume, or a
+// function that returns it for an ID.
 function formHarness(saved) {
   const slots = [],
     marked = [],
@@ -340,7 +341,9 @@ function formHarness(saved) {
   }
   const form = {
     getValues: () => values,
-    reset: noop,
+    reset: (content) => {
+      values = content
+    },
     trigger: async () => true,
     handleSubmit: (callback) => callback,
     watch(callback) {
@@ -393,12 +396,26 @@ function formHarness(saved) {
   )
   const h = harness()
   // Keeps a hook's value until one of its dependencies changes.
-  const hook = (create, deps) => {
+  const hook = (create, deps, code = create) => {
     const index = slot++
     const last = slots[index]
     if (!last || deps.some((dep, i) => dep !== last.deps[i]))
-      slots[index] = { value: create(), deps }
+      slots[index] = { value: create(), deps, code: String(code) }
     return slots[index].value
+  }
+  // Finds a hook by its code, so a new hook in Form does not move the others.
+  const find = (text) => {
+    const found = slots.filter(({ code }) => code.includes(text))
+    assert.equal(found.length, 1, `hooks in Form with "${text}"`)
+    return found[0].value
+  }
+  const hooks = {
+    owner: () => find('missingPhoto: null'),
+    ownerEffect: () => find('scheduler.invalidate()'),
+    photoEffect: () => find('() => clearMissingPhoto'),
+    generate: () => find('scheduler.request('),
+    loadEffect: () => find('function loadData()'),
+    autoEffect: () => find('formContext.trigger()')
   }
   const none = []
   let params = { get: () => null }
@@ -415,8 +432,8 @@ function formHarness(saved) {
     {
       react: {
         useState: (initial) => [initial, noop],
-        useEffect: (effect, deps) => hook(() => effect, deps),
-        useCallback: (callback, deps) => hook(() => callback, deps),
+        useEffect: (effect, deps) => hook(() => effect, deps, effect),
+        useCallback: (callback, deps) => hook(() => callback, deps, callback),
         useMemo: hook
       },
       'react/jsx-runtime': {
@@ -432,7 +449,10 @@ function formHarness(saved) {
       '@/components/providers/QueryProvider': {
         useQueryAccount: () => (saved ? 'user-1' : null)
       },
-      '@/lib/resumeCache': { loadResume: async () => saved },
+      '@/lib/resumeCache': {
+        loadResume: async (client, account, id) =>
+          typeof saved === 'function' ? saved(id) : saved
+      },
       '@/lib/resumeVersion': { setResumeBaseVersion: noop },
       '../../../lib/draftRecovery': {
         readDraft: noop,
@@ -510,7 +530,6 @@ function formHarness(saved) {
     Form({})
   }
   render()
-  // The hooks in the order Form calls them.
   return {
     ...h,
     marked,
@@ -522,10 +541,10 @@ function formHarness(saved) {
     photosSet,
     setPhoto,
     get owner() {
-      return slots[1].value
+      return hooks.owner()
     },
     get generate() {
-      return slots[7].value
+      return hooks.generate()
     },
     open(id) {
       params = { get: () => id }
@@ -535,30 +554,33 @@ function formHarness(saved) {
     visit(id) {
       stops.forEach((stop) => stop?.())
       this.open(id)
-      stops = [slots[2].value(), slots[8].value()]
+      stops = [hooks.ownerEffect()(), hooks.loadEffect()()]
     },
-    startOwner: () => slots[2].value(),
+    startOwner: () => hooks.ownerEffect()(),
     // Reruns the effect that closes the message, if it changed.
     startPhoto() {
-      if (slots[5].value === startedPhoto) return
+      if (hooks.photoEffect() === startedPhoto) return
       stopPhoto?.()
-      startedPhoto = slots[5].value
+      startedPhoto = hooks.photoEffect()
       stopPhoto = startedPhoto()
     },
     get resume() {
       return resume
     },
-    startLoad: () => slots[8].value(),
+    startLoad: () => hooks.loadEffect()(),
     startAuto() {
-      startedAuto = slots[9].value
+      startedAuto = hooks.autoEffect()
       stopAuto = startedAuto()
     },
     // Renders Form again and, like React, reruns the effect if it changed.
     rerender() {
       render()
-      if (!startedAuto || slots[9].value === startedAuto) return
+      if (!startedAuto || hooks.autoEffect() === startedAuto) return
       stopAuto()
       this.startAuto()
+    },
+    get values() {
+      return values
     },
     setValues(payload) {
       values = payload
@@ -855,6 +877,8 @@ test('the photo message goes away with its resume or photo', async () => {
       stop()
       h.open('resume-2')
       h.startPhoto()
+      // Loaded, so only the message's own check stops the click below.
+      h.owner.ready = true
     }
     if (leave === 'photo') {
       h.setPhoto('photo-2')
@@ -917,6 +941,20 @@ test('opening a resume clears the last photo, then sets its own', async () => {
   // The first build already has it.
   await waitFor(() => h.calls.length === 1)
   assert.equal(h.calls[0].options.photo, PHOTO)
+})
+
+test('a resume that loads after another was opened is dropped', async () => {
+  const loads = { 'resume-1': deferred(), 'resume-2': deferred() }
+  const h = formHarness((id) => loads[id].promise)
+  h.visit('resume-1')
+  h.visit('resume-2')
+  const second = { ...ADA, basics: { name: 'Grace' } }
+  loads['resume-2'].resolve({ content: second, photoId: 'p2' })
+  await waitFor(() => h.values === second)
+  loads['resume-1'].resolve({ content: ADA, photoId: 'p1' })
+  await flush()
+  assert.equal(h.values, second)
+  assert.equal(h.photosSet.at(-1), '/api/resumes/resume-2/photo?v=p2')
 })
 
 test('a template without a photo neither loads nor reports it', async () => {
