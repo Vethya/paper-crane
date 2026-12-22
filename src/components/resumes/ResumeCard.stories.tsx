@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { fn } from 'storybook/test'
+import { expect, fn, within } from 'storybook/test'
 import { ResumeCard } from './ResumeCard'
 
 const meta = {
@@ -29,5 +29,61 @@ export const LongTitle: Story = {
   args: {
     title:
       'Senior Frontend Platform Engineer | Design Systems and Developer Experience | Northstar Labs'
+  }
+}
+
+// A name with no spaces, like a file name, has no place to wrap.
+const UNBROKEN =
+  'Sopheakvethya_Syna_Software_Engineer_PintsAI_Application_Final_Version_2026'
+
+// Every element must end at or before the right edge of its box.
+async function expectInside(elements: Element[], box: Element) {
+  const right = box.getBoundingClientRect().right
+  for (const element of elements)
+    await expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(
+      right + 0.5
+    )
+}
+
+// The card sits in a narrow grid column, as on the resumes page.
+export const LongUnbrokenTitle: Story = {
+  args: { title: UNBROKEN },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 320 }}>
+        <Story />
+      </div>
+    )
+  ],
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole('link')
+    await expectInside(
+      [
+        canvas.getByText(UNBROKEN),
+        canvas.getByRole('button', { name: `Actions for ${UNBROKEN}` })
+      ],
+      card
+    )
+  }
+}
+
+export const LongUnbrokenTitleDelete: Story = {
+  args: { title: UNBROKEN },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: `Actions for ${UNBROKEN}` })
+    )
+    const body = within(document.body)
+    await userEvent.click(await body.findByRole('menuitem', { name: 'Delete' }))
+    const dialog = await body.findByRole('dialog')
+    const inDialog = within(dialog)
+    await expectInside(
+      [
+        inDialog.getByText(/will be permanently deleted/),
+        inDialog.getByRole('button', { name: 'Cancel' }),
+        inDialog.getByRole('button', { name: 'Delete' })
+      ],
+      dialog
+    )
   }
 }
