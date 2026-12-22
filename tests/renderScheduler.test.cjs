@@ -883,7 +883,7 @@ test('the photo request has a time limit', async () => {
   h.setPhoto('photo-1')
   void h.generate(ADA)
   await waitFor(() => h.photoRequests.length === 1)
-  assert.equal(h.photoTimers[0].delay, 10_000)
+  assert.equal(h.photoTimers[0].delay, 20_000)
   h.photoTimers[0].run()
   await waitFor(() => h.messages.length === 1)
 })

@@ -21,7 +21,7 @@ let current: Download | null = null
 // the photo at once instead of each waiting for the same failure.
 let failed: { url: string; at: number } | null = null
 
-const TIME_LIMIT = 10_000
+const TIME_LIMIT = 20_000
 const RETRY_AFTER = 30_000
 
 export const photoFailed = (url: string) =>
