@@ -77,11 +77,7 @@ export const Default: Story = {
 }
 export const Light: Story = { ...Default, globals: { theme: 'light' } }
 export const Phone: Story = {
-  render: () => (
-    <div className="w-[375px]">
-      <Page show />
-    </div>
-  ),
+  globals: { viewport: { value: 'mobile1' } },
   play: async ({ canvas }) => {
     await waitFor(() => expect(card(canvas)).toBeVisible())
     const region = card(canvas)!
