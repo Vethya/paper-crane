@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const test = require('node:test')
 const getTemplateData = require('./loadTemplates.cjs')
 const { TEMPLATES } = getTemplateData.loadModule('constants')
-const { supportsPhoto } = getTemplateData.loadModule('photo')
+const { supportsPhoto, isJpeg } = getTemplateData.loadModule('photo')
 
 const URL = '/api/resumes/1/photo?v=2'
 const resume = {
@@ -45,3 +45,9 @@ for (const selectedTemplate of TEMPLATES) {
     assert.deepEqual(getTemplateData({ ...values, basics }), plain)
   })
 }
+
+test('isJpeg reads the first bytes', () => {
+  assert.equal(isJpeg(Uint8Array.of(0xff, 0xd8, 0xff, 0xe0)), true)
+  assert.equal(isJpeg(Uint8Array.of(0x89, 0x50, 0x4e, 0x47)), false)
+  assert.equal(isJpeg(new Uint8Array()), false)
+})
