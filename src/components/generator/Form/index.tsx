@@ -337,13 +337,12 @@ export function Form({
     account,
     ready: !!resumeId && loadedResumeId === resumeId && !isLoadingResume,
     recovering: !!recovery,
-    applyServer: (data, discardLocal) => {
+    applyServer: ({ content, ...data }, discardLocal) => {
       if (!resumeId) return
       if (discardLocal) {
         clearDraft(browserStorage, resumeId)
         setPendingEdits([])
       }
-      const content = data.content
       // Autosave treats the server copy as saved, so it never sends it back
       // and never sends the edits being discarded.
       boundSaver(resumeId)?.adopt(JSON.stringify(content))
@@ -414,20 +413,21 @@ export function Form({
           <FormSkeleton />
         ) : (
           <>
-            {external.changedElsewhere && (
-              <div className="sticky top-0 z-20 rounded-t-app-panel bg-app-surface px-6 pt-6">
-                <div
-                  role="status"
-                  className="review-accent-border rounded-app-card border bg-app-background p-4 text-sm"
-                >
+            {/* Always here, so screen readers announce the card in it. */}
+            <div
+              role="status"
+              className="sticky top-0 z-20 rounded-t-app-panel bg-app-surface px-6 pt-6 empty:pt-0"
+            >
+              {external.changedElsewhere && (
+                <div className="review-accent-border rounded-app-card border bg-app-background p-4 text-sm">
                   <p className="review-accent-text font-medium">
                     This resume was changed somewhere else (for example by
                     Claude).
                   </p>
-                  <p className="mt-1 text-app-textMuted">
+                  <p className="mt-1 text-slate-400">
                     {external.reviewing
                       ? 'Load latest discards your unsaved edits and the agent review. To keep yours, finish the review first.'
-                      : 'Load latest discards your unsaved edits. Keep mine replaces the other change.'}
+                      : 'Your edits are not saved until you choose. Load latest discards them. Keep mine replaces the other change.'}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <PrimaryButton
@@ -450,8 +450,8 @@ export function Form({
                     )}
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
             <Fragment key={formKey}>
               {recovery && (
                 <RecoveryBanner

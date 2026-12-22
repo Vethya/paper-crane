@@ -42,11 +42,13 @@ export const ChangedElsewhere: Story = {
   play: async ({ canvas }) => {
     const name = await canvas.findByDisplayValue('Jordan Diaz')
     // The editor starts listening for conflicts just after the form loads.
-    const card = await waitFor(() => {
+    const status = canvas.getByRole('status')
+    await expect(status).toBeEmptyDOMElement()
+    await waitFor(() => {
       noteSaveConflict('jordan', 1)
-      return canvas.getByRole('status')
+      return expect(status).toHaveTextContent('changed somewhere else')
     })
-    await expect(card).toHaveTextContent('changed somewhere else')
+    const card = status.firstElementChild!
     // The card lines up with the fields below it.
     await waitFor(() =>
       expect(card.getBoundingClientRect().left).toBe(

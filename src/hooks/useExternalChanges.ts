@@ -69,8 +69,7 @@ export function useExternalChanges({
         // Signed out or deleted: stop asking until the editor opens again.
         if ([401, 404].includes(response.status)) return clearInterval(timer)
         const { version } = response.ok ? await response.json() : {}
-        if (generation !== live.generation || saverBusy()) return
-        if (typeof version !== 'number') return
+        if (generation !== live.generation || saverBusy() || !version) return
         const action = externalChangeAction(
           version,
           resumeBaseVersion(resumeId),
