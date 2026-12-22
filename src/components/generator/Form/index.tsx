@@ -45,8 +45,15 @@ import { twMerge } from 'tailwind-merge'
 import latex, { prewarm } from '../../../lib/latex'
 import getTemplateData from '../../../lib/templates'
 import { templateEngine } from '../../../lib/templates/engines'
+import { supportsPhoto } from '../../../lib/templates/photo'
 import { prepareResumeBuild } from '../../../lib/resumeBuild'
-import { PhotoLoadError, resumePhotoUrl } from '../../../lib/resumePhoto'
+import {
+  PhotoLoadError,
+  loadPhoto,
+  photoFailed,
+  resumePhotoUrl,
+  retryPhoto
+} from '../../../lib/resumePhoto'
 import { toast } from '../../ui/sonner'
 import { createRenderScheduler } from '../../../lib/renderScheduler'
 
@@ -134,6 +141,19 @@ export function Form({
     return () => clearTimeout(task)
   }, [formContext])
 
+  // Not left to the render, because a newer edit discards the render's error.
+  const reportMissingPhoto = useCallback(
+    (url: string) =>
+      loadPhoto(url).catch(() => {
+        if (!owner.active || owner.missingPhoto === url) return
+        owner.missingPhoto = url
+        toast.error(
+          'Unable to load your photo, so the preview does not show it.'
+        )
+      }),
+    [owner]
+  )
+
   const generateAndSetResume = useCallback(
     async (
       formValues: FormValues,
@@ -145,19 +165,20 @@ export function Form({
       setResume((current) => ({ ...current, isError: false, isLoading: true }))
       try {
         const photoUrl = store.get(resumePhotoAtom)
+        if (force) {
+          retryPhoto()
+          owner.missingPhoto = null
+        }
+        if (photoUrl && supportsPhoto(buildPayload.selectedTemplate))
+          void reportMissingPhoto(photoUrl)
         const build = (url: string | null) =>
           scheduler.request(
             { ...getTemplateData(buildPayload, url), owner },
             { force }
           )
-        const result = await build(photoUrl).catch((error) => {
+        const usable = photoUrl && !photoFailed(photoUrl) ? photoUrl : null
+        const result = await build(usable).catch((error) => {
           if (!(error instanceof PhotoLoadError)) throw error
-          if (owner.missingPhoto !== photoUrl) {
-            owner.missingPhoto = photoUrl
-            toast.error(
-              'Unable to load your photo, so the preview does not show it.'
-            )
-          }
           return build(null)
         })
         if (result.status === 'skipped') {
@@ -189,7 +210,7 @@ export function Form({
           }))
       }
     },
-    [setResume, markBuilt, scheduler, owner, store]
+    [setResume, markBuilt, scheduler, owner, store, reportMissingPhoto]
   )
 
   useEffect(() => {

@@ -109,7 +109,8 @@ function harness({
     }
   }
   const photos = loadModule(join(__dirname, '../src/lib/resumePhoto.ts'), {
-    fetch
+    fetch,
+    AbortSignal
   })
 
   vm.runInNewContext(source, {
@@ -416,6 +417,9 @@ test('a photo that fails to load is reported as such and tried again', async () 
   await assert.rejects(latex('document', photoOpts), photos.PhotoLoadError)
   assert.equal(calls.length, 0)
   ok = true
+  // It is not tried again at once, so renders do not each wait for it.
+  await assert.rejects(latex('document', photoOpts), photos.PhotoLoadError)
+  photos.retryPhoto()
   await latex('document', photoOpts)
   assert.equal(calls.length, 1)
 })
