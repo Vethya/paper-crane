@@ -88,3 +88,21 @@ test('reports the missing key together with other invalid variables', () => {
       /GOOGLE_GENERATIVE_AI_API_KEY/.test(err.message)
   )
 })
+
+test('starts without photo storage, and keeps either credential', () => {
+  const { env } = load(base)
+  assert.equal(env.BLOB_READ_WRITE_TOKEN, undefined)
+  assert.equal(env.BLOB_STORE_ID, undefined)
+  assert.doesNotThrow(() =>
+    load({ ...base, BLOB_READ_WRITE_TOKEN: '', BLOB_STORE_ID: '' })
+  )
+  assert.equal(
+    load({ ...base, BLOB_READ_WRITE_TOKEN: ' token ' }).env
+      .BLOB_READ_WRITE_TOKEN,
+    'token'
+  )
+  assert.equal(
+    load({ ...base, BLOB_STORE_ID: 'store_1' }).env.BLOB_STORE_ID,
+    'store_1'
+  )
+})

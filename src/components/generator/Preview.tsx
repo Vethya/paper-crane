@@ -24,8 +24,7 @@ import {
   resumePhotoAtom,
   isLoadingResumeAtom
 } from '../../atoms/resume'
-import { photoAsBase64 } from '@/lib/resumePhoto'
-import { supportsPhoto } from '@/lib/templates/photo'
+import { requestSourceZip } from '@/lib/sourceZipRequest'
 import { useRenderIndicator } from '@/hooks/useRenderIndicator'
 import { toast } from '@/components/ui/sonner'
 import { formDataAtom } from '../../atoms/formData'
@@ -286,20 +285,12 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
   const handleDownloadLatex = useCallback(async () => {
     if (!formData) return
     try {
-      const photo =
-        photoUrl && supportsPhoto(formData.selectedTemplate)
-          ? await photoAsBase64(photoUrl)
-          : undefined
-      const res = await fetch('/api/generate-source', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, photo })
-      })
-      if (!res.ok) throw new Error('LaTeX generation failed')
-      const blob = await res.blob()
-      const url = URL.createObjectURL(blob)
+      const { zip, missingPhoto } = await requestSourceZip(formData, photoUrl)
+      const url = URL.createObjectURL(zip)
       triggerDownload(url, 'resume.zip')
       URL.revokeObjectURL(url)
+      if (missingPhoto)
+        toast.error('Unable to load your photo, so the ZIP does not have it.')
     } catch (err) {
       console.error('[Preview] LaTeX download failed:', err)
       toast.error('Unable to download the LaTeX source.')

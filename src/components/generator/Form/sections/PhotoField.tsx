@@ -18,12 +18,8 @@ import { toast } from '@/components/ui/sonner'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { loadedResumeIdAtom, resumePhotoAtom } from '@/atoms/resume'
 import { ApiError, queryKeys, type SavedResume } from '@/lib/queries'
-import {
-  cropToJpeg,
-  readImage,
-  resumePhotoUrl,
-  saveResumePhoto
-} from '@/lib/resumePhoto'
+import { cropToJpeg, readImage } from '@/lib/photoCrop'
+import { resumePhotoUrl, saveResumePhoto } from '@/lib/resumePhoto'
 import { PHOTO_TEMPLATES, supportsPhoto } from '@/lib/templates/photo'
 import type { FormValues } from '@/types'
 import { PhotoCropDialog } from './PhotoCropDialog'

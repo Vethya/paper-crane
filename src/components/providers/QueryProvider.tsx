@@ -15,6 +15,7 @@ import {
   resumeLoadErrorAtom
 } from '@/atoms/resume'
 import { resumeTagsAtom } from '@/atoms/resumeTags'
+import { forgetPhoto } from '@/lib/resumePhoto'
 
 const AccountContext = createContext<string | null>(null)
 export const useQueryAccount = () => useContext(AccountContext)
@@ -32,6 +33,7 @@ function AccountCache({ children }: { children: React.ReactNode }) {
       store.set(resumeTitleAtom, '')
       store.set(resumeLoadErrorAtom, null)
       store.set(resumePhotoAtom, null)
+      forgetPhoto()
       store.set(resumeTagsAtom, [])
       store.set(resumeAtom, { url: '', isLoading: false, isError: false })
     },
