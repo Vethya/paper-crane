@@ -390,7 +390,11 @@ export function Form({
     <FormProvider {...formContext}>
       <form
         className={twMerge(
-          clsx('overflow-x-hidden overflow-y-auto xl:h-full', className)
+          clsx(
+            'overflow-x-hidden overflow-y-auto xl:h-full',
+            external.changedElsewhere && 'scroll-pt-48',
+            className
+          )
         )}
         data-resume-form
         id={formId}
