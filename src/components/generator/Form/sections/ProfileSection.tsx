@@ -1,10 +1,12 @@
 import { FormSection } from './FormSection'
 import { LabeledInput } from '../../../core/LabeledInput'
+import { PhotoField } from './PhotoField'
 
 export function ProfileSection() {
   return (
     <FormSection title="Your personal info">
       <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+        <PhotoField />
         <LabeledInput
           name="basics.name"
           label="Full name"

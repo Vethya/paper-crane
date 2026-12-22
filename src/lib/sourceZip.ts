@@ -3,6 +3,7 @@ import Archiver from 'archiver'
 import { stripIndent } from 'common-tags'
 import getTemplateData from './templates'
 import { templateAssetEntries } from './latexAssets'
+import { PHOTO_FILE } from './templates/photo'
 import { FormValues } from '../types'
 
 /**
@@ -12,15 +13,17 @@ import { FormValues } from '../types'
  *
  * @param formData The resume form values.
  * @param publicDir The folder that holds the app's public files.
+ * @param photo The JPEG to include, for templates that print one.
  *
  * @return A promise that resolves to the ZIP contents.
  */
 export function buildSourceZip(
   formData: FormValues,
-  publicDir = join(process.cwd(), 'public')
+  publicDir = join(process.cwd(), 'public'),
+  photo?: Buffer
 ): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const { texDoc, opts } = getTemplateData(formData)
+    const { texDoc, opts } = getTemplateData(formData, photo && PHOTO_FILE)
     const zip = Archiver('zip')
 
     const chunks: Buffer[] = []
@@ -33,6 +36,7 @@ export function buildSourceZip(
     zip.append(makeReadme(formData.selectedTemplate, opts.cmd), {
       name: 'README.md'
     })
+    if (photo && opts.photo) zip.append(photo, { name: PHOTO_FILE })
     for (const [name, publicPath] of templateAssetEntries(opts)) {
       zip.file(join(publicDir, publicPath), { name })
     }

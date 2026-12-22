@@ -15,6 +15,7 @@ export interface SavedResume extends ResumeListItem {
   contentWriter?: { id: string; revision: number }
   // Missing on resumes saved before versions existed. Treat that as 0.
   version?: number
+  photoId?: string
 }
 
 export interface TagItem {

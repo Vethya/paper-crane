@@ -10,7 +10,12 @@ export async function POST(request: Request) {
   if (error) return error
   try {
     // The schema allows nulls in text fields, as the raw body did before.
-    const buffer = await buildSourceZip(data as FormValues)
+    const { photo, ...values } = data
+    const buffer = await buildSourceZip(
+      values as FormValues,
+      undefined,
+      photo ? Buffer.from(photo, 'base64') : undefined
+    )
     return new Response(new Uint8Array(buffer), {
       headers: {
         'content-type': 'application/zip',
