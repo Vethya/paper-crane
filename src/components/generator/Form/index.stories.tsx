@@ -19,9 +19,9 @@ type Story = StoryObj<typeof meta>
 
 export const Profile: Story = {
   play: async ({ canvas }) => {
-    await expect(
-      canvas.findByDisplayValue('Jordan Diaz')
-    ).resolves.toBeVisible()
+    const name = await canvas.findByDisplayValue('Jordan Diaz')
+    // The section fades in when it mounts.
+    await waitFor(() => expect(name).toBeVisible())
   }
 }
 export const Templates: Story = { args: { activeSection: 'templates' } }

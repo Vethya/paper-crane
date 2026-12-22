@@ -18,6 +18,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { agentPendingEditsAtom } from '@/atoms/agentEdits'
 import { TagPicker } from './TagPicker'
+import { SaveStatus } from './SaveStatus'
 import { useAutoSave } from '@/hooks/useAutoSave'
 import { usePatchResume } from '@/hooks/useResumeSaver'
 import {
@@ -40,6 +41,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
+import { LoadingLabel } from '@/components/ui/loading-label'
 
 interface HeaderProps {
   className?: string
@@ -226,9 +228,12 @@ export function Header({ className, showTags = true }: HeaderProps) {
                       <button
                         onClick={handleLogout}
                         disabled={loggingOut}
+                        aria-busy={loggingOut}
                         className="rounded-app-button bg-red-600 px-4 py-2 text-sm font-medium text-[rgb(255_255_255)] transition hover:bg-red-500 hover:text-[rgb(255_255_255)] focus:text-[rgb(255_255_255)] disabled:text-[rgb(255_255_255)] disabled:opacity-50"
                       >
-                        {loggingOut ? 'Logging out…' : 'Log out'}
+                        <LoadingLabel loading={loggingOut}>
+                          Log out
+                        </LoadingLabel>
                       </button>
                     </div>
                   </DialogContent>
@@ -247,30 +252,6 @@ export function Header({ className, showTags = true }: HeaderProps) {
       </div>
     </header>
   )
-}
-
-function SaveStatus({
-  state,
-  reviewing
-}: {
-  state: ReturnType<typeof useAutoSave>
-  reviewing: boolean
-}) {
-  if (reviewing)
-    return (
-      <span className="review-accent-text text-xs">
-        Saving paused while you review
-      </span>
-    )
-  if (state === 'error')
-    return <span className="text-xs text-red-400">Couldn’t save</span>
-  if (state === 'pending')
-    return <span className="text-xs text-slate-400">Unsaved changes</span>
-  if (state === 'saving')
-    return <span className="text-xs text-slate-400">Saving…</span>
-  if (state === 'saved')
-    return <span className="text-xs text-slate-400">Saved</span>
-  return null
 }
 
 function ResumeTitle({ resumeId }: { resumeId: string }) {

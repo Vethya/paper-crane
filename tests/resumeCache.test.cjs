@@ -24,9 +24,11 @@ function load(file, overrides = {}) {
 }
 const queries = load('queries.ts')
 const versions = load('resumeVersion.ts')
+const externalChanges = load('externalChanges.ts')
 const { loadResume, saveResume, trackResumeWork } = load('resumeCache.ts', {
   './queries': queries,
-  './resumeVersion': versions
+  './resumeVersion': versions,
+  './externalChanges': externalChanges
 })
 const { createQueryClient, queryKeys } = queries
 const record = (name, time = 1) => ({
@@ -230,6 +232,10 @@ test('a title save leaves the base version alone', () =>
 
 test('a version conflict is returned and leaves the cache and base version', () =>
   scenario(async (client) => {
+    let notedConflict
+    const stop = externalChanges.subscribeSaveConflicts((id, version) => {
+      notedConflict = { id, version }
+    })
     const key = queryKeys.resume('alice', 'r')
     client.setQueryData(key, { ...record('Original'), version: 2 })
     versions.setResumeBaseVersion('r', 2)
@@ -253,6 +259,8 @@ test('a version conflict is returned and leaves the cache and base version', () 
     assert.equal(versions.resumeBaseVersion('r'), 2)
     assert.equal(client.getQueryData(key).content.basics.name, 'Original')
     assert.equal(client.getQueryData(key).version, 2)
+    assert.deepEqual(notedConflict, { id: 'r', version: 6 })
+    stop()
   }))
 
 test('failed writes remain failures and keep the previous cached content', () =>

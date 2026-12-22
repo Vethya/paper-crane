@@ -383,13 +383,16 @@ export function Form({
               />
             )}
             <AgentFieldFocuser />
-            {currSection === 'templates' && <TemplatesSection />}
-            {currSection === 'basics' && <ProfileSection />}
-            {currSection === 'education' && <EducationSection />}
-            {currSection === 'work' && <WorkSection />}
-            {currSection === 'skills' && <SkillsSection />}
-            {currSection === 'awards' && <AwardSection />}
-            {currSection === 'projects' && <ProjectsSection />}
+            {/* The key remounts it, so each section fades in on switch. */}
+            <div key={currSection} className="motion-safe:animate-enter-up">
+              {currSection === 'templates' && <TemplatesSection />}
+              {currSection === 'basics' && <ProfileSection />}
+              {currSection === 'education' && <EducationSection />}
+              {currSection === 'work' && <WorkSection />}
+              {currSection === 'skills' && <SkillsSection />}
+              {currSection === 'awards' && <AwardSection />}
+              {currSection === 'projects' && <ProjectsSection />}
+            </div>
           </>
         )}
       </form>

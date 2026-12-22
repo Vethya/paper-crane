@@ -13,7 +13,7 @@ export function Button({ children, className, ...props }: BaseButtonProps) {
     <button
       className={twMerge(
         clsx(
-          'flex h-9 items-center justify-center gap-2 rounded-app-button border border-app-border bg-app-control px-4 text-sm font-medium text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:bg-app-controlHover',
+          'flex h-9 items-center justify-center gap-2 rounded-app-button border border-app-border bg-app-control px-4 text-sm font-medium text-white transition duration-150 ease-out-expo focus:outline-none motion-safe:active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring hover:bg-app-controlHover',
           className
         )
       )}
@@ -33,7 +33,7 @@ export function PrimaryButton({
     <button
       className={twMerge(
         clsx(
-          'flex h-10 items-center justify-center gap-2 rounded-app-button bg-white px-4 text-sm font-semibold tracking-wide text-app-background transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-app-background hover:bg-app-primaryHover disabled:cursor-not-allowed disabled:bg-app-control disabled:text-app-textMuted',
+          'flex h-10 items-center justify-center gap-2 rounded-app-button bg-white px-4 text-sm font-semibold tracking-wide text-app-background transition duration-150 ease-out-expo focus:outline-none motion-safe:active:scale-[0.97] disabled:active:scale-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-app-background hover:bg-app-primaryHover disabled:cursor-not-allowed disabled:bg-app-control disabled:text-app-textMuted',
           className
         )
       )}
