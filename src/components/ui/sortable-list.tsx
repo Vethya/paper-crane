@@ -8,6 +8,7 @@ import {
   type ReactNode
 } from 'react'
 import {
+  motion,
   Reorder,
   useDragControls,
   useReducedMotion,
@@ -38,6 +39,8 @@ const REST = {
     '0 0 0 0 rgba(0,0,0,0), 0 0 0 0 rgb(var(--app-foreground) / 0), 0 0 0 0 rgb(var(--app-foreground) / 0)'
 }
 
+const LIFT_SPRING = { type: 'spring', stiffness: 420, damping: 26 } as const
+
 interface SortableItemContext {
   controls: DragControls
   dragging: boolean
@@ -45,6 +48,30 @@ interface SortableItemContext {
 }
 
 const ItemContext = createContext<SortableItemContext | null>(null)
+
+// Lifts its content while the item around it is dragged. For items where only
+// a part should lift, such as a card with a drop zone above it.
+export function SortableLift({
+  className,
+  children
+}: {
+  className?: string
+  children: ReactNode
+}) {
+  const dragging = useContext(ItemContext)?.dragging ?? false
+  const reduceMotion = useReducedMotion()
+
+  return (
+    <motion.div
+      className={className}
+      initial={false}
+      animate={dragging && !reduceMotion ? LIFT : REST}
+      transition={LIFT_SPRING}
+    >
+      {children}
+    </motion.div>
+  )
+}
 
 interface SortableListProps {
   ids: string[]
@@ -141,7 +168,7 @@ function SortableItem({
       animate={dragging && !reduceMotion ? LIFT : REST}
       transition={{
         layout: reduceMotion ? { duration: 0 } : SLIDE,
-        default: { type: 'spring', stiffness: 420, damping: 26 }
+        default: LIFT_SPRING
       }}
       dragTransition={{ bounceStiffness: 650, bounceDamping: 30 }}
       onDragStart={() => {
