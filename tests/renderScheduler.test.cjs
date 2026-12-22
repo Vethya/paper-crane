@@ -325,6 +325,7 @@ function formHarness(saved) {
     messages = [],
     toasts = [],
     photoRequests = [],
+    photoTimers = [],
     photosSet = []
   const now = { value: 0 }
   let photo = null
@@ -372,10 +373,19 @@ function formHarness(saved) {
     'src/lib/resumePhoto.ts',
     {},
     {
-      AbortSignal,
+      AbortController,
       Date: { now: () => now.value },
+      setTimeout(run, delay) {
+        photoTimers.push({ run, delay })
+        return photoTimers.length
+      },
+      clearTimeout() {},
+      // Like the browser's, it ends when its signal is aborted.
       fetch(url, init) {
         const request = { url, init, ...deferred() }
+        init?.signal?.addEventListener('abort', () =>
+          request.reject(init.signal.reason)
+        )
         photoRequests.push(request)
         return request.promise
       }
@@ -383,7 +393,7 @@ function formHarness(saved) {
   )
   // Like the real compiler, which loads the photo before it compiles.
   const h = harness(undefined, async (options) => {
-    if (options.photo) await photos.loadPhoto(options.photo)
+    if (options.photo) await photos.currentPhoto(options.photo)
   })
   // Keeps a hook's value until one of its dependencies changes.
   const hook = (create, deps) => {
@@ -401,6 +411,7 @@ function formHarness(saved) {
     photosSet.push(url)
   }
   let stopAuto, startedAuto, formProps
+  let stops = []
   const setMarked = (payload) => marked.push(payload)
   const { Form } = load(
     'src/components/generator/Form/index.tsx',
@@ -507,8 +518,10 @@ function formHarness(saved) {
     marked,
     messages,
     toasts,
+    currentPhoto: (url) => photos.currentPhoto(url),
     now,
     photoRequests,
+    photoTimers,
     photosSet,
     setPhoto,
     get owner() {
@@ -520,6 +533,12 @@ function formHarness(saved) {
     open(id) {
       params = { get: () => id }
       render()
+    },
+    // Leaves the open resume and loads another, in React's effect order.
+    visit(id) {
+      stops.forEach((stop) => stop?.())
+      this.open(id)
+      stops = [slots[2].value(), slots[7].value()]
     },
     startOwner: () => slots[2].value(),
     startPhoto: () => slots[4].value(),
@@ -743,20 +762,15 @@ test('a failed photo is tried again after 30 seconds or by a manual rebuild', as
 })
 
 test('opening the resume again soon after still tells the user', async () => {
-  const h = formHarness()
-  h.setPhoto('photo-1')
-  const first = h.generate(ADA)
-  await waitFor(() => h.photoRequests.length === 1)
-  failPhoto(h)
-  await finish(h, 0, 'blob:first')
-  await first
-  h.open('resume-2')
-  h.open('resume-1')
-  const second = h.generate(ADA)
-  await finish(h, 1, 'blob:second')
-  await second
-  assert.equal(h.photoRequests.length, 1)
-  assert.equal(h.messages.length, 2)
+  const h = formHarness({ content: ADA, photoId: 'p1' })
+  for (const [visits, id] of ['resume-1', 'resume-2', 'resume-1'].entries()) {
+    h.visit(id)
+    await waitFor(() => h.photoRequests.length === visits + 1)
+    failPhoto(h, visits)
+    await finish(h, visits, `blob:${visits}`)
+    await waitFor(() => h.resume.url === `blob:${visits}`)
+    assert.equal(h.messages.length, visits + 1)
+  }
 })
 
 test('Retry in the message builds the current content with the photo', async () => {
@@ -869,7 +883,72 @@ test('the photo request has a time limit', async () => {
   h.setPhoto('photo-1')
   void h.generate(ADA)
   await waitFor(() => h.photoRequests.length === 1)
-  assert.ok(h.photoRequests[0].init?.signal instanceof AbortSignal)
+  assert.equal(h.photoTimers[0].delay, 10_000)
+  h.photoTimers[0].run()
+  await waitFor(() => h.messages.length === 1)
+})
+
+test('a photo that is no longer needed does not hold up the next preview', async () => {
+  const changes = {
+    replaced: (h) => h.setPhoto('photo-2'),
+    removed: (h) => h.setPhoto(null),
+    'on another template': () => ({ ...ADA, selectedTemplate: 1 })
+  }
+  for (const [name, change] of Object.entries(changes)) {
+    const h = formHarness()
+    h.setPhoto('photo-1')
+    const first = h.generate(ADA)
+    await waitFor(() => h.photoRequests.length === 1)
+    const payload = change(h) ?? ADA
+    const second = h.generate(payload)
+    if (name === 'replaced') {
+      await waitFor(() => h.photoRequests.length === 2)
+      h.photoRequests[1].resolve(new Response('photo'))
+    }
+    // The first photo request never answered.
+    await finish(h, 0, 'blob:next')
+    await Promise.all([first, second])
+    assert.equal(h.photoRequests[0].init.signal.aborted, true, name)
+    assert.equal(h.resume.url, 'blob:next', name)
+    assert.deepEqual(h.messages, [], name)
+  }
+})
+
+test('opening another resume drops the photo still loading for the last', async () => {
+  const saved = { content: ADA, photoId: 'p1' }
+  const h = formHarness(saved)
+  h.visit('resume-1')
+  await waitFor(() => h.photoRequests.length === 1)
+  saved.photoId = null
+  h.visit('resume-2')
+  assert.equal(h.photoRequests[0].init.signal.aborted, true)
+  await finish(h, 0, 'blob:second')
+  await waitFor(() => h.resume.url === 'blob:second')
+
+  // Dropped is not failed, so opening it again loads the photo at once.
+  saved.photoId = 'p1'
+  h.visit('resume-1')
+  await waitFor(() => h.photoRequests.length === 2)
+  assert.deepEqual(h.messages, [])
+})
+
+test('a photo dropped before its build got to it is not loaded again', async () => {
+  const h = formHarness()
+  h.setPhoto('photo-1')
+  // Still in the queue, as while the engine downloads.
+  const first = h.generate(ADA)
+  h.setPhoto('photo-2')
+  const second = h.generate(ADA)
+  await waitFor(() => h.photoRequests.length === 2)
+  h.photoRequests[1].resolve(new Response('photo'))
+  await finish(h, 0, 'blob:next')
+  await Promise.all([first, second])
+  assert.equal(h.photoRequests.length, 2)
+  await assert.rejects(
+    h.currentPhoto('photo-1'),
+    (error) => error.name !== 'TypeError'
+  )
+  assert.equal(h.photoRequests.length, 2)
 })
 
 test('other failures still show an error, with or without a photo', async () => {

@@ -48,7 +48,10 @@ import { templateEngine } from '../../../lib/templates/engines'
 import { supportsPhoto } from '../../../lib/templates/photo'
 import { prepareResumeBuild } from '../../../lib/resumeBuild'
 import {
+  PhotoDroppedError,
   PhotoLoadError,
+  dropPhoto,
+  forgetPhoto,
   loadPhoto,
   photoFailed,
   resumePhotoUrl,
@@ -150,7 +153,8 @@ export function Form({
   // Not left to the render, because a newer edit discards the render's error.
   const reportMissingPhoto = useCallback(
     (url: string) =>
-      loadPhoto(url).catch(() => {
+      loadPhoto(url).catch((error) => {
+        if (error instanceof PhotoDroppedError) return
         // Removed or replaced while it was loading, so nothing is missing.
         if (store.get(resumePhotoAtom) !== url) return
         if (!owner.active || owner.missingPhoto === url) return
@@ -185,14 +189,16 @@ export function Form({
       owner.renders++
       setResume((current) => ({ ...current, isError: false, isLoading: true }))
       try {
-        const photoUrl = store.get(resumePhotoAtom)
+        const photoUrl = supportsPhoto(buildPayload.selectedTemplate)
+          ? store.get(resumePhotoAtom)
+          : null
         if (force) {
           retryPhoto()
           owner.missingPhoto = null
           owner.closePhotoMessage()
         }
-        if (photoUrl && supportsPhoto(buildPayload.selectedTemplate))
-          void reportMissingPhoto(photoUrl)
+        if (photoUrl) void reportMissingPhoto(photoUrl)
+        else dropPhoto()
         const build = (url: string | null) =>
           scheduler.request(
             { ...getTemplateData(buildPayload, url), owner },
@@ -200,6 +206,8 @@ export function Form({
           )
         const usable = photoUrl && !photoFailed(photoUrl) ? photoUrl : null
         const result = await build(usable).catch((error) => {
+          if (error instanceof PhotoDroppedError)
+            return { status: 'stale' as const }
           if (!(error instanceof PhotoLoadError)) throw error
           return build(null)
         })
@@ -249,6 +257,7 @@ export function Form({
       setRecovery(null)
       setLoadError(null)
       setPhoto(null)
+      forgetPhoto()
       if (resumeId) {
         setIsLoadingResume(true)
         if (sessionPending) return

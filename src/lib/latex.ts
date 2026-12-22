@@ -2,7 +2,7 @@ import { LaTeXOpts } from '../types'
 import { templateAssetEntries } from './latexAssets'
 import { type Engine, engineTemplateBundles } from './templates/engines'
 import { PHOTO_FILE } from './templates/photo'
-import { loadPhoto } from './resumePhoto'
+import { currentPhoto } from './resumePhoto'
 
 const SIGLUM_BASE_URL = 'https://cdn.siglum.org/tl2025'
 
@@ -277,7 +277,7 @@ async function resolveAssets(
     ]
   )
   if (opts.photo)
-    files.push(loadPhoto(opts.photo).then((bytes) => [PHOTO_FILE, bytes]))
+    files.push(currentPhoto(opts.photo).then((bytes) => [PHOTO_FILE, bytes]))
   return Object.fromEntries(await Promise.all(files))
 }
 

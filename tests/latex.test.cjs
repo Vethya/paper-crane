@@ -110,7 +110,9 @@ function harness({
   }
   const photos = loadModule(join(__dirname, '../src/lib/resumePhoto.ts'), {
     fetch,
-    AbortSignal
+    AbortController,
+    setTimeout,
+    clearTimeout
   })
 
   vm.runInNewContext(source, {
@@ -384,6 +386,12 @@ test('changed template assets produce a new PDF across page loads', async () => 
 const PHOTO = '/api/resumes/1/photo?v=2'
 const photoOpts = { ...opts, photo: PHOTO }
 
+// Form asks for the photo first, and the build then picks it up.
+const photoBuild = (latex, photos) => (texDoc) => {
+  photos.loadPhoto(PHOTO).catch(() => {})
+  return latex(texDoc, photoOpts)
+}
+
 test('renders share one photo download until sign-out forgets it', async () => {
   const paths = []
   const { latex, calls, photos } = harness({
@@ -393,16 +401,17 @@ test('renders share one photo download until sign-out forgets it', async () => {
     },
     compile: (texDoc) => pdf(texDoc)
   })
-  await latex('first', photoOpts)
-  await latex('second', photoOpts)
-  assert.deepEqual(paths, ['/template.cls', PHOTO])
+  const build = photoBuild(latex, photos)
+  await build('first')
+  await build('second')
+  assert.deepEqual(paths, [PHOTO, '/template.cls'])
   const { additionalFiles } = calls[1].options
   assert.equal(new TextDecoder().decode(additionalFiles['photo.jpg']), PHOTO)
 
   photos.forgetPhoto()
-  await latex('third', photoOpts)
+  await build('third')
   // The template file stays cached. Only the photo is personal.
-  assert.deepEqual(paths, ['/template.cls', PHOTO, PHOTO])
+  assert.deepEqual(paths, [PHOTO, '/template.cls', PHOTO])
 })
 
 test('a photo that fails to load is reported as such and tried again', async () => {
@@ -414,13 +423,14 @@ test('a photo that fails to load is reported as such and tried again', async () 
     }),
     compile: (texDoc) => pdf(texDoc)
   })
-  await assert.rejects(latex('document', photoOpts), photos.PhotoLoadError)
+  const build = photoBuild(latex, photos)
+  await assert.rejects(build('document'), photos.PhotoLoadError)
   assert.equal(calls.length, 0)
   ok = true
   // It is not tried again at once, so renders do not each wait for it.
-  await assert.rejects(latex('document', photoOpts), photos.PhotoLoadError)
+  await assert.rejects(build('document'), photos.PhotoLoadError)
   photos.retryPhoto()
-  await latex('document', photoOpts)
+  await build('document')
   assert.equal(calls.length, 1)
 })
 
@@ -431,10 +441,24 @@ test('a missing template file is not reported as a missing photo', async () => {
       arrayBuffer: async () => new ArrayBuffer(1)
     })
   })
-  await assert.rejects(latex('document', photoOpts), (error) => {
+  await assert.rejects(photoBuild(latex, photos)('document'), (error) => {
     assert.ok(!(error instanceof photos.PhotoLoadError))
     return /Failed to load LaTeX asset/.test(error.message)
   })
+})
+
+test('a build does not load a photo that was dropped while it waited', async () => {
+  let requests = 0
+  const { latex, photos } = harness({
+    fetchResponse: async (path) => {
+      if (path === PHOTO) requests++
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(1) }
+    }
+  })
+  const waiting = photoBuild(latex, photos)('document')
+  photos.dropPhoto()
+  await assert.rejects(waiting, photos.PhotoDroppedError)
+  assert.equal(requests, 1)
 })
 
 const plain = (value) => JSON.parse(JSON.stringify(value))
