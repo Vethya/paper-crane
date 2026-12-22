@@ -103,7 +103,7 @@ export type LaTeXOpts = {
   cmd: 'pdflatex' | 'xelatex'
   inputs?: string[]
   fonts?: string[]
-  // URL of the photo, which templates load as photo.jpg
+  // The photo as base64. Templates load it as photo.jpg.
   photo?: string
   // Siglum bundles for packages the template loads indirectly. Without them
   // Siglum discovers each one with a full recompile.
