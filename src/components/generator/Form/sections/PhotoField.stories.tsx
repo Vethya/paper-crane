@@ -143,3 +143,14 @@ export const StalledUpload: Story = {
     await expectFocusOn('Change photo')
   }
 }
+
+export const SessionExpired: Story = {
+  play: async ({ userEvent }) => {
+    globalThis.fetch = async () => new Response(null, { status: 401 })
+    await pickPhoto(userEvent)
+    await click(userEvent, 'Save photo')
+    await expect(
+      await page.findByText('Sign in again to save the photo.')
+    ).toBeInTheDocument()
+  }
+}

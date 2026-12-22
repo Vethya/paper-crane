@@ -84,12 +84,15 @@ export function PhotoField() {
       closeCrop()
       setConfirmOpen(false)
     } catch (error) {
-      // 503 means this server has no photo storage, or cannot reach it.
-      const unavailable = error instanceof ApiError && error.status === 503
+      const status = error instanceof ApiError ? error.status : 0
+      const action = area ? 'save' : 'remove'
       toast.error(
-        area && unavailable
-          ? 'Photo storage is not available on this server, so the photo was not saved.'
-          : `Unable to ${area ? 'save' : 'remove'} the photo.`
+        status === 401
+          ? `Sign in again to ${action} the photo.`
+          : // 503 means this server has no photo storage, or cannot reach it.
+            area && status === 503
+            ? 'Photo storage is not available on this server, so the photo was not saved.'
+            : `Unable to ${action} the photo.`
       )
     } finally {
       setSaving(false)
