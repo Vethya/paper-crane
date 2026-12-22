@@ -17,6 +17,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { LoadingLabel } from '@/components/ui/loading-label'
+import { toast } from '@/components/ui/sonner'
+import { errorMessage } from '@/lib/errorMessage'
 
 interface ImportResumeDialogProps {
   children: React.ReactNode
@@ -102,15 +104,15 @@ export function ImportResumeDialog({ children }: ImportResumeDialogProps) {
         body: JSON.stringify({ title: title.trim(), content: parsedContent })
       })
       if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error ?? 'Failed to import resume')
+        const data = await res.json().catch(() => null)
+        throw new Error(data?.error ?? 'Failed to import resume')
       }
       const { _id } = await res.json()
       void client.invalidateQueries({ queryKey: queryKeys.resumes(account) })
       setOpeningGenerator(true)
       router.push(`/generator?id=${_id}`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong')
+      toast.error(errorMessage(err, 'Something went wrong'))
     } finally {
       setLoading(false)
     }

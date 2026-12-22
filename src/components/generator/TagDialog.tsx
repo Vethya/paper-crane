@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { TAG_COLORS, TagColor, tagColorMap } from '@/lib/tagColors'
 import { LoadingLabel } from '@/components/ui/loading-label'
+import { toast } from '@/components/ui/sonner'
 
 export interface TagItem {
   _id: string
@@ -41,7 +42,6 @@ export function TagDialog({
 }: TagDialogProps) {
   const client = useQueryClient()
   const account = useQueryAccount()
-  const [error, setError] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [color, setColor] = useState<TagColor>('gray')
   const [saving, setSaving] = useState(false)
@@ -49,7 +49,6 @@ export function TagDialog({
 
   useEffect(() => {
     if (open) {
-      setError(null)
       setName(editTag?.name ?? initialName ?? '')
       setColor(editTag?.color ?? 'gray')
     }
@@ -58,7 +57,6 @@ export function TagDialog({
   async function handleSave() {
     if (!name.trim()) return
     setSaving(true)
-    setError(null)
     try {
       let update: (tags: TagItem[]) => TagItem[]
       if (editTag) {
@@ -86,7 +84,7 @@ export function TagDialog({
       await refreshTags(client, account, !!editTag, update)
       onOpenChange(false)
     } catch {
-      setError('Unable to save tag. Please try again.')
+      toast.error('Unable to save tag. Please try again.')
     } finally {
       setSaving(false)
     }
@@ -95,7 +93,6 @@ export function TagDialog({
   async function handleDelete() {
     if (!editTag) return
     setDeleting(true)
-    setError(null)
     try {
       const res = await fetch(`/api/tags/${editTag._id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error()
@@ -106,7 +103,7 @@ export function TagDialog({
       )
       onOpenChange(false)
     } catch {
-      setError('Unable to delete tag. Please try again.')
+      toast.error('Unable to delete tag. Please try again.')
     } finally {
       setDeleting(false)
     }
@@ -123,11 +120,6 @@ export function TagDialog({
             {editTag ? 'Edit tag' : 'Create tag'}
           </DialogTitle>
         </DialogHeader>
-        {error && (
-          <p role="alert" className="text-xs text-red-400">
-            {error}
-          </p>
-        )}
 
         <div className="flex flex-col gap-4">
           <input

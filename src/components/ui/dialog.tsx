@@ -29,6 +29,15 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
+// A click on a toast must not count as a click outside the dialog, or an
+// error toast would close the dialog it reports on.
+function isToastEvent(event: Event) {
+  return (
+    event.target instanceof Element &&
+    !!event.target.closest('[data-sonner-toaster]')
+  )
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
@@ -44,6 +53,10 @@ const DialogContent = React.forwardRef<
         className
       )}
       {...props}
+      onInteractOutside={(event) => {
+        if (isToastEvent(event)) event.preventDefault()
+        props.onInteractOutside?.(event)
+      }}
     >
       {children}
       {showCloseButton && (
