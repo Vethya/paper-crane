@@ -183,6 +183,15 @@ test('the ZIP holds the photo only for templates that print one', async () => {
   assert.ok((await entries(10)).includes('photo.jpg'))
   assert.ok(!(await entries(1)).includes('photo.jpg'))
   assert.equal((await post(10, { photo: 'not base64!' })).status, 400)
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]).toString('base64')
+  assert.equal((await post(10, { photo: png })).status, 400)
+  // The largest photo fits beside a long resume. Far larger bodies do not.
+  const largest = Buffer.concat([photo, Buffer.alloc(299_993)])
+  const long = { basics: { summary: 'a'.repeat(200_000) } }
+  const full = { ...long, photo: largest.toString('base64') }
+  assert.equal((await post(10, full)).status, 200)
+  const huge = { basics: { summary: 'a'.repeat(1_000_000) } }
+  assert.equal((await post(10, huge)).status, 413)
 })
 
 function hasCommand(cmd) {
