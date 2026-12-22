@@ -13,28 +13,6 @@ export function invalidId(id: string) {
     : badRequest('Invalid ID format')
 }
 
-/** Reads the body, or returns null once it passes `maxBytes`. */
-export async function readBytes(request: Request, maxBytes: number) {
-  const chunks: Uint8Array[] = []
-  const reader = request.body?.getReader()
-  let size = 0
-  while (reader) {
-    const { done, value } = await reader.read()
-    if (done) break
-    size += value.byteLength
-    if (size > maxBytes) {
-      void reader.cancel().catch(() => {})
-      return null
-    }
-    chunks.push(value)
-  }
-  return Buffer.concat(chunks)
-}
-
-export function tooLarge(error = 'Request is too large') {
-  return NextResponse.json({ error }, { status: 413 })
-}
-
 type ParsedBody<T> =
   | { data: T; error?: undefined }
   | { data?: undefined; error: NextResponse }
@@ -51,9 +29,25 @@ export async function parseBody<S extends z.ZodType>(
   let body: unknown
   try {
     if (maxBytes && request.body) {
-      const bytes = await readBytes(request, maxBytes)
-      if (!bytes) return { error: tooLarge() }
-      body = JSON.parse(bytes.toString('utf8'))
+      const reader = request.body.getReader()
+      const chunks: Uint8Array[] = []
+      let size = 0
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        size += value.byteLength
+        if (size > maxBytes) {
+          void reader.cancel().catch(() => {})
+          return {
+            error: NextResponse.json(
+              { error: 'Request is too large' },
+              { status: 413 }
+            )
+          }
+        }
+        chunks.push(value)
+      }
+      body = JSON.parse(Buffer.concat(chunks).toString('utf8'))
     } else body = await request.json()
   } catch {
     return { error: badRequest('Invalid JSON body') }

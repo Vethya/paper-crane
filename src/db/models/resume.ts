@@ -11,10 +11,6 @@ export interface IResume extends Document {
   // Bumped on every accepted save. Missing on older documents, which means 0.
   version: number
   templateId: string
-  // A small JPEG. Kept out of content, so saves and the AI never carry it.
-  photo?: Buffer
-  // Changes with every upload. Missing when there is no photo.
-  photoId?: string
   createdAt: Date
   updatedAt: Date
 }
@@ -123,9 +119,7 @@ const ResumeSchema = new Schema<IResume>(
       type: new Schema({ id: String, revision: Number }, { _id: false })
     },
     version: { type: Number, default: 0 },
-    templateId: { type: String, required: true },
-    photo: { type: Buffer, select: false },
-    photoId: { type: String }
+    templateId: { type: String, required: true }
   },
   { timestamps: true }
 )
