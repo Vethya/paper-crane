@@ -112,6 +112,8 @@ export const Add: Story = {
     await userEvent.click(link)
     await expect(card(canvas)).toBeNull()
     await expect(localStorage.getItem(KEY)).toBe('1')
+    // Setup can still be abandoned in the new tab.
+    await within(document.body).findByText(/from the account menu/)
   }
 }
 

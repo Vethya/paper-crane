@@ -42,6 +42,7 @@ export function AddToClaudeCard({ show, onHide }: Props) {
       localStorage.setItem(storageKey(account), '1')
     } catch {}
     setHidden(true)
+    toast('You can still add Claude from the account menu.')
     onHide()
   }
 
@@ -72,10 +73,7 @@ export function AddToClaudeCard({ show, onHide }: Props) {
         <button
           type="button"
           aria-label="Dismiss"
-          onClick={() => {
-            hide()
-            toast('You can still add Claude from the account menu.')
-          }}
+          onClick={hide}
           className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-app-button text-slate-400 transition hover:bg-app-hover hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X size={16} aria-hidden="true" />
