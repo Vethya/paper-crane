@@ -136,6 +136,8 @@ export const StalledUpload: Story = {
     await pickPhoto(userEvent)
     await click(userEvent, 'Save photo')
     await expect(page.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    // The crop is drawn first, so wait for the request to start.
+    await waitFor(() => expect(timeout).toHaveBeenCalledWith(30_000))
     limit.abort()
     timeout.mockRestore()
     await page.findByText('Unable to save the photo.')
