@@ -16,23 +16,24 @@ const r = String.raw
 
 const SIDEBAR = ['profile', 'education', 'skills'] as const
 
+// Each icon with its size, picked so they look alike next to each other
 const WEBSITE_ICONS = {
-  linkedin: r`{\color{linkedin}\iconLinkedin}`,
-  github: r`\iconGithub`,
-  website: r`\iconGlobe`
+  linkedin: r`{11bp}{\color{linkedin}\iconLinkedin}`,
+  github: r`{13bp}{\iconGithub}`,
+  website: r`{13bp}{\iconGlobe}`
 }
 
 function contact(values: FormValues) {
   const { name, email, phone, location, website } = values.basics ?? {}
   const rows = [
-    phone && r`\contactrow{\iconPhone}{${phone}}`,
-    email && r`\contactrow{\iconEmail}{${email}}`,
+    phone && r`\contactrow{24bp}{\iconPhone}{${phone}}`,
+    email && r`\contactrow{12.5bp}{\iconEmail}{${email}}`,
     website &&
-      r`\contactrow{${WEBSITE_ICONS[websiteKind(website)]}}{\ul{${link(
+      r`\contactrow${WEBSITE_ICONS[websiteKind(website)]}{\ul{${link(
         website,
         websiteKind(website) === 'linkedin' && name ? name : undefined
       )}}}`,
-    location?.address && r`\contactrow{\iconAddress}{${location.address}}`
+    location?.address && r`\contactrow{15bp}{\iconAddress}{${location.address}}`
   ].filter(Boolean)
 
   if (!rows.length) return ''
@@ -81,7 +82,7 @@ const renderers: SectionRenderers = {
     if (!work) return ''
     const entries = work.map((job) => {
       const meta = joinParts([
-        job.company && r`{\regularfont\textcolor{link}{\ul{${job.company}}}}`,
+        job.company && r`\textcolor{link}{\ul{${job.company}}}`,
         dateRange(job.startDate, job.endDate),
         job.location
       ])
@@ -163,8 +164,12 @@ const PREAMBLE = r`
 \definecolor{linkedin}{HTML}{2197BD}
 \definecolor{muted}{HTML}{6B6259}
 
-\setmainfont{KumbhSans}[Path=fonts/,Extension=.ttf,UprightFont=*-Light,BoldFont=*-Bold,LetterSpace=7]
-\newfontfamily\regularfont{KumbhSans}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,LetterSpace=6]
+% Stands in for Garet, the reference design's font, whose license may not
+% allow bundling it. The scale matches Garet's x-height, and the spacing
+% matches its letter and word gaps.
+\setmainfont{Montserrat}[Path=fonts/,Scale=0.981,WordSpace=0.86,
+  UprightFont=*-Light.otf,UprightFeatures={LetterSpace=4.7},
+  BoldFont=*-Bold.ttf,BoldFeatures={LetterSpace=3.6}]
 \newfontfamily\displayfont{PublicSans}[Path=fonts/,Extension=.ttf,UprightFont=*-Bold]
 ${ICONS_PREAMBLE}
 
@@ -174,8 +179,8 @@ ${ICONS_PREAMBLE}
 \raggedright
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
-\setlength{\columnsep}{41.2bp}
-\columnratio{0.3433}
+\setlength{\columnsep}{37.4bp}
+\columnratio{0.3482}
 \renewcommand\normalsize{\fontsize{8.7bp}{15.2bp}\selectfont}
 \normalsize
 
@@ -193,17 +198,18 @@ ${ICONS_PREAMBLE}
 \newcommand\workgap{\par\vspace{15.2bp}}
 
 % An underline at a fixed depth, like the reference, not below descenders
-\newcommand\ul[1]{\leavevmode\setbox0\hbox{#1}\rlap{\rule[-0.24em]{\wd0}{0.08em}}\box0}
+\newcommand\ul[1]{\leavevmode\setbox0\hbox{#1}\rlap{\rule[-0.17em]{\wd0}{0.084em}}\box0}
 
-\newcommand\contactrow[2]{%
+% Icon size, icon, text
+\newcommand\contactrow[3]{%
   \par\noindent
-  \makebox[15bp][c]{\color{bark}\fontsize{13bp}{13bp}\selectfont #1}%
-  \hspace{9.3bp}{\color{bark}\rule[-4.5bp]{0.75bp}{16.1bp}}\hspace{6.75bp}%
-  \parbox[t]{\dimexpr\linewidth-31.8bp}{\raggedright #2}\par}
+  {\color{bark}\iconbox{15bp}{#1}{#2}}%
+  \hspace{9.3bp}{\color{bark}\rule[-4.9bp]{0.75bp}{16.1bp}}\hspace{6.75bp}%
+  \parbox[t]{\dimexpr\linewidth-31.8bp}{\raggedright #3}\par}
 \newcommand\contactgap{\vspace{7.9bp}}
 
 \newcommand\educationentry[3]{%
-  {\regularfont\fontsize{11.59bp}{15.9bp}\selectfont #1\par}%
+  {\fontsize{11.59bp}{15.9bp}\selectfont #1\par}%
   \vspace{3.6bp}%
   {\bfseries\ul{#2}\par}%
   \vspace{5.8bp}%
@@ -213,17 +219,17 @@ ${ICONS_PREAMBLE}
 
 \newcommand\workentry[2]{%
   \par
-  {\leftskip=20.9bp
+  {\leftskip=20.9bp \rightskip=-11bp plus 1fil
     \noindent\llap{\makebox[20.9bp][l]{\tikz[overlay,baseline=0]{%
       \fill[bark] (6.25bp,5.4bp) ellipse (5.45bp and 4.75bp);
       \draw[bark,line width=0.75bp] (6.2bp,4bp) -- (6.2bp,-12.2bp);}}}%
-    {\regularfont\fontsize{11.59bp}{14.8bp}\selectfont #1\par}
+    {\fontsize{11.59bp}{14.8bp}\selectfont #1\par}
     {\fontsize{8.7bp}{12bp}\selectfont #2\par}}%
   \vspace{3.6bp}}
 
 \newlist{bullets}{itemize}{1}
 \setlist[bullets]{
-  label={\tikz[baseline=-1.75bp]\fill (0,0) circle (1.35bp);},
+  label={\tikz[baseline=-2.67bp]\fill (0,0) circle (1.35bp);},
   leftmargin=14.4bp, labelwidth=10.3bp, labelsep=0pt, align=left,
   topsep=0pt, partopsep=0pt, itemsep=0pt, parsep=0pt,
   before={\fontsize{8bp}{14bp}\selectfont}}

@@ -31,7 +31,12 @@ import {
 import { FormValues, TemplateData } from '../../types'
 import { boldify, esc } from './escape'
 import { normalizeSections } from '../sectionOrder'
-import { STYLED_BUNDLES, STYLED_FONTS, STYLED_PACKAGES } from './styled'
+import {
+  STYLED_BUNDLES,
+  STYLED_FONTS,
+  STYLED_PACKAGES,
+  TEMPLATE10_FONTS
+} from './styled'
 
 const STYLED_TEMPLATES: Record<number, (data: FormValues) => string> = {
   [TEMPLATE10]: template10,
@@ -359,7 +364,10 @@ export default function getTemplateData(data: FormValues): TemplateData {
           cmd: 'xelatex',
           bundles: STYLED_BUNDLES,
           packages: STYLED_PACKAGES,
-          fonts: STYLED_FONTS
+          fonts:
+            data.selectedTemplate === TEMPLATE10
+              ? TEMPLATE10_FONTS
+              : STYLED_FONTS
         }
       }
 
