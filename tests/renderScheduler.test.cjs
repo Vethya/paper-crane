@@ -318,11 +318,13 @@ test('returning to a superseded running document schedules a publishable render'
 })
 
 // Run Form's real hooks with controlled effects, timers, atoms, and compiler.
-function formHarness() {
+// `saved` is what the server returns for a signed-in user's resume.
+function formHarness(saved) {
   const slots = [],
     marked = [],
     messages = [],
-    photoRequests = []
+    photoRequests = [],
+    photosSet = []
   const now = { value: 0 }
   let photo = null
   let slot = 0
@@ -330,12 +332,14 @@ function formHarness() {
   let values = {},
     changed,
     timer
+  const noop = () => {}
   const store = { get: (atom) => (atom === 'photo' ? photo : resume) }
   const setResume = (update) => {
     resume = typeof update === 'function' ? update(resume) : update
   }
   const form = {
     getValues: () => values,
+    reset: noop,
     trigger: async () => true,
     handleSubmit: (callback) => callback,
     watch(callback) {
@@ -388,13 +392,14 @@ function formHarness() {
       slots[index] = { value: create(), deps }
     return slots[index].value
   }
-  const noop = () => {}
   const none = []
   let params = { get: () => null }
   const queryClient = {}
   const setPhoto = (url) => {
     photo = url
+    photosSet.push(url)
   }
+  let stopAuto, startedAuto
   const setMarked = (payload) => marked.push(payload)
   const { Form } = load(
     'src/components/generator/Form/index.tsx',
@@ -408,7 +413,16 @@ function formHarness() {
       'react/jsx-runtime': { jsx() {}, jsxs() {} },
       'next/navigation': { useSearchParams: () => params },
       '@tanstack/react-query': { useQueryClient: () => queryClient },
-      '@/components/providers/QueryProvider': { useQueryAccount: () => null },
+      '@/components/providers/QueryProvider': {
+        useQueryAccount: () => (saved ? 'user-1' : null)
+      },
+      '@/lib/resumeCache': { loadResume: async () => saved },
+      '@/lib/resumeVersion': { setResumeBaseVersion: noop },
+      '../../../lib/draftRecovery': {
+        readDraft: noop,
+        findRecovery: noop,
+        clearDraft: noop
+      },
       '@/db/auth-client': {
         authClient: { useSession: () => ({ isPending: false }) }
       },
@@ -475,6 +489,7 @@ function formHarness() {
     messages,
     now,
     photoRequests,
+    photosSet,
     setPhoto,
     get owner() {
       return slots[1].value
@@ -489,7 +504,24 @@ function formHarness() {
     get resume() {
       return resume
     },
-    startAuto: () => slots[7].value(),
+    startLoad: () => slots[6].value(),
+    startAuto() {
+      startedAuto = slots[7].value
+      stopAuto = startedAuto()
+    },
+    // Renders Form again and, like React, reruns the effect if it changed.
+    rerender() {
+      render()
+      if (slots[7].value === startedAuto) return
+      stopAuto()
+      this.startAuto()
+    },
+    // A timer fires once.
+    runTimer() {
+      const run = timer
+      timer = undefined
+      return run?.()
+    },
     async change(payload) {
       values = payload
       changed()
@@ -569,6 +601,10 @@ for (const guard of ['inactive owner', 'cancelled commit']) {
 const ADA = { basics: { name: 'Ada' }, selectedTemplate: 10 }
 const failPhoto = (h, index = 0) =>
   h.photoRequests[index].reject(new Error('Offline'))
+async function finishPhoto(h) {
+  await waitFor(() => h.photoRequests.length === 1)
+  h.photoRequests[0].resolve(new Response('photo'))
+}
 async function finish(h, index, url) {
   await waitFor(() => h.calls.length === index + 1)
   h.calls[index].resolve(url)
@@ -711,6 +747,38 @@ test('a photo removed or replaced while it fails is not reported', async () => {
   }
 })
 
+test('changing the photo rebuilds the preview without an edit', async () => {
+  const h = formHarness()
+  h.startAuto()
+  const first = h.change(ADA)
+  await finish(h, 0, 'blob:first')
+  await first
+  h.rerender()
+  await h.runTimer()
+  assert.equal(h.calls.length, 1)
+
+  h.setPhoto('photo-1')
+  h.rerender()
+  const second = h.runTimer()
+  await finishPhoto(h)
+  await finish(h, 1, 'blob:photo')
+  await second
+  assert.equal(h.calls[1].options.photo, 'photo-1')
+  assert.equal(h.resume.url, 'blob:photo')
+})
+
+test('opening a resume clears the last photo, then sets its own', async () => {
+  const h = formHarness({ content: ADA, photoId: 'p1' })
+  h.open('resume-1')
+  h.startLoad()
+  assert.deepEqual(h.photosSet, [null])
+  await finishPhoto(h)
+  assert.deepEqual(h.photosSet, [null, '/api/resumes/resume-1/photo?v=p1'])
+  // The first build already has it.
+  await waitFor(() => h.calls.length === 1)
+  assert.equal(h.calls[0].options.photo, h.photosSet[1])
+})
+
 test('a template without a photo neither loads nor reports it', async () => {
   const h = formHarness()
   h.setPhoto('photo-1')
@@ -732,10 +800,7 @@ test('other failures still show an error, with or without a photo', async () => 
     const h = formHarness()
     h.setPhoto(photo)
     const render = h.generate(ADA)
-    if (photo) {
-      await waitFor(() => h.photoRequests.length === 1)
-      h.photoRequests[0].resolve(new Response('photo'))
-    }
+    if (photo) await finishPhoto(h)
     await waitFor(() => h.calls.length === 1)
     h.calls[0].reject(new Error('Expected: missing font'))
     await render

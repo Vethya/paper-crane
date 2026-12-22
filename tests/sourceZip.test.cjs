@@ -190,7 +190,8 @@ test('the ZIP holds the photo only for templates that print one', async () => {
   const long = { basics: { summary: 'a'.repeat(200_000) } }
   const full = { ...long, photo: largest.toString('base64') }
   assert.equal((await post(10, full)).status, 200)
-  const huge = { basics: { summary: 'a'.repeat(1_000_000) } }
+  // 350,000 characters, but about a megabyte in bytes.
+  const huge = { basics: { summary: 'ខ្មែរ'.repeat(70_000) } }
   assert.equal((await post(10, huge)).status, 413)
 })
 
