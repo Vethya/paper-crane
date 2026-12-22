@@ -21,6 +21,7 @@ function load(filename) {
 const {
   mcpResourceUrl,
   claudeInstallUrl,
+  hasClaudeConsent,
   describeScopes,
   mcpChallenge,
   protectedResourceMetadata
@@ -107,4 +108,18 @@ test('the Claude install link carries the name and the MCP address', () => {
     link,
     'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Paper%20Crane&connectorUrl=https%3A%2F%2Fpapercrane.vethya.com%2Fapi%2Fmcp'
   )
+})
+
+test('only the consent for the Claude apps counts as connected', () => {
+  const consent = (clientId) => ({ clientId })
+  const claude = 'https://claude.ai/oauth/mcp-oauth-client-metadata'
+  const others = [
+    'https://claude.ai/oauth/claude-code-client-metadata',
+    `${claude}/`,
+    'https://example.com/oauth/mcp-oauth-client-metadata',
+    'MDsbGLvTnGteLyImsQGwIrVlYQNDfdwZ'
+  ].map(consent)
+  assert.equal(hasClaudeConsent([]), false)
+  assert.equal(hasClaudeConsent(others), false)
+  assert.equal(hasClaudeConsent([...others, consent(claude)]), true)
 })

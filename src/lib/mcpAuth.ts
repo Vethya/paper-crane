@@ -29,6 +29,18 @@ export function claudeInstallUrl(baseUrl: string, name: string) {
   return url.href.replaceAll('+', '%20')
 }
 
+// Claude's web, desktop and mobile apps identify themselves with this URL.
+// Claude Code has another one on the same host, so match all of it.
+const CLAUDE_CLIENT_ID = 'https://claude.ai/oauth/mcp-oauth-client-metadata'
+
+/**
+ * Whether the user has allowed Claude before. A consent outlives a disconnect
+ * in Claude, so this does not mean that Claude is connected right now.
+ */
+export function hasClaudeConsent(consents: { clientId: string }[]) {
+  return consents.some(({ clientId }) => clientId === CLAUDE_CLIENT_ID)
+}
+
 /**
  * The 401 for a request with no credentials, matching what requireMcpAuth
  * sends: it points the client at the protected resource metadata (RFC 9728)
