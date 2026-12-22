@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { useAtom, useAtomValue, useStore } from 'jotai'
 import { useQueryClient } from '@tanstack/react-query'
 import { useWatch } from 'react-hook-form'
-import type { Area } from 'react-easy-crop'
+import type { PixelCrop } from 'react-image-crop'
 import { ImagePlus } from 'lucide-react'
 import {
   Dialog,
@@ -62,7 +62,7 @@ export function PhotoField() {
     }
   }
 
-  async function save(id: string, area: Area | null) {
+  async function save(id: string, area: PixelCrop | null) {
     setSaving(true)
     try {
       const jpeg = image && area ? await cropToJpeg(image, area) : null

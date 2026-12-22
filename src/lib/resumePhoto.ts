@@ -1,4 +1,4 @@
-import type { Area } from 'react-easy-crop'
+import type { PixelCrop } from 'react-image-crop'
 import { ApiError } from './queries'
 
 // Large enough for the biggest circle at print quality, and well under
@@ -24,7 +24,7 @@ export async function readImage(file: File): Promise<HTMLImageElement> {
 /** Redraws the chosen square as a new JPEG, which leaves its metadata behind. */
 export function cropToJpeg(
   image: HTMLImageElement,
-  { x, y, width, height }: Area
+  { x, y, width, height }: PixelCrop
 ): Promise<Blob> {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = SIZE

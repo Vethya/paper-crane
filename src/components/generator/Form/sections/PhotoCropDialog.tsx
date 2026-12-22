@@ -1,5 +1,13 @@
 import { useState } from 'react'
-import Cropper, { type Area } from 'react-easy-crop'
+import {
+  ReactCrop,
+  centerCrop,
+  convertToPixelCrop,
+  makeAspectCrop,
+  type PercentCrop,
+  type PixelCrop
+} from 'react-image-crop'
+import 'react-image-crop/dist/ReactCrop.css'
 import {
   Dialog,
   DialogContent,
@@ -13,50 +21,51 @@ interface Props {
   image: HTMLImageElement
   saving: boolean
   onCancel: () => void
-  onSave: (area: Area) => void
+  onSave: (area: PixelCrop) => void
 }
 
 export function PhotoCropDialog({ image, saving, onCancel, onSave }: Props) {
-  const [crop, setCrop] = useState({ x: 0, y: 0 })
-  const [zoom, setZoom] = useState(1)
-  const [area, setArea] = useState<Area | null>(null)
+  const { naturalWidth, naturalHeight } = image
+  // Percent, so the selection holds when the image is resized on screen.
+  const [crop, setCrop] = useState<PercentCrop>(() =>
+    centerCrop(
+      makeAspectCrop({ unit: '%', width: 100 }, 1, naturalWidth, naturalHeight),
+      naturalWidth,
+      naturalHeight
+    )
+  )
 
   return (
     <Dialog open onOpenChange={(open) => !open && !saving && onCancel()}>
       <DialogContent
         showCloseButton={false}
-        className="max-w-sm border border-app-border bg-app-surface text-slate-100"
+        className="max-w-md border border-app-border bg-app-surface text-slate-100"
       >
         <DialogHeader>
           <DialogTitle className="text-white">Crop photo</DialogTitle>
           <DialogDescription className="text-slate-400">
-            Drag to move, and use the slider to zoom.
+            Drag the square to move it, or a corner to resize it. Most templates
+            show only the circle.
           </DialogDescription>
         </DialogHeader>
-        <div className="relative h-72 overflow-hidden rounded-app-small">
-          <Cropper
-            image={image.src}
+        <div className="flex justify-center rounded-app-small bg-[rgb(0_0_0/0.4)] p-4">
+          <ReactCrop
             crop={crop}
-            zoom={zoom}
+            onChange={(_, percent) => setCrop(percent)}
             aspect={1}
-            cropShape="round"
-            objectFit="cover"
-            showGrid={false}
-            onCropChange={setCrop}
-            onZoomChange={setZoom}
-            onCropComplete={(_, pixels) => setArea(pixels)}
-          />
+            minWidth={48}
+            keepSelection
+            ruleOfThirds
+            disabled={saving}
+            className="photo-crop max-h-[50svh]"
+            renderSelectionAddon={() => (
+              <div className="pointer-events-none absolute inset-0 rounded-full border border-[rgb(255_255_255/0.7)]" />
+            )}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- A local file, which the image optimizer cannot fetch. */}
+            <img src={image.src} alt="Photo to crop" />
+          </ReactCrop>
         </div>
-        <input
-          type="range"
-          aria-label="Zoom"
-          min={1}
-          max={3}
-          step={0.01}
-          value={zoom}
-          onChange={(event) => setZoom(Number(event.target.value))}
-          className="w-full accent-white"
-        />
         <div className="flex justify-end gap-2">
           <Button
             type="button"
@@ -68,8 +77,10 @@ export function PhotoCropDialog({ image, saving, onCancel, onSave }: Props) {
           </Button>
           <Button
             type="button"
-            onClick={() => area && onSave(area)}
-            disabled={saving || !area}
+            onClick={() =>
+              onSave(convertToPixelCrop(crop, naturalWidth, naturalHeight))
+            }
+            disabled={saving}
           >
             {saving ? 'Saving…' : 'Save photo'}
           </Button>

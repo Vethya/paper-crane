@@ -213,4 +213,18 @@
   .review-reason {
     color: rgb(var(--review-reason));
   }
+
+  .photo-crop {
+    --rc-drag-handle-size: 14px;
+    --rc-drag-handle-mobile-size: 28px;
+    --rc-drag-handle-bg-colour: #fff;
+    --rc-focus-color: rgb(251 191 36);
+  }
+
+  /* A still white line in place of the library's animated dashes. */
+  .photo-crop .ReactCrop__crop-selection {
+    animation: none !important;
+    background-image: none !important;
+    box-shadow: inset 0 0 0 1px #fff;
+  }
 }
