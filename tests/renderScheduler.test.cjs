@@ -787,6 +787,22 @@ test('an edit during a manual rebuild does not cancel it', async () => {
   assert.equal(h.resume.url, 'blob:manual')
 })
 
+test('an old build that fails shows no error while a newer one waits', async () => {
+  const h = formHarness()
+  const old = h.generate({ ...ADA, basics: { name: 'Grace' } })
+  await waitFor(() => h.calls.length === 1)
+  h.setPhoto('photo-1')
+  const newer = h.generate(ADA)
+  h.calls[0].reject(new Error('Expected: missing font'))
+  await old
+  assert.equal(h.resume.isError, false)
+  assert.equal(h.resume.isLoading, true)
+  await finishPhoto(h)
+  await finish(h, 1, 'blob:newer')
+  await newer
+  assert.equal(h.resume.url, 'blob:newer')
+})
+
 test('opening the resume again soon after still tells the user', async () => {
   const h = formHarness({ content: ADA, photoId: 'p1' })
   for (const [visits, id] of ['resume-1', 'resume-2', 'resume-1'].entries()) {

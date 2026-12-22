@@ -230,7 +230,7 @@ export function Form({
         markBuilt(buildPayload)
         setResume({ url: result.url, isError: false, isLoading: false })
       } catch (error) {
-        if (!owner.active || !shouldCommit()) return
+        if (!owner.active || owner.waiting || !shouldCommit()) return
         console.error(error)
         setResume((current) => ({
           ...current,
