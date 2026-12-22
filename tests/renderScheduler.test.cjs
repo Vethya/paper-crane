@@ -764,6 +764,43 @@ test('a failed photo is tried again after 30 seconds or by a manual rebuild', as
   assert.equal(h.calls[2].options.photo, PHOTO)
   assert.equal(h.resume.url, 'blob:photo')
   assert.equal(h.messages.length, 2)
+  // The PDF has the photo now, so the message is no longer true.
+  assert.equal(h.toasts[1].open, false)
+})
+
+test('an edit during a manual rebuild does not cancel it', async () => {
+  const h = formHarness()
+  h.setPhoto('photo-1')
+  const first = h.generate(ADA)
+  await waitFor(() => h.photoRequests.length === 1)
+  failPhoto(h)
+  await finish(h, 0, 'blob:first')
+  await first
+
+  const manual = h.generate(ADA, undefined, true)
+  await waitFor(() => h.photoRequests.length === 2)
+  // Typed and undone, so the content is what the last PDF already shows.
+  const edit = h.generate(ADA)
+  failPhoto(h, 1)
+  await finish(h, 1, 'blob:manual')
+  await Promise.all([manual, edit])
+  assert.equal(h.resume.url, 'blob:manual')
+})
+
+test('an old build that fails shows no error while a newer one waits', async () => {
+  const h = formHarness()
+  const old = h.generate({ ...ADA, basics: { name: 'Grace' } })
+  await waitFor(() => h.calls.length === 1)
+  h.setPhoto('photo-1')
+  const newer = h.generate(ADA)
+  h.calls[0].reject(new Error('Expected: missing font'))
+  await old
+  assert.equal(h.resume.isError, false)
+  assert.equal(h.resume.isLoading, true)
+  await finishPhoto(h)
+  await finish(h, 1, 'blob:newer')
+  await newer
+  assert.equal(h.resume.url, 'blob:newer')
 })
 
 test('opening the resume again soon after still tells the user', async () => {
@@ -801,7 +838,7 @@ test('Retry in the message builds the current content with the photo', async () 
 })
 
 test('the photo message goes away with its resume or photo', async () => {
-  for (const leave of ['resume', 'photo', 'rebuild']) {
+  for (const leave of ['resume', 'photo', 'rebuild', 'template']) {
     const h = formHarness()
     const stop = h.startOwner()
     h.setPhoto('photo-1')
@@ -825,6 +862,7 @@ test('the photo message goes away with its resume or photo', async () => {
       h.startPhoto()
     }
     if (leave === 'rebuild') void h.generate(ADA, undefined, true)
+    if (leave === 'template') void h.generate({ ...ADA, selectedTemplate: 1 })
     assert.equal(h.toasts[0].open, false)
 
     // A click as it closes must not rebuild whichever resume is open now.
