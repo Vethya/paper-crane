@@ -90,55 +90,57 @@ export function PhotoField() {
   }
 
   return (
-    <div className="col-span-2 flex flex-wrap items-center gap-x-4">
-      {photo ? (
-        // eslint-disable-next-line @next/next/no-img-element -- Private, so the image optimizer cannot fetch it.
-        <img
-          src={photo}
-          alt="Your profile photo"
-          className="h-16 w-16 rounded-full object-cover"
-        />
-      ) : (
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-dashed border-app-controlBorder bg-app-control text-slate-400">
-          <ImagePlus className="h-5 w-5" aria-hidden />
-        </div>
-      )}
-      <div className="flex flex-col gap-2 text-xs text-slate-400">
-        {resumeId ? (
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!loaded || saving}
-              aria-describedby={notShown ? 'photo-notice' : undefined}
-              onClick={() => inputRef.current?.click()}
-            >
-              {photo ? 'Change photo' : 'Add photo'}
-            </Button>
-            {photo && (
+    <div className="col-span-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Private, so the image optimizer cannot fetch it.
+          <img
+            src={photo}
+            alt="Your profile photo"
+            className="h-16 w-16 rounded-full object-cover"
+          />
+        ) : (
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-dashed border-app-controlBorder bg-app-control text-slate-400">
+            <ImagePlus className="h-5 w-5" aria-hidden />
+          </div>
+        )}
+        <div className="flex flex-col gap-2 text-xs text-slate-400">
+          {resumeId ? (
+            <div className="flex gap-2">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                disabled={saving}
-                onClick={() => setConfirmOpen(true)}
+                disabled={!loaded || saving}
+                aria-describedby={notShown ? 'photo-notice' : undefined}
+                onClick={() => inputRef.current?.click()}
               >
-                Remove
+                {photo ? 'Change photo' : 'Add photo'}
               </Button>
-            )}
-          </div>
-        ) : (
-          <p>
-            <Link href="/login" className="text-slate-200 underline">
-              Sign in
-            </Link>{' '}
-            to add a photo.
-          </p>
-        )}
+              {photo && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={saving}
+                  onClick={() => setConfirmOpen(true)}
+                >
+                  Remove
+                </Button>
+              )}
+            </div>
+          ) : (
+            <p>
+              <Link href="/login" className="text-slate-200 underline">
+                Sign in
+              </Link>{' '}
+              to add a photo.
+            </p>
+          )}
+        </div>
       </div>
       {/* Stays mounted, so screen readers announce a notice added later. */}
-      <div role="status" className="basis-full">
+      <div role="status">
         {notShown && (
           <p
             id="photo-notice"
