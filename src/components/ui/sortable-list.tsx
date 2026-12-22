@@ -23,17 +23,19 @@ const SLIDE = {
   damping: 32,
   mass: 0.9
 } as const
+// --app-foreground is white in the dark theme and navy in the light theme, so
+// the ring and glow stay visible in both.
 const LIFT = {
   scale: 1.035,
   rotate: -0.6,
   boxShadow:
-    '0 28px 60px -18px rgba(0,0,0,0.75), 0 0 0 1px rgba(52,211,153,0.55), 0 0 28px -6px rgba(52,211,153,0.35)'
+    '0 28px 60px -18px rgba(0,0,0,0.75), 0 0 0 1px rgb(var(--app-foreground) / 0.55), 0 0 28px -6px rgb(var(--app-foreground) / 0.35)'
 }
 const REST = {
   scale: 1,
   rotate: 0,
   boxShadow:
-    '0 0 0 0 rgba(0,0,0,0), 0 0 0 0 rgba(52,211,153,0), 0 0 0 0 rgba(52,211,153,0)'
+    '0 0 0 0 rgba(0,0,0,0), 0 0 0 0 rgb(var(--app-foreground) / 0), 0 0 0 0 rgb(var(--app-foreground) / 0)'
 }
 
 interface SortableItemContext {
@@ -185,7 +187,7 @@ export function SortableHandle({
       }}
       className={cn(
         'flex shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-app-button text-slate-500 transition hover:bg-app-control hover:text-white active:cursor-grabbing disabled:pointer-events-none disabled:opacity-30',
-        dragging && 'cursor-grabbing bg-emerald-400/15 text-emerald-300',
+        dragging && 'cursor-grabbing bg-white/15 text-white',
         className
       )}
     >
