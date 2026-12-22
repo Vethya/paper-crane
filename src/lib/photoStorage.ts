@@ -70,10 +70,7 @@ export async function copyPhoto(userId: string, photoId: string) {
   const copyId = randomUUID()
   try {
     await limited((options) =>
-      copy(key(userId, photoId), key(userId, copyId), {
-        ...options,
-        contentType: 'image/jpeg'
-      })
+      copy(key(userId, photoId), key(userId, copyId), options)
     )
     return copyId
   } catch (error) {
