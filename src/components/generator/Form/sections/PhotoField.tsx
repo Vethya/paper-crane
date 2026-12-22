@@ -44,6 +44,7 @@ export function PhotoField() {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [brokenPhoto, setBrokenPhoto] = useState<string | null>(null)
   const notShown = !!photo && !supportsPhoto(template)
 
   // These dialogs have no trigger for Radix to return focus to.
@@ -99,11 +100,12 @@ export function PhotoField() {
   return (
     <div className="col-span-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        {photo ? (
+        {photo && photo !== brokenPhoto ? (
           // eslint-disable-next-line @next/next/no-img-element -- Private, so the image optimizer cannot fetch it.
           <img
             src={photo}
             alt="Your profile photo"
+            onError={() => setBrokenPhoto(photo)}
             className="h-16 w-16 rounded-full object-cover"
           />
         ) : (
@@ -111,41 +113,39 @@ export function PhotoField() {
             <ImagePlus className="h-5 w-5" aria-hidden />
           </div>
         )}
-        <div className="flex flex-col gap-2 text-xs text-slate-400">
-          {resumeId ? (
-            <div className="flex gap-2">
+        {resumeId ? (
+          <div className="flex gap-2">
+            <Button
+              ref={pickRef}
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!loaded || saving}
+              aria-describedby={notShown ? 'photo-notice' : undefined}
+              onClick={() => inputRef.current?.click()}
+            >
+              {photo ? 'Change photo' : 'Add photo'}
+            </Button>
+            {photo && (
               <Button
-                ref={pickRef}
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="sm"
-                disabled={!loaded || saving}
-                aria-describedby={notShown ? 'photo-notice' : undefined}
-                onClick={() => inputRef.current?.click()}
+                disabled={saving}
+                onClick={() => setConfirmOpen(true)}
               >
-                {photo ? 'Change photo' : 'Add photo'}
+                Remove
               </Button>
-              {photo && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={saving}
-                  onClick={() => setConfirmOpen(true)}
-                >
-                  Remove
-                </Button>
-              )}
-            </div>
-          ) : (
-            <p>
-              <Link href="/login" className="text-slate-200 underline">
-                Sign in
-              </Link>{' '}
-              to add a photo.
-            </p>
-          )}
-        </div>
+            )}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-400">
+            <Link href="/login" className="text-slate-200 underline">
+              Sign in
+            </Link>{' '}
+            to add a photo.
+          </p>
+        )}
       </div>
       {/* Stays mounted, so screen readers announce a notice added later. */}
       <div role="status">

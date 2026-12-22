@@ -7,10 +7,12 @@ import { FormFixture } from '@/stories/fixtures/FormFixture'
 import { fullResume } from '@/stories/fixtures/resume'
 import { PhotoField } from './PhotoField'
 
-function Field({ template, photo }: { template: number; photo: boolean }) {
+type Props = { template: number; photo: string | null }
+
+function Field({ template, photo }: Props) {
   useHydrateAtoms([
     [loadedResumeIdAtom, 'jordan'],
-    [resumePhotoAtom, photo ? '/templates/previews/template1.png' : null]
+    [resumePhotoAtom, photo]
   ] as const)
   return (
     <FormFixture values={{ ...fullResume, selectedTemplate: template }}>
@@ -25,7 +27,7 @@ function Field({ template, photo }: { template: number; photo: boolean }) {
 
 const meta = {
   component: Field,
-  args: { template: 1, photo: true },
+  args: { template: 1, photo: '/templates/previews/template1.png' },
   parameters: { nextjs: { navigation: { query: { id: 'jordan' } } } }
 } satisfies Meta<typeof Field>
 export default meta
@@ -51,12 +53,24 @@ export const TemplateWithoutPhotoLight: Story = {
 }
 
 export const NoPhoto: Story = {
-  args: { photo: false },
+  args: { photo: null },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('button', { name: 'Add photo' })
     ).toBeVisible()
     await expect(canvas.queryByText(notice)).toBeNull()
+  }
+}
+
+// The photo is still stored, so it can be changed or removed.
+export const PhotoCannotLoad: Story = {
+  args: { photo: '/no-such-photo.jpg', template: 10 },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.queryByRole('img')).toBeNull())
+    await expect(
+      canvas.getByRole('button', { name: 'Change photo' })
+    ).toBeEnabled()
+    await expect(canvas.getByRole('button', { name: 'Remove' })).toBeEnabled()
   }
 }
 
@@ -102,7 +116,7 @@ export const CancelReturnsFocus: Story = {
 }
 
 export const SaveReturnsFocus: Story = {
-  args: { photo: false, template: 10 },
+  args: { photo: null, template: 10 },
   parameters: { apiData: { photoId: 'new' } },
   play: async ({ userEvent }) => {
     await pickPhoto(userEvent)
@@ -112,7 +126,7 @@ export const SaveReturnsFocus: Story = {
 }
 
 export const StorageUnavailable: Story = {
-  args: { photo: false },
+  args: { photo: null },
   parameters: { apiError: true },
   play: async ({ userEvent }) => {
     await pickPhoto(userEvent)
