@@ -48,11 +48,9 @@ import { templateEngine } from '../../../lib/templates/engines'
 import { supportsPhoto } from '../../../lib/templates/photo'
 import { prepareResumeBuild } from '../../../lib/resumeBuild'
 import {
-  PhotoLoadError,
+  forgetPhoto,
   loadPhoto,
-  photoFailed,
-  resumePhotoUrl,
-  retryPhoto
+  resumePhotoUrl
 } from '../../../lib/resumePhoto'
 import { toast } from '../../ui/sonner'
 import { createRenderScheduler } from '../../../lib/renderScheduler'
@@ -114,8 +112,15 @@ export function Form({
       active: true,
       ready: !resumeId,
       renders: 0,
-      // The photo the user was told is missing, so each edit does not repeat it.
-      missingPhoto: null as string | null
+      // The render that is loading its photo. A newer one takes its place.
+      waiting: null as object | null,
+      // The photo that failed, the message about it, and when to try again.
+      // Until then, builds go on without it at once.
+      missingPhoto: null as {
+        url: string
+        message: string | number
+        retryAt: number
+      } | null
     }),
     [resumeId]
   )
@@ -141,19 +146,39 @@ export function Form({
     return () => clearTimeout(task)
   }, [formContext])
 
-  // Not left to the render, because a newer edit discards the render's error.
+  const clearMissingPhoto = useCallback(() => {
+    if (owner.missingPhoto) toast.dismiss(owner.missingPhoto.message)
+    owner.missingPhoto = null
+  }, [owner])
+
+  // The message goes away with its photo or resume.
+  useEffect(() => clearMissingPhoto, [clearMissingPhoto, photo])
+
   const reportMissingPhoto = useCallback(
-    (url: string) =>
-      loadPhoto(url).catch(() => {
-        // Removed or replaced while it was loading, so nothing is missing.
-        if (store.get(resumePhotoAtom) !== url) return
-        if (!owner.active || owner.missingPhoto === url) return
-        owner.missingPhoto = url
-        toast.error(
-          'Unable to load your photo, so the preview does not show it.'
+    (url: string) => {
+      // Removed or replaced while it was loading, so nothing is missing.
+      if (store.get(resumePhotoAtom) !== url) return
+      if (owner.missingPhoto?.url !== url) {
+        const message = toast.error(
+          'Unable to load your photo, so the preview does not show it.',
+          {
+            duration: 15_000,
+            action: {
+              label: 'Retry',
+              // Submitting the form is the manual rebuild.
+              onClick: () => {
+                if (!owner.active) return
+                const form = document.getElementById(formId)
+                ;(form as HTMLFormElement | null)?.requestSubmit()
+              }
+            }
+          }
         )
-      }),
-    [owner, store]
+        owner.missingPhoto = { url, message, retryAt: 0 }
+      }
+      owner.missingPhoto.retryAt = Date.now() + 30_000
+    },
+    [owner, store, formId]
   )
 
   const generateAndSetResume = useCallback(
@@ -163,26 +188,30 @@ export function Form({
       force = false
     ) => {
       const buildPayload = prepareResumeBuild(formValues)
-      owner.renders++
       setResume((current) => ({ ...current, isError: false, isLoading: true }))
+      if (force) clearMissingPhoto()
+      const photoUrl = supportsPhoto(buildPayload.selectedTemplate)
+        ? store.get(resumePhotoAtom)
+        : null
+      // Loaded before the build is queued, so a slow photo holds up no other.
+      const turn = (owner.waiting = {})
+      const missing = owner.missingPhoto
+      let photo: string | null = null
+      if (
+        photoUrl &&
+        !(missing?.url === photoUrl && Date.now() < missing.retryAt)
+      ) {
+        photo = await loadPhoto(photoUrl).catch(() => null)
+        if (!owner.active || owner.waiting !== turn) return
+        if (!photo) reportMissingPhoto(photoUrl)
+      }
+      owner.waiting = null
+      owner.renders++
       try {
-        const photoUrl = store.get(resumePhotoAtom)
-        if (force) {
-          retryPhoto()
-          owner.missingPhoto = null
-        }
-        if (photoUrl && supportsPhoto(buildPayload.selectedTemplate))
-          void reportMissingPhoto(photoUrl)
-        const build = (url: string | null) =>
-          scheduler.request(
-            { ...getTemplateData(buildPayload, url), owner },
-            { force }
-          )
-        const usable = photoUrl && !photoFailed(photoUrl) ? photoUrl : null
-        const result = await build(usable).catch((error) => {
-          if (!(error instanceof PhotoLoadError)) throw error
-          return build(null)
-        })
+        const result = await scheduler.request(
+          { ...getTemplateData(buildPayload, photo), owner },
+          { force }
+        )
         if (result.status === 'skipped') {
           if (result.built && owner.active && shouldCommit())
             markBuilt(buildPayload)
@@ -208,11 +237,19 @@ export function Form({
         if (owner.active)
           setResume((current) => ({
             ...current,
-            isLoading: owner.renders > 0
+            isLoading: owner.renders > 0 || !!owner.waiting
           }))
       }
     },
-    [setResume, markBuilt, scheduler, owner, store, reportMissingPhoto]
+    [
+      setResume,
+      markBuilt,
+      scheduler,
+      owner,
+      store,
+      clearMissingPhoto,
+      reportMissingPhoto
+    ]
   )
 
   useEffect(() => {
@@ -229,6 +266,7 @@ export function Form({
       setRecovery(null)
       setLoadError(null)
       setPhoto(null)
+      forgetPhoto()
       if (resumeId) {
         setIsLoadingResume(true)
         if (sessionPending) return
