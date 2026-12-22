@@ -66,8 +66,7 @@ export function useExternalChanges({
           { cache: 'no-store' }
         )
         // Signed out or deleted: stop asking until the editor opens again.
-        if (response.status === 401 || response.status === 404)
-          return clearInterval(timer)
+        if ([401, 404].includes(response.status)) return clearInterval(timer)
         const { version } = response.ok ? await response.json() : {}
         if (generation !== live.generation || saverBusy()) return
         if (typeof version !== 'number') return
@@ -90,14 +89,13 @@ export function useExternalChanges({
         live.checking = false
       }
     }
-    const onShow = () => void (document.hidden || check())
-    document.addEventListener('visibilitychange', onShow)
+    document.addEventListener('visibilitychange', check)
     const timer = setInterval(() => void check(), 10_000)
     return () => {
       live.generation += 1
       stop()
       clearInterval(timer)
-      document.removeEventListener('visibilitychange', onShow)
+      document.removeEventListener('visibilitychange', check)
       setConflictVersion(null)
     }
   }, [account, client, live, ready, resumeId])
