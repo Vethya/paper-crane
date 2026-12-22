@@ -113,7 +113,7 @@ export function Form({
       ready: !resumeId,
       renders: 0,
       // The render that is loading its photo. A newer one takes its place.
-      waiting: null as object | null,
+      waiting: null as { force: boolean } | null,
       // The photo that failed, the message about it, and when to try again.
       // Until then, builds go on without it at once.
       missingPhoto: null as {
@@ -196,7 +196,9 @@ export function Form({
         : null
       if (force || !photoUrl) clearMissingPhoto()
       // Loaded before the build is queued, so a slow photo holds up no other.
-      const turn = (owner.waiting = {})
+      // A manual rebuild stays one when an edit takes its place.
+      const turn = { force: force || !!owner.waiting?.force }
+      owner.waiting = turn
       const missing = owner.missingPhoto
       let photo: string | null = null
       if (
@@ -213,7 +215,7 @@ export function Form({
       try {
         const result = await scheduler.request(
           { ...getTemplateData(buildPayload, photo), owner },
-          { force }
+          turn
         )
         if (result.status === 'skipped') {
           if (result.built && owner.active && shouldCommit())
