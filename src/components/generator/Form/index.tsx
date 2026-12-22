@@ -145,13 +145,15 @@ export function Form({
   const reportMissingPhoto = useCallback(
     (url: string) =>
       loadPhoto(url).catch(() => {
+        // Removed or replaced while it was loading, so nothing is missing.
+        if (store.get(resumePhotoAtom) !== url) return
         if (!owner.active || owner.missingPhoto === url) return
         owner.missingPhoto = url
         toast.error(
           'Unable to load your photo, so the preview does not show it.'
         )
       }),
-    [owner]
+    [owner, store]
   )
 
   const generateAndSetResume = useCallback(

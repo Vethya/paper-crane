@@ -698,6 +698,19 @@ test('opening the resume again soon after still tells the user', async () => {
   assert.equal(h.messages.length, 2)
 })
 
+test('a photo removed or replaced while it fails is not reported', async () => {
+  for (const next of [null, 'photo-2']) {
+    const h = formHarness()
+    h.setPhoto('photo-1')
+    void h.generate(ADA)
+    await waitFor(() => h.photoRequests.length === 1)
+    h.setPhoto(next)
+    failPhoto(h)
+    await flush()
+    assert.deepEqual(h.messages, [])
+  }
+})
+
 test('a template without a photo neither loads nor reports it', async () => {
   const h = formHarness()
   h.setPhoto('photo-1')
