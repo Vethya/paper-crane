@@ -48,8 +48,11 @@ export async function savePhoto(userId: string, jpeg: Buffer) {
 /** Returns null when the file is missing, and throws when the store is down. */
 export async function readPhoto(userId: string, photoId: string) {
   if (!photosEnabled()) return null
-  const file = await limited((options) => get(key(userId, photoId), options))
-  return file?.stream ?? null
+  // Read it all here: a stalled or cut download must fail, not reach the page.
+  return limited(async (options) => {
+    const file = await get(key(userId, photoId), options)
+    return file?.stream ? new Response(file.stream).arrayBuffer() : null
+  })
 }
 
 /** Returns the copy's photo ID, or null when there is no file to copy. */

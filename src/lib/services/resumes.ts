@@ -247,7 +247,7 @@ export async function duplicateResume(
   return { _id: resume._id, title: resume.title }
 }
 
-/** Streams the photo, or returns null when there is none. */
+/** Returns the photo, or returns null when there is none. */
 export async function getResumePhoto(userId: string, id: string) {
   await connectDB()
   const resume = await Resume.findOne({ _id: id, userId }, 'photoId').lean()

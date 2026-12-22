@@ -78,6 +78,30 @@ test('a missing file reads as null, and an outage throws', async () => {
   assert.equal(await missing.copyPhoto('user-1', 'p1'), null)
 })
 
+// A file whose download sends its first bytes, then does what `then` says.
+const download = (then) => () => ({
+  stream: new ReadableStream({
+    start(controller) {
+      controller.enqueue(JPEG)
+      then(controller)
+    }
+  })
+})
+
+test('a photo is returned only after the whole file arrived', async () => {
+  const env = { BLOB_READ_WRITE_TOKEN: 'token' }
+  const whole = storage(
+    env,
+    download((body) => body.close())
+  )
+  assert.deepEqual(Buffer.from(await whole.readPhoto('user-1', 'p1')), JPEG)
+  const cut = storage(
+    env,
+    download((body) => body.error(new Error('connection cut')))
+  )
+  await assert.rejects(cut.readPhoto('user-1', 'p1'), /connection cut/)
+})
+
 test('a copy gets its own name', async () => {
   const { calls, copyPhoto } = storage({ BLOB_READ_WRITE_TOKEN: 'token' })
   const copyId = await copyPhoto('user-1', 'p1')
@@ -100,12 +124,9 @@ test('a failed delete is logged and does not throw', async (t) => {
 })
 
 // Stands for the SDK, which keeps retrying through an outage.
-function outage(t) {
+function outage(t, answer = () => new Promise(() => {})) {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  return storage(
-    { BLOB_READ_WRITE_TOKEN: 'token' },
-    () => new Promise(() => {})
-  )
+  return storage({ BLOB_READ_WRITE_TOKEN: 'token' }, answer)
 }
 
 test('an upload in an outage fails after five seconds', async (t) => {
@@ -131,4 +152,20 @@ test('a delete in an outage stops waiting after five seconds', async (t) => {
   await removal
   assert.equal(calls[0][2].abortSignal.aborted, true)
   assert.equal(log.mock.callCount(), 1)
+})
+
+test('a download that stalls halfway fails after five seconds', async (t) => {
+  const { calls, readPhoto } = outage(
+    t,
+    download(() => {})
+  )
+  const failed = assert.rejects(
+    readPhoto('user-1', 'p1'),
+    /did not answer in time/
+  )
+  // Let the headers and the first bytes arrive before the time runs out.
+  await new Promise(setImmediate)
+  t.mock.timers.tick(5_000)
+  await failed
+  assert.equal(calls[0][2].abortSignal.aborted, true)
 })
