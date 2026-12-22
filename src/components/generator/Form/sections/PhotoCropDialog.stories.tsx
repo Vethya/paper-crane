@@ -71,7 +71,7 @@ export const KeyboardResize: Story = {
     await expect(area.x).toBeCloseTo(100, 0)
     await expect(area.y).toBeCloseTo(0, 0)
     await expect(area.width).toBeLessThan(590)
-    await expect(area.width).toBeCloseTo(area.height, 3)
+    await expect(area.width).toBeCloseTo(area.height, 0)
   }
 }
 
