@@ -43,10 +43,17 @@ export function PhotoField() {
   const loaded = useAtomValue(loadedResumeIdAtom) === resumeId
   const [photo, setPhoto] = useAtom(resumePhotoAtom)
   const inputRef = useRef<HTMLInputElement>(null)
+  const pickRef = useRef<HTMLButtonElement>(null)
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const notShown = !!photo && !supportsPhoto(template)
+
+  // These dialogs have no trigger for Radix to return focus to.
+  function returnFocus(event: Event) {
+    event.preventDefault()
+    pickRef.current?.focus()
+  }
 
   function closeCrop() {
     if (image) URL.revokeObjectURL(image.src)
@@ -108,6 +115,7 @@ export function PhotoField() {
           {resumeId ? (
             <div className="flex gap-2">
               <Button
+                ref={pickRef}
                 type="button"
                 variant="outline"
                 size="sm"
@@ -168,6 +176,7 @@ export function PhotoField() {
           image={image}
           saving={saving}
           onCancel={closeCrop}
+          onCloseAutoFocus={returnFocus}
           onSave={(area) => save(resumeId, area)}
         />
       )}
@@ -178,6 +187,7 @@ export function PhotoField() {
         >
           <DialogContent
             showCloseButton={false}
+            onCloseAutoFocus={returnFocus}
             className="max-w-sm border border-app-border bg-app-surface text-slate-100"
           >
             <DialogHeader>

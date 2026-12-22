@@ -21,10 +21,17 @@ interface Props {
   image: HTMLImageElement
   saving: boolean
   onCancel: () => void
+  onCloseAutoFocus?: (event: Event) => void
   onSave: (area: PixelCrop) => void
 }
 
-export function PhotoCropDialog({ image, saving, onCancel, onSave }: Props) {
+export function PhotoCropDialog({
+  image,
+  saving,
+  onCancel,
+  onCloseAutoFocus,
+  onSave
+}: Props) {
   const { naturalWidth, naturalHeight } = image
   // Percent, so the selection holds when the image is resized on screen.
   const [crop, setCrop] = useState<PercentCrop>(() =>
@@ -39,6 +46,7 @@ export function PhotoCropDialog({ image, saving, onCancel, onSave }: Props) {
     <Dialog open onOpenChange={(open) => !open && !saving && onCancel()}>
       <DialogContent
         showCloseButton={false}
+        onCloseAutoFocus={onCloseAutoFocus}
         className="max-w-md border border-app-border bg-app-surface text-slate-100"
       >
         <DialogHeader>

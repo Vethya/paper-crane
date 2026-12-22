@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { useHydrateAtoms } from 'jotai/utils'
-import { expect, within } from 'storybook/test'
+import { expect, waitFor, within } from 'storybook/test'
 import { Toaster } from '@/components/ui/sonner'
 import { loadedResumeIdAtom, resumePhotoAtom } from '@/atoms/resume'
 import { FormFixture } from '@/stories/fixtures/FormFixture'
@@ -30,6 +30,7 @@ const meta = {
 } satisfies Meta<typeof Field>
 export default meta
 type Story = StoryObj<typeof meta>
+type UserEvent = Parameters<NonNullable<Story['play']>>[0]['userEvent']
 
 const notice = /This template doesn't show a photo/
 
@@ -77,18 +78,45 @@ async function photoFile() {
   return new File([blob], 'me.png', { type: 'image/png' })
 }
 
+const page = within(document.body)
+const click = async (userEvent: UserEvent, name: string) =>
+  userEvent.click(await page.findByRole('button', { name }))
+
+async function pickPhoto(userEvent: UserEvent) {
+  await userEvent.upload(page.getByLabelText('Photo file'), await photoFile())
+  await page.findByRole('dialog')
+}
+
+const expectFocusOn = (name: string) =>
+  waitFor(() => expect(page.getByRole('button', { name })).toHaveFocus())
+
+export const CancelReturnsFocus: Story = {
+  play: async ({ userEvent }) => {
+    await pickPhoto(userEvent)
+    await click(userEvent, 'Cancel')
+    await expectFocusOn('Change photo')
+    await click(userEvent, 'Remove')
+    await click(userEvent, 'Cancel')
+    await expectFocusOn('Change photo')
+  }
+}
+
+export const SaveReturnsFocus: Story = {
+  args: { photo: false, template: 10 },
+  parameters: { apiData: { photoId: 'new' } },
+  play: async ({ userEvent }) => {
+    await pickPhoto(userEvent)
+    await click(userEvent, 'Save photo')
+    await expectFocusOn('Change photo')
+  }
+}
+
 export const StorageUnavailable: Story = {
   args: { photo: false },
   parameters: { apiError: true },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.upload(
-      canvas.getByLabelText('Photo file'),
-      await photoFile()
-    )
-    const page = within(document.body)
-    await userEvent.click(
-      await page.findByRole('button', { name: 'Save photo' })
-    )
+  play: async ({ userEvent }) => {
+    await pickPhoto(userEvent)
+    await click(userEvent, 'Save photo')
     await expect(
       await page.findByText(/Photo storage is not available on this server/)
     ).toBeInTheDocument()
