@@ -8,6 +8,7 @@ import { useStore } from 'jotai'
 import { formDataAtom } from '@/atoms/formData'
 import {
   resumeAtom,
+  resumePhotoAtom,
   loadedResumeIdAtom,
   builtFormDataAtom,
   resumeTitleAtom,
@@ -30,6 +31,7 @@ function AccountCache({ children }: { children: React.ReactNode }) {
       store.set(builtFormDataAtom, null)
       store.set(resumeTitleAtom, '')
       store.set(resumeLoadErrorAtom, null)
+      store.set(resumePhotoAtom, null)
       store.set(resumeTagsAtom, [])
       store.set(resumeAtom, { url: '', isLoading: false, isError: false })
     },

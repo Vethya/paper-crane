@@ -19,6 +19,7 @@ import { AwardSection } from './sections/AwardsSection'
 import { ProjectsSection } from './sections/projectsSection'
 import {
   resumeAtom,
+  resumePhotoAtom,
   isLoadingResumeAtom,
   markBuiltAtom,
   resumeTitleAtom,
@@ -45,6 +46,7 @@ import latex, { prewarm } from '../../../lib/latex'
 import getTemplateData from '../../../lib/templates'
 import { templateEngine } from '../../../lib/templates/engines'
 import { prepareResumeBuild } from '../../../lib/resumeBuild'
+import { resumePhotoUrl } from '../../../lib/resumePhoto'
 import { createRenderScheduler } from '../../../lib/renderScheduler'
 
 const initialFormValues: FormValues = {
@@ -94,6 +96,7 @@ export function Form({
   const setResumeTitle = useSetAtom(resumeTitleAtom)
   const [loadedResumeId, setLoadedResumeId] = useAtom(loadedResumeIdAtom)
   const pendingEdits = useAtomValue(agentPendingEditsAtom)
+  const [photo, setPhoto] = useAtom(resumePhotoAtom)
   const formContext = useForm<FormValues>({ defaultValues: initialFormValues })
   const [recovery, setRecovery] = useState<Recovery | null>(null)
   const scheduler = useMemo(() => createRenderScheduler({ compile: latex }), [])
@@ -134,7 +137,10 @@ export function Form({
       setResume((current) => ({ ...current, isError: false, isLoading: true }))
       try {
         const result = await scheduler.request(
-          { ...getTemplateData(buildPayload), owner },
+          {
+            ...getTemplateData(buildPayload, store.get(resumePhotoAtom)),
+            owner
+          },
           { force }
         )
         if (result.status === 'skipped') {
@@ -166,7 +172,7 @@ export function Form({
           }))
       }
     },
-    [setResume, markBuilt, scheduler, owner]
+    [setResume, markBuilt, scheduler, owner, store]
   )
 
   useEffect(() => {
@@ -182,6 +188,7 @@ export function Form({
     async function loadData() {
       setRecovery(null)
       setLoadError(null)
+      setPhoto(null)
       if (resumeId) {
         setIsLoadingResume(true)
         if (sessionPending) return
@@ -207,6 +214,7 @@ export function Form({
           setFormData(content)
           setResumeBaseVersion(resumeId, data.version ?? 0)
           setLoadedResumeId(resumeId)
+          setPhoto(resumePhotoUrl(resumeId, data.photoId))
           setResumeTags(data.tags ?? [])
           setResumeTitle(data.title ?? '')
           owner.ready = true
@@ -255,6 +263,7 @@ export function Form({
     formContext,
     setFormData,
     setLoadedResumeId,
+    setPhoto,
     setResumeTags,
     setResumeTitle,
     setIsLoadingResume,
@@ -313,6 +322,7 @@ export function Form({
   }, [
     formContext,
     pendingEdits,
+    photo,
     isLoadingResume,
     generateAndSetResume,
     resumeId,

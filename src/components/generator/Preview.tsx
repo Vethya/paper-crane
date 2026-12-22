@@ -19,7 +19,13 @@ import {
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import { LoaderCircle } from 'lucide-react'
-import { resumeAtom, isLoadingResumeAtom } from '../../atoms/resume'
+import {
+  resumeAtom,
+  resumePhotoAtom,
+  isLoadingResumeAtom
+} from '../../atoms/resume'
+import { photoAsBase64 } from '@/lib/resumePhoto'
+import { supportsPhoto } from '@/lib/templates/photo'
 import { useRenderIndicator } from '@/hooks/useRenderIndicator'
 import { toast } from '@/components/ui/sonner'
 import { formDataAtom } from '../../atoms/formData'
@@ -175,6 +181,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
   const [resume, setResume] = useAtom(resumeAtom)
   const store = useStore()
   const formData = useAtomValue(formDataAtom)
+  const photoUrl = useAtomValue(resumePhotoAtom)
   const isLoadingResume = useAtomValue(isLoadingResumeAtom)
   const hasJson = formData !== null
   const [buffers, setBuffers] = useState<{
@@ -279,10 +286,14 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
   const handleDownloadLatex = useCallback(async () => {
     if (!formData) return
     try {
+      const photo =
+        photoUrl && supportsPhoto(formData.selectedTemplate)
+          ? await photoAsBase64(photoUrl)
+          : undefined
       const res = await fetch('/api/generate-source', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({ ...formData, photo })
       })
       if (!res.ok) throw new Error('LaTeX generation failed')
       const blob = await res.blob()
@@ -293,7 +304,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
       console.error('[Preview] LaTeX download failed:', err)
       toast.error('Unable to download the LaTeX source.')
     }
-  }, [formData])
+  }, [formData, photoUrl])
 
   const handleDownloadJson = useCallback(() => {
     if (!formData) return

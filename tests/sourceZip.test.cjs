@@ -165,6 +165,26 @@ test('the route returns a ZIP without a session', async () => {
   assert.equal(response.headers.get('content-type'), 'application/zip')
 })
 
+test('the ZIP holds the photo only for templates that print one', async () => {
+  const photo = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])
+  const post = (template, body) =>
+    POST(
+      new Request('http://localhost/api/generate-source', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...formData(template), ...body })
+      })
+    )
+  const entries = async (template) => {
+    const response = await post(template, { photo: photo.toString('base64') })
+    assert.equal(response.status, 200)
+    return zipEntries(Buffer.from(await response.arrayBuffer()))
+  }
+  assert.ok((await entries(10)).includes('photo.jpg'))
+  assert.ok(!(await entries(1)).includes('photo.jpg'))
+  assert.equal((await post(10, { photo: 'not base64!' })).status, 400)
+})
+
 function hasCommand(cmd) {
   return spawnSync(cmd, ['--version'], { stdio: 'ignore' }).status === 0
 }
