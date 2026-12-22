@@ -9,7 +9,7 @@ const generator: Omit<Generator, 'resumeHeader'> = {
       return ''
     }
 
-    const { name = '', email, phone, location = {}, website } = basics
+    const { name = '', email, phone, location = {}, website, summary } = basics
     const websiteLine = website ? href(website) : ''
 
     const info = [email, phone, location.address, websiteLine].filter(Boolean)
@@ -25,6 +25,7 @@ const generator: Omit<Generator, 'resumeHeader'> = {
         ' -- '
       )}}
       \\end{center}
+      ${summary ? `\\noindent ${summary}\\par\\vspace{2mm}` : ''}
     `
   },
 

@@ -9,7 +9,7 @@ const generator: Generator = {
       return ''
     }
 
-    const { name, email, phone, location, website } = basics
+    const { name, email, phone, location, website, summary } = basics
     const address = location?.address || ''
     const websiteLine = website ? href(website) : ''
 
@@ -30,6 +30,7 @@ const generator: Generator = {
         ${line1}
         ${line2}
       \\end{center}
+      ${summary ? `\\noindent ${summary}\\par\\vspace{6pt}` : ''}
     `
   },
 
