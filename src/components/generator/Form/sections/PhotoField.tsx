@@ -24,9 +24,13 @@ import {
   resumePhotoUrl,
   saveResumePhoto
 } from '@/lib/resumePhoto'
-import { supportsPhoto } from '@/lib/templates/photo'
+import { PHOTO_TEMPLATES, supportsPhoto } from '@/lib/templates/photo'
 import type { FormValues } from '@/types'
 import { PhotoCropDialog } from './PhotoCropDialog'
+
+const photoTemplates = new Intl.ListFormat('en', {
+  type: 'disjunction'
+}).format(PHOTO_TEMPLATES.map(String))
 
 export function PhotoField() {
   const resumeId = useSearchParams().get('id')
@@ -42,6 +46,7 @@ export function PhotoField() {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [saving, setSaving] = useState(false)
+  const notShown = !!photo && !supportsPhoto(template)
 
   function closeCrop() {
     if (image) URL.revokeObjectURL(image.src)
@@ -79,7 +84,7 @@ export function PhotoField() {
   }
 
   return (
-    <div className="col-span-2 flex items-center gap-4">
+    <div className="col-span-2 flex flex-wrap items-center gap-x-4">
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element -- Private, so the image optimizer cannot fetch it.
         <img
@@ -100,6 +105,7 @@ export function PhotoField() {
               variant="outline"
               size="sm"
               disabled={!loaded || saving}
+              aria-describedby={notShown ? 'photo-notice' : undefined}
               onClick={() => inputRef.current?.click()}
             >
               {photo ? 'Change photo' : 'Add photo'}
@@ -124,12 +130,16 @@ export function PhotoField() {
             to add a photo.
           </p>
         )}
-        {resumeId && !supportsPhoto(template) && (
-          <p>
-            Template {template} doesn&apos;t show a photo.{' '}
-            {photo
-              ? 'Yours is still saved.'
-              : 'Templates with a Photo badge do.'}
+      </div>
+      {/* Stays mounted, so screen readers announce a notice added later. */}
+      <div role="status" className="basis-full">
+        {notShown && (
+          <p
+            id="photo-notice"
+            className="mt-2 text-xs text-red-600 dark:text-red-400"
+          >
+            This template doesn&apos;t show a photo. Yours is saved, and will
+            appear if you switch to template {photoTemplates}.
           </p>
         )}
       </div>

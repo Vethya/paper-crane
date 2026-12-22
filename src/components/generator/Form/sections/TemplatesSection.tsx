@@ -4,7 +4,6 @@ import clsx from 'clsx'
 
 import { FormSection } from './FormSection'
 import { TEMPLATES } from '../../../../lib/templates/constants'
-import { supportsPhoto } from '../../../../lib/templates/photo'
 
 import { FormValues } from '../../../../types'
 
@@ -50,11 +49,6 @@ export function TemplatesSection() {
                   </div>
                   <div className="bg-app-surfaceElevated text-white text-center py-3 text-sm tracking-wider">
                     Template {templateId}
-                    {supportsPhoto(templateId) && (
-                      <span className="ml-2 rounded-app-small bg-app-control px-1.5 py-0.5 text-xs text-slate-300">
-                        Photo
-                      </span>
-                    )}
                   </div>
                 </div>
               </label>
