@@ -164,7 +164,7 @@ test("another user's resume never reaches storage", async () => {
   assertOwned(Resume.calls, 'user-2')
 })
 
-test('two uploads at once leave only the current file', async () => {
+test('each upload deletes only the file its own update replaced', async () => {
   const { resumes, Resume, photos } = harness()
   Resume.queue('exists', { _id: ID })
   Resume.queue('exists', { _id: ID })
