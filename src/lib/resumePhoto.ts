@@ -46,7 +46,9 @@ export function cropToJpeg(
 export async function saveResumePhoto(id: string, photo: Blob | null) {
   const response = await fetch(`/api/resumes/${id}/photo`, {
     method: photo ? 'PUT' : 'DELETE',
-    body: photo
+    body: photo,
+    // The dialogs stay locked while saving, so a stalled request must end.
+    signal: AbortSignal.timeout(30_000)
   })
   if (!response.ok) throw new ApiError(response.status)
   if (!photo) return null

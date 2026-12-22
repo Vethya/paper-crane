@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { useHydrateAtoms } from 'jotai/utils'
-import { expect, waitFor, within } from 'storybook/test'
+import { expect, spyOn, waitFor, within } from 'storybook/test'
 import { Toaster } from '@/components/ui/sonner'
 import { loadedResumeIdAtom, resumePhotoAtom } from '@/atoms/resume'
 import { FormFixture } from '@/stories/fixtures/FormFixture'
@@ -122,5 +122,24 @@ export const StorageUnavailable: Story = {
     ).toBeInTheDocument()
     // The dialog stays open, so the crop is not lost.
     await expect(page.getByRole('dialog')).toBeInTheDocument()
+  }
+}
+
+export const StalledUpload: Story = {
+  play: async ({ userEvent }) => {
+    const limit = new AbortController()
+    const timeout = spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal)
+    globalThis.fetch = (_, init) =>
+      new Promise((_, reject) =>
+        init?.signal?.addEventListener('abort', () => reject(new Error()))
+      )
+    await pickPhoto(userEvent)
+    await click(userEvent, 'Save photo')
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    limit.abort()
+    timeout.mockRestore()
+    await page.findByText('Unable to save the photo.')
+    await click(userEvent, 'Cancel')
+    await expectFocusOn('Change photo')
   }
 }
