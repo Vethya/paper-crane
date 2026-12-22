@@ -115,7 +115,8 @@ export function Form({
       ready: !resumeId,
       renders: 0,
       // The photo the user was told is missing, so each edit does not repeat it.
-      missingPhoto: null as string | null
+      missingPhoto: null as string | null,
+      closePhotoMessage: () => {}
     }),
     [resumeId]
   )
@@ -124,6 +125,7 @@ export function Form({
     owner.active = true
     return () => {
       owner.active = false
+      owner.closePhotoMessage()
       scheduler.invalidate()
       setResume((current) => ({ ...current, isLoading: false }))
     }
@@ -141,6 +143,10 @@ export function Form({
     return () => clearTimeout(task)
   }, [formContext])
 
+  useEffect(() => {
+    if (owner.missingPhoto !== photo) owner.closePhotoMessage()
+  }, [owner, photo])
+
   // Not left to the render, because a newer edit discards the render's error.
   const reportMissingPhoto = useCallback(
     (url: string) =>
@@ -149,11 +155,24 @@ export function Form({
         if (store.get(resumePhotoAtom) !== url) return
         if (!owner.active || owner.missingPhoto === url) return
         owner.missingPhoto = url
-        toast.error(
-          'Unable to load your photo, so the preview does not show it.'
+        const message = toast.error(
+          'Unable to load your photo, so the preview does not show it.',
+          {
+            duration: 15_000,
+            action: {
+              label: 'Retry',
+              // Submitting the form is the manual rebuild.
+              onClick: () => {
+                if (!owner.active) return
+                const form = document.getElementById(formId)
+                ;(form as HTMLFormElement | null)?.requestSubmit()
+              }
+            }
+          }
         )
+        owner.closePhotoMessage = () => toast.dismiss(message)
       }),
-    [owner, store]
+    [owner, store, formId]
   )
 
   const generateAndSetResume = useCallback(
@@ -170,6 +189,7 @@ export function Form({
         if (force) {
           retryPhoto()
           owner.missingPhoto = null
+          owner.closePhotoMessage()
         }
         if (photoUrl && supportsPhoto(buildPayload.selectedTemplate))
           void reportMissingPhoto(photoUrl)

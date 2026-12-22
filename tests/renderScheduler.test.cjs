@@ -323,6 +323,7 @@ function formHarness(saved) {
   const slots = [],
     marked = [],
     messages = [],
+    toasts = [],
     photoRequests = [],
     photosSet = []
   const now = { value: 0 }
@@ -399,7 +400,7 @@ function formHarness(saved) {
     photo = url
     photosSet.push(url)
   }
-  let stopAuto, startedAuto
+  let stopAuto, startedAuto, formProps
   const setMarked = (payload) => marked.push(payload)
   const { Form } = load(
     'src/components/generator/Form/index.tsx',
@@ -410,7 +411,14 @@ function formHarness(saved) {
         useCallback: (callback, deps) => hook(() => callback, deps),
         useMemo: hook
       },
-      'react/jsx-runtime': { jsx() {}, jsxs() {} },
+      'react/jsx-runtime': {
+        jsx: (type, props) => {
+          if (type === 'form') formProps = props
+        },
+        jsxs: (type, props) => {
+          if (type === 'form') formProps = props
+        }
+      },
       'next/navigation': { useSearchParams: () => params },
       '@tanstack/react-query': { useQueryClient: () => queryClient },
       '@/components/providers/QueryProvider': {
@@ -444,7 +452,16 @@ function formHarness(saved) {
       '../../../lib/resumePhoto': photos,
       '../../../lib/templates/photo': load('src/lib/templates/photo.ts'),
       '../../ui/sonner': {
-        toast: { error: (message) => messages.push(message) }
+        toast: {
+          error: (message, options) => {
+            toasts.push({ ...options, open: true })
+            return messages.push(message)
+          },
+          dismiss(id) {
+            assert.ok(id, 'dismissing without an ID closes every message')
+            toasts[id - 1].open = false
+          }
+        }
       },
       '../../../lib/resumeBuild': load('src/lib/resumeBuild.ts'),
       '../../../lib/renderScheduler': { createRenderScheduler: () => h },
@@ -463,6 +480,8 @@ function formHarness(saved) {
     {
       document: {
         hidden: false,
+        getElementById: (id) =>
+          id === formProps.id ? { requestSubmit: formProps.onSubmit } : null,
         addEventListener() {},
         removeEventListener() {}
       },
@@ -487,6 +506,7 @@ function formHarness(saved) {
     ...h,
     marked,
     messages,
+    toasts,
     now,
     photoRequests,
     photosSet,
@@ -495,26 +515,31 @@ function formHarness(saved) {
       return slots[1].value
     },
     get generate() {
-      return slots[5].value
+      return slots[6].value
     },
     open(id) {
       params = { get: () => id }
       render()
     },
+    startOwner: () => slots[2].value(),
+    startPhoto: () => slots[4].value(),
     get resume() {
       return resume
     },
-    startLoad: () => slots[6].value(),
+    startLoad: () => slots[7].value(),
     startAuto() {
-      startedAuto = slots[7].value
+      startedAuto = slots[8].value
       stopAuto = startedAuto()
     },
     // Renders Form again and, like React, reruns the effect if it changed.
     rerender() {
       render()
-      if (slots[7].value === startedAuto) return
+      if (!startedAuto || slots[8].value === startedAuto) return
       stopAuto()
       this.startAuto()
+    },
+    setValues(payload) {
+      values = payload
     },
     // A timer fires once.
     runTimer() {
@@ -732,6 +757,58 @@ test('opening the resume again soon after still tells the user', async () => {
   await second
   assert.equal(h.photoRequests.length, 1)
   assert.equal(h.messages.length, 2)
+})
+
+test('Retry in the message builds the current content with the photo', async () => {
+  const h = formHarness()
+  h.setPhoto('photo-1')
+  const first = h.generate(ADA)
+  await waitFor(() => h.photoRequests.length === 1)
+  failPhoto(h)
+  await finish(h, 0, 'blob:first')
+  await first
+  assert.equal(h.toasts[0].action.label, 'Retry')
+
+  // Edited after the message appeared.
+  h.setValues({ ...ADA, basics: { name: 'Ada L' } })
+  const retry = h.toasts[0].action.onClick()
+  await waitFor(() => h.photoRequests.length === 2)
+  h.photoRequests[1].resolve(new Response('photo'))
+  await finish(h, 1, 'blob:photo')
+  await retry
+  await waitFor(() => h.resume.url === 'blob:photo')
+  assert.equal(h.calls[1].texDoc, '{"name":"Ada L"}photo-1')
+  assert.equal(h.messages.length, 1)
+})
+
+test('the photo message goes away with its resume or photo', async () => {
+  for (const leave of ['resume', 'photo', 'rebuild']) {
+    const h = formHarness()
+    const stop = h.startOwner()
+    h.setPhoto('photo-1')
+    void h.generate(ADA)
+    await waitFor(() => h.photoRequests.length === 1)
+    failPhoto(h)
+    await finish(h, 0, 'blob:first')
+    h.rerender()
+    h.startPhoto()
+    assert.equal(h.toasts[0].open, true)
+    if (leave === 'resume') stop()
+    if (leave === 'photo') {
+      h.setPhoto('photo-2')
+      h.rerender()
+      h.startPhoto()
+    }
+    if (leave === 'rebuild') void h.generate(ADA, undefined, true)
+    assert.equal(h.toasts[0].open, false)
+
+    // A click as it closes must not rebuild whichever resume is open now.
+    if (leave !== 'resume') continue
+    h.toasts[0].action.onClick()
+    await flush()
+    assert.equal(h.photoRequests.length, 1)
+    assert.equal(h.calls.length, 1)
+  }
 })
 
 test('a photo removed or replaced while it fails is not reported', async () => {
