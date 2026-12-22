@@ -335,7 +335,7 @@ function AtsSection() {
               width={1241}
               height={1754}
               sizes="(min-width: 1024px) 408px, 100vw"
-              className="h-auto w-full border border-[#e4e4e0] bg-[#ffffff]"
+              className="h-full w-full border border-[#e4e4e0] bg-[#ffffff] object-contain object-top"
             />
           </figure>
           <figure className="min-w-0">
@@ -374,7 +374,7 @@ function TemplatesSection() {
               width={1700}
               height={2200}
               sizes="(min-width: 1024px) 350px, 50vw"
-              className="h-auto w-full border border-[#e4e4e0] bg-[#ffffff]"
+              className="h-full w-full border border-[#e4e4e0] bg-[#ffffff] object-contain object-top"
             />
           ))}
         </div>

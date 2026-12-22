@@ -151,7 +151,7 @@ ${PHOTO_PREAMBLE}
 
 % One contact detail in the band: a pale icon, then the text
 \newcommand\contact[2]{%
-  \mbox{{\color{foam}\fontsize{9.5bp}{9.5bp}\selectfont #1}\hspace{5bp}#2}}
+  \mbox{{\color{foam}\icon{9.5bp}{#1}}\hspace{5bp}#2}}
 \newcommand\contactsep{\hspace{14bp plus 4bp}\allowbreak}
 
 \newcommand\sectiongap{\par\vspace{15bp}}
