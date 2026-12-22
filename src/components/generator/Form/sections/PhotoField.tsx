@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/sonner'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { loadedResumeIdAtom, resumePhotoAtom } from '@/atoms/resume'
-import { queryKeys, type SavedResume } from '@/lib/queries'
+import { ApiError, queryKeys, type SavedResume } from '@/lib/queries'
 import {
   cropToJpeg,
   readImage,
@@ -76,8 +76,14 @@ export function PhotoField() {
         setPhoto(resumePhotoUrl(id, photoId))
       closeCrop()
       setConfirmOpen(false)
-    } catch {
-      toast.error(`Unable to ${area ? 'save' : 'remove'} the photo.`)
+    } catch (error) {
+      // 503 means this server has no photo storage, or cannot reach it.
+      const unavailable = error instanceof ApiError && error.status === 503
+      toast.error(
+        area && unavailable
+          ? 'Photo storage is not available on this server, so the photo was not saved.'
+          : `Unable to ${area ? 'save' : 'remove'} the photo.`
+      )
     } finally {
       setSaving(false)
     }
