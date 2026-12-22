@@ -41,7 +41,6 @@ import {
 } from '../../../lib/draftRecovery'
 import { Button, PrimaryButton } from '../../core/Button'
 import { RecoveryBanner } from '../RecoveryBanner'
-import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
 import latex, { prewarm } from '../../../lib/latex'
@@ -390,11 +389,9 @@ export function Form({
     <FormProvider {...formContext}>
       <form
         className={twMerge(
-          clsx(
-            'overflow-x-hidden overflow-y-auto xl:h-full',
-            external.changedElsewhere && 'scroll-pt-48',
-            className
-          )
+          'overflow-x-hidden overflow-y-auto xl:h-full',
+          external.changedElsewhere && 'scroll-pt-48',
+          className
         )}
         data-resume-form
         id={formId}
@@ -417,7 +414,7 @@ export function Form({
         ) : (
           <>
             {external.changedElsewhere && (
-              <div className="sticky top-0 z-10 rounded-t-app-panel bg-app-surface px-6 pt-6">
+              <div className="sticky top-0 z-20 rounded-t-app-panel bg-app-surface px-6 pt-6">
                 <div
                   role="status"
                   className="review-accent-border rounded-app-card border bg-app-background p-4 text-sm"
@@ -464,10 +461,7 @@ export function Form({
               )}
               <AgentFieldFocuser />
               {/* The key remounts it, so each section fades in on switch. */}
-              <div
-                key={currSection}
-                className="isolate motion-safe:animate-enter-up"
-              >
+              <div key={currSection} className="motion-safe:animate-enter-up">
                 {currSection === 'templates' && <TemplatesSection />}
                 {currSection === 'basics' && <ProfileSection />}
                 {currSection === 'education' && <EducationSection />}
