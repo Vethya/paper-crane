@@ -251,10 +251,17 @@ for (const path of routes) {
 
   if (name.includes('[id]')) {
     test(`${name}: every handler checks the ID`, () => {
-      const handlers = source.match(/export async function \w+/g) ?? []
-      const checks = source.match(/invalidId\(id\)/g) ?? []
+      // One piece per function, so each handler must have its own check: a
+      // direct one, or a call to a helper in this file that has it.
+      const functions = source.split(/^(?=(?:export )?(?:async )?function )/m)
+      const helper = functions.find((code) => code.startsWith('async function authorize('))
+      const handlers = functions.filter((code) => code.startsWith('export async function '))
       assert.ok(handlers.length > 0, 'no handlers found')
-      assert.equal(checks.length, handlers.length)
+      for (const code of handlers) {
+        const viaHelper = helper?.includes('invalidId(id)') &&
+          /const ids = await authorize\(.*\)\n  if \(ids instanceof Response\) return ids\n/.test(code)
+        assert.ok(code.includes('invalidId(id)') || viaHelper, code.split('\n')[0])
+      }
     })
   }
 }
