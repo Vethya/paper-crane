@@ -6,7 +6,7 @@ import { componentsQuery, queryKeys } from '@/lib/queries'
 import { Skeleton } from '@/components/ui/skeleton'
 
 import Link from 'next/link'
-import { DragEvent, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { ExternalLink, Plus, Search, X } from 'lucide-react'
 import { toast } from '@/components/ui/sonner'
@@ -26,6 +26,11 @@ import {
   type ResumeComponentContent,
   type ResumeComponentType
 } from '@/lib/resumeComponents'
+import {
+  FORM_ITEM_DROP,
+  FORM_ITEM_HOVER,
+  type FormItemDropDetail
+} from '@/lib/formItemDrop'
 
 const EMPTY_COMPONENTS: ResumeComponent[] = []
 
@@ -53,6 +58,7 @@ export function ComponentsPanel({
   const [details, setDetails] = useState<ResumeComponent | null>(null)
   const [highlightedId, setHighlightedId] = useState<string | null>(null)
   const [dropActive, setDropActive] = useState(false)
+  const dropZoneRef = useRef<HTMLDivElement>(null)
   const formData = useAtomValue(formDataAtom)
   const formSetValue = useAtomValue(formSetValueAtom)
   const setFocusRequest = useSetAtom(componentInsertFocusAtom)
@@ -106,12 +112,10 @@ export function ComponentsPanel({
 
     if (res.status === 409) {
       setHighlightedId(data?.duplicateId)
-      toast.error('That component is already saved.')
-      throw new Error('Duplicate component')
+      throw new Error('That component is already saved.')
     }
     if (!res.ok) {
-      toast.error(data?.error ?? 'Unable to save component.')
-      throw new Error(data?.error ?? 'Unable to save component')
+      throw new Error(data?.error ?? 'Unable to save component.')
     }
 
     await refreshComponents()
@@ -119,29 +123,29 @@ export function ComponentsPanel({
     toast.success('Component created.')
   }
 
-  async function saveDroppedFormItem(event: DragEvent<HTMLDivElement>) {
-    event.preventDefault()
-    setDropActive(false)
-    const raw = event.dataTransfer.getData('application/x-resume-form-item')
-    if (!raw) return
-
-    let data: {
-      type: ResumeComponentType
-      content: ResumeComponentContent
+  // Form items are dragged with the pointer, so they arrive as these events
+  // from lib/formItemDrop, not as HTML5 drops.
+  useEffect(() => {
+    const zone = dropZoneRef.current
+    if (!zone) return
+    const hover = (event: Event) =>
+      setDropActive((event as CustomEvent<boolean>).detail)
+    const drop = (event: Event) =>
+      void saveFormItem((event as CustomEvent<FormItemDropDetail>).detail)
+    zone.addEventListener(FORM_ITEM_HOVER, hover)
+    zone.addEventListener(FORM_ITEM_DROP, drop)
+    return () => {
+      zone.removeEventListener(FORM_ITEM_HOVER, hover)
+      zone.removeEventListener(FORM_ITEM_DROP, drop)
     }
-    try {
-      const parsed = JSON.parse(raw) as {
-        type?: unknown
-        content?: unknown
-      }
-      if (!isComponentType(parsed.type)) return
-      data = {
-        type: parsed.type,
-        content: parsed.content as ResumeComponentContent
-      }
-    } catch {
-      toast.error('Unable to read dropped item.')
-      return
+  })
+
+  async function saveFormItem(parsed: { type?: unknown; content?: unknown }) {
+    setDropActive(false)
+    if (!isComponentType(parsed.type)) return
+    const data = {
+      type: parsed.type,
+      content: parsed.content as ResumeComponentContent
     }
 
     if (!getRequiredValue(data.type, data.content as Record<string, unknown>)) {
@@ -242,21 +246,11 @@ export function ComponentsPanel({
 
         {variant === 'panel' && (
           <div
-            onDrop={saveDroppedFormItem}
-            onDragLeave={() => setDropActive(false)}
-            onDragOver={(event) => {
-              if (
-                event.dataTransfer.types.includes(
-                  'application/x-resume-form-item'
-                )
-              ) {
-                event.preventDefault()
-                setDropActive((active) => (active ? active : true))
-              }
-            }}
+            ref={dropZoneRef}
+            data-form-item-drop
             className={`rounded-app-card border border-dashed px-4 py-4 text-center text-sm transition ${
               dropActive
-                ? 'border-emerald-400 bg-emerald-400/10 text-emerald-200'
+                ? 'border-white bg-white/10 text-white'
                 : 'border-app-controlBorder bg-app-control/45 text-slate-400'
             }`}
           >

@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { tagColorMap, type TagColor } from '@/lib/tagColors'
+import { LoadingLabel } from '@/components/ui/loading-label'
 import type { ResumePreview } from '@/lib/resumePreview'
 import { ResumeThumbnail } from './ResumeThumbnail'
 
@@ -103,7 +104,12 @@ export function ResumeCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex min-h-7 items-center">
-              <span className="line-clamp-2 text-lg font-semibold leading-snug tracking-tight text-white">
+              {/* overflow-wrap: anywhere breaks names with no spaces, like
+                  file names, so they wrap and clamp instead of overflowing. */}
+              <span
+                title={title}
+                className="line-clamp-2 text-lg font-semibold leading-snug tracking-tight text-white [overflow-wrap:anywhere]"
+              >
                 {title}
               </span>
             </div>
@@ -127,7 +133,7 @@ export function ResumeCard({
                 }}
                 disabled={deleting}
                 aria-label={`Actions for ${title}`}
-                className="flex h-7 w-7 items-center justify-center rounded-app-button text-slate-400 opacity-0 transition hover:bg-app-controlHover hover:text-white focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:bg-app-controlHover data-[state=open]:text-white data-[state=open]:opacity-100"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-app-button text-slate-400 opacity-0 transition hover:bg-app-controlHover hover:text-white focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:bg-app-controlHover data-[state=open]:text-white data-[state=open]:opacity-100"
               >
                 <FiMoreVertical size={15} />
               </button>
@@ -177,7 +183,7 @@ export function ResumeCard({
         >
           <DialogHeader>
             <DialogTitle className="text-white">Delete resume?</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-slate-400 [overflow-wrap:anywhere]">
               &ldquo;{title}&rdquo; will be permanently deleted. This action
               cannot be undone.
             </DialogDescription>
@@ -193,9 +199,10 @@ export function ResumeCard({
             <button
               onClick={handleDelete}
               disabled={deleting}
+              aria-busy={deleting}
               className="rounded-app-button bg-red-600 px-4 py-2 text-sm font-medium text-[rgb(255_255_255)] transition hover:bg-red-500 hover:text-[rgb(255_255_255)] focus:text-[rgb(255_255_255)] disabled:text-[rgb(255_255_255)] disabled:opacity-50"
             >
-              {deleting ? 'Deleting…' : 'Delete'}
+              <LoadingLabel loading={deleting}>Delete</LoadingLabel>
             </button>
           </div>
         </DialogContent>

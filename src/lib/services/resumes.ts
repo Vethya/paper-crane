@@ -62,6 +62,16 @@ export async function getResume(userId: string, id: string) {
   return Resume.findOne({ _id: id, userId }).lean()
 }
 
+// The editor polls this to notice changes made elsewhere, so read one field.
+export async function getResumeVersion(userId: string, id: string) {
+  await connectDB()
+  const resume = await Resume.findOne(
+    { _id: id, userId },
+    { version: 1 }
+  ).lean()
+  return resume ? storedVersion(resume) : null
+}
+
 export async function createResume(
   userId: string,
   input: z.infer<typeof CreateResumeSchema>

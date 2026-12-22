@@ -293,6 +293,49 @@ test('sendPending sends a newer revision than the running save', async (t) => {
   assert.ok(calls[1].revision > calls[0].revision)
 })
 
+test('adopt replaces the baseline and does not save that content', async (t) => {
+  const { saver, saved } = setup(t)
+  saver.update('edited')
+  saver.adopt('server')
+  t.mock.timers.tick(5000)
+  await settle()
+  assert.deepEqual(saved, [])
+  assert.equal(saver.hasUnsavedChanges(), false)
+  saver.update('server plus')
+  await saver.flush()
+  assert.deepEqual(saved, ['server plus'])
+})
+
+test('updating to the adopted snapshot drops an in-flight conflict', async (t) => {
+  const calls = []
+  const { saver } = setup(t, (snapshot) => {
+    const call = deferred()
+    calls.push({ snapshot, ...call })
+    return call.promise
+  })
+  saver.update('local')
+  t.mock.timers.tick(2000)
+  saver.adopt('server')
+  calls[0].resolve('conflict')
+  await settle()
+  saver.update('server')
+  assert.equal(saver.hasUnsavedChanges(), false)
+  t.mock.timers.tick(5000)
+  await settle()
+  assert.deepEqual(
+    calls.map((call) => call.snapshot),
+    ['local']
+  )
+})
+
+test('overwrite saves even when the snapshot matches the baseline', async (t) => {
+  const { saver, saved } = setup(t)
+  saver.overwrite('loaded')
+  await saver.flush()
+  assert.deepEqual(saved, ['loaded'])
+  assert.equal(saver.hasUnsavedChanges(), false)
+})
+
 test('a later saver in the page outranks an earlier one', async (t) => {
   const revisions = []
   const record = (_snapshot, revision) => {
