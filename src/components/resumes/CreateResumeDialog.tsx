@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { LoadingLabel } from '@/components/ui/loading-label'
 
 interface CreateResumeDialogProps {
   children: React.ReactNode
@@ -106,9 +107,10 @@ export function CreateResumeDialog({ children }: CreateResumeDialogProps) {
             <button
               onClick={handleCreate}
               disabled={loading || !title.trim()}
+              aria-busy={loading}
               className="rounded-app-button border border-white/90 bg-white px-4 py-2 text-sm font-medium text-app-background transition hover:bg-app-primaryHover disabled:opacity-50"
             >
-              {loading ? 'Creating…' : 'Create'}
+              <LoadingLabel loading={loading}>Create</LoadingLabel>
             </button>
           </DialogFooter>
         </DialogContent>

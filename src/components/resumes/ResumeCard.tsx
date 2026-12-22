@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { tagColorMap, type TagColor } from '@/lib/tagColors'
+import { LoadingLabel } from '@/components/ui/loading-label'
 
 interface TagItem {
   _id: string
@@ -182,9 +183,10 @@ export function ResumeCard({
             <button
               onClick={handleDelete}
               disabled={deleting}
+              aria-busy={deleting}
               className="rounded-app-button bg-red-600 px-4 py-2 text-sm font-medium text-[rgb(255_255_255)] transition hover:bg-red-500 hover:text-[rgb(255_255_255)] focus:text-[rgb(255_255_255)] disabled:text-[rgb(255_255_255)] disabled:opacity-50"
             >
-              {deleting ? 'Deleting…' : 'Delete'}
+              <LoadingLabel loading={deleting}>Delete</LoadingLabel>
             </button>
           </div>
         </DialogContent>

@@ -20,6 +20,7 @@ import {
   type ResumeComponentType
 } from '@/lib/resumeComponents'
 import type { FormValues } from '@/types'
+import { LoadingLabel } from '@/components/ui/loading-label'
 
 interface ComponentEditorDialogProps {
   component?: ResumeComponent | null
@@ -135,9 +136,10 @@ export function ComponentEditorDialog({
             type="submit"
             form="component-editor-form"
             disabled={saving}
+            aria-busy={saving}
             className="rounded-app-button border border-white bg-white px-4 py-2 text-sm font-medium text-app-background transition hover:bg-app-primaryHover disabled:opacity-50"
           >
-            {saving ? 'Saving...' : 'Save'}
+            <LoadingLabel loading={saving}>Save</LoadingLabel>
           </button>
         </DialogFooter>
       </DialogContent>
