@@ -7,7 +7,7 @@ import { toast } from '@/components/ui/sonner'
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { FiFileText, FiMoreVertical, FiTrash2 } from 'react-icons/fi'
+import { FiMoreVertical, FiTrash2 } from 'react-icons/fi'
 import {
   Dialog,
   DialogContent,
@@ -23,6 +23,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { tagColorMap, type TagColor } from '@/lib/tagColors'
 import { LoadingLabel } from '@/components/ui/loading-label'
+import type { ResumePreview } from '@/lib/resumePreview'
+import { ResumeThumbnail } from './ResumeThumbnail'
 
 interface TagItem {
   _id: string
@@ -36,6 +38,7 @@ interface ResumeCardProps {
   tags?: string[]
   tagMap?: Record<string, TagItem>
   updatedAt: string
+  preview?: ResumePreview
   onDelete?: (id: string) => void
 }
 
@@ -49,7 +52,9 @@ function timeAgo(dateStr: string): string {
   if (minutes < 60) return `${minutes}m ago`
   if (hours < 24) return `${hours}h ago`
   if (days < 30) return `${days}d ago`
-  return new Date(dateStr).toLocaleDateString()
+  return new Date(dateStr).toLocaleDateString(undefined, {
+    dateStyle: 'medium'
+  })
 }
 
 export function ResumeCard({
@@ -58,6 +63,7 @@ export function ResumeCard({
   tags,
   tagMap,
   updatedAt,
+  preview,
   onDelete
 }: ResumeCardProps) {
   const client = useQueryClient()
@@ -92,21 +98,30 @@ export function ResumeCard({
     <>
       <Link
         href={`/generator?id=${id}`}
-        className="group relative flex min-h-[8.5rem] flex-col gap-3 rounded-app-card border border-app-border bg-app-surface p-4 transition-colors hover:border-app-controlBorder hover:bg-app-surfaceElevated"
+        className="group relative flex flex-col gap-3 overflow-hidden rounded-app-card border border-app-border bg-app-surface p-4 transition-colors hover:border-app-controlBorder hover:bg-app-surfaceElevated"
       >
-        <div className="flex min-w-0 items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-app-button bg-app-control text-slate-400">
-              <FiFileText size={16} />
-            </span>
-            {/* overflow-wrap: anywhere breaks names with no spaces, like
-                file names, so they wrap and clamp instead of overflowing. */}
-            <span
-              title={title}
-              className="line-clamp-2 font-medium leading-snug text-white [overflow-wrap:anywhere]"
-            >
-              {title}
-            </span>
+        <ResumeThumbnail preview={preview} />
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex min-h-7 items-center">
+              {/* overflow-wrap: anywhere breaks names with no spaces, like
+                  file names, so they wrap and clamp instead of overflowing. */}
+              <span
+                title={title}
+                className="line-clamp-2 text-lg font-semibold leading-snug tracking-tight text-white [overflow-wrap:anywhere]"
+              >
+                {title}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-slate-400">
+              Edited{' '}
+              <time
+                dateTime={updatedAt}
+                title={new Date(updatedAt).toLocaleString()}
+              >
+                {timeAgo(updatedAt)}
+              </time>
+            </p>
           </div>
 
           <DropdownMenu>
@@ -159,10 +174,6 @@ export function ResumeCard({
             })}
           </div>
         )}
-
-        <p className="mt-auto text-xs text-slate-500">
-          Updated {timeAgo(updatedAt)}
-        </p>
       </Link>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>

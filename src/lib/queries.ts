@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import type { FormValues } from '@/types'
+import type { ResumePreview } from './resumePreview'
 import type { TagColor } from './tagColors'
 import type { ResumeComponent } from './resumeComponents'
 
@@ -8,6 +9,8 @@ export interface ResumeListItem {
   title: string
   tags?: string[]
   updatedAt: string
+  // Only the list route sends it, not a single resume's route.
+  preview?: ResumePreview
 }
 
 export interface SavedResume extends ResumeListItem {

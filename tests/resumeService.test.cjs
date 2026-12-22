@@ -15,9 +15,32 @@ const {
 describe('resumes', () => {
   test('every query includes userId, and list hides content', async () => {
     const { resumes, Resume, db } = harness()
-    Resume.queue('find', [{ title: 'A' }])
-    assert.deepEqual(await resumes.listResumes('user-1'), [{ title: 'A' }])
-    assert.equal(Resume.calls[0].projection.content, 0)
+    Resume.queue('find', [
+      {
+        title: 'A',
+        content: {
+          basics: { name: 'Ada', email: 'ada@example.com' },
+          projects: [{ name: 'Engine', description: 'built the engine' }]
+        }
+      }
+    ])
+    assert.deepEqual(await resumes.listResumes('user-1'), [
+      {
+        title: 'A',
+        preview: {
+          name: 'Ada',
+          contact: 'ada@example.com',
+          sections: [{ heading: 'Projects', text: 'Engine' }]
+        }
+      }
+    ])
+    assert.equal(Resume.calls[0].projection.content, undefined)
+    assert.equal(Resume.calls[0].projection['content.basics.name'], 1)
+    assert.equal(Resume.calls[0].projection['content.projects.name'], 1)
+    assert.equal(
+      Resume.calls[0].projection['content.work.highlights'],
+      undefined
+    )
     assert.deepEqual(Resume.calls[0].sort, { updatedAt: -1 })
     assertOwned(Resume.calls)
     assert.equal(db.connects, 1)
