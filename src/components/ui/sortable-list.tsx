@@ -212,9 +212,8 @@ export function SortableGroup({
   )
 }
 
-// One draggable entry. Use it inside SortableList or SortableGroup, and put
-// a SortableHandle inside it. With plain, it adds no lift effect: put a
-// SortableLift around the part of the content that should lift.
+// One draggable entry, with a SortableHandle inside it. With plain, only the
+// SortableLift inside it lifts.
 export function SortableItem({
   id,
   as = 'div',

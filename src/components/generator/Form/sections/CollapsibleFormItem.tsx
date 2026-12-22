@@ -28,8 +28,7 @@ interface CollapsibleFormItemProps {
   summary: ReactNode
 }
 
-// The SortableItem also holds the drop zone above the card, so only the card
-// lifts while dragged.
+// Only the card lifts while dragged, not the drop zone above it.
 export function CollapsibleFormItem(props: CollapsibleFormItemProps) {
   return (
     <SortableLift className="-mx-1.5 mb-2 rounded-app-card sm:-mx-3">

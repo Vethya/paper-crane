@@ -278,7 +278,7 @@ export function ComponentsPanel({
             }}
             className={`rounded-app-card border border-dashed px-4 py-4 text-center text-sm transition ${
               dropActive
-                ? 'border-emerald-400 bg-emerald-400/10 text-emerald-200'
+                ? 'border-white bg-white/10 text-white'
                 : 'border-app-controlBorder bg-app-control/45 text-slate-400'
             }`}
           >
