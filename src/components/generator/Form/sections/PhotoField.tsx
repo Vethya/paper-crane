@@ -209,6 +209,8 @@ export function PhotoField() {
               <Button
                 type="button"
                 variant="destructive"
+                // The theme's red is too light for white text in light mode.
+                className="bg-red-600 text-[rgb(255_255_255)] hover:bg-red-700"
                 disabled={saving}
                 onClick={() => save(resumeId, null)}
               >
