@@ -114,3 +114,15 @@ for (const selectedTemplate of STYLED) {
     assert.doesNotMatch(texDoc, /\\item\s*\[/)
   })
 }
+
+test('a website with a port gets https://, and a scheme is kept', () => {
+  const { link } = getTemplateData.loadModule('styled')
+  assert.match(
+    link('example.com:8080/x'),
+    /^\\href\{https:\/\/example\.com:8080\/x\}/
+  )
+  assert.match(link('example.com'), /^\\href\{https:\/\/example\.com\}/)
+  for (const url of ['http://a.example', 'mailto:a@b.example', 'tel:5550100']) {
+    assert.ok(link(url).startsWith(`\\href{${url}}`))
+  }
+})

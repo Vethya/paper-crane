@@ -99,7 +99,10 @@ export function displayUrl(url: string) {
 
 // A clickable link, adding https:// when the user left out the scheme
 export function link(url: string, text?: string) {
-  const target = /^[a-z][a-z0-9+.-]*:/i.test(url) ? url : `https://${url}`
+  // A port, as in example.com:8080, is not a scheme
+  const target = /^([a-z][a-z0-9+.-]*:\/\/|mailto:|tel:)/i.test(url)
+    ? url
+    : `https://${url}`
   return `\\href{${escUrl(target)}}{${text ?? displayUrl(url)}}`
 }
 
