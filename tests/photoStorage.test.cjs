@@ -117,6 +117,12 @@ test('a copy gets its own name', async () => {
   assert.notEqual(copyId, 'p1')
 })
 
+// Our own lines. Node 20 also prints a warning about fake timers to the console.
+const photoLogs = (log) =>
+  log.mock.calls
+    .map((call) => String(call.arguments[0]))
+    .filter((line) => line.startsWith('[photo]'))
+
 // Stands for the SDK, which keeps retrying through an outage.
 function outage(t, answer = () => new Promise(() => {})) {
   t.mock.timers.enable({ apis: ['setTimeout'] })
@@ -140,7 +146,7 @@ test('an upload in an outage fails after five seconds', async (t) => {
   await failed
   // The store may still finish saving it, so the log names the file.
   const photoId = key.split('/')[2].replace('.jpg', '')
-  assert.ok(log.mock.calls[0].arguments[0].endsWith(photoId))
+  assert.ok(photoLogs(log)[0].endsWith(photoId))
 })
 
 test('a failed delete is logged and does not throw', async (t) => {
@@ -150,8 +156,8 @@ test('a failed delete is logged and does not throw', async (t) => {
   t.mock.timers.tick(5_000)
   assert.equal(calls[0][2].abortSignal?.aborted, true)
   await removal
-  assert.equal(log.mock.callCount(), 1)
-  assert.match(log.mock.calls[0].arguments[0], /p1/)
+  assert.equal(photoLogs(log).length, 1)
+  assert.match(photoLogs(log)[0], /p1/)
 })
 
 test('a download that stalls halfway fails after five seconds', async (t) => {
