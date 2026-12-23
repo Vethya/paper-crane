@@ -55,6 +55,24 @@ function chain(value, meta) {
   return query
 }
 
+// Keeps only the selected fields, as Mongoose does. Always keeps _id.
+function project(doc, fields) {
+  if (!doc || !fields) return doc
+  const entries =
+    typeof fields === 'string'
+      ? fields
+          .split(' ')
+          .map((name) => (name[0] === '-' ? [name.slice(1), 0] : [name, 1]))
+      : Object.entries(fields)
+  const names = entries.map(([name]) => name)
+  const including = entries.some(([, on]) => on)
+  return Object.fromEntries(
+    Object.entries(doc).filter(
+      ([name]) => name === '_id' || names.includes(name) === including
+    )
+  )
+}
+
 function collection(fallback = {}) {
   const calls = []
   const queued = {}
@@ -67,18 +85,30 @@ function collection(fallback = {}) {
     queue(op, value) {
       ;(queued[op] ??= []).push(value)
     },
+    /** Queues both versions, so the options of the update decide which returns. */
+    queueUpdate(before, after) {
+      this.queue('findOneAndUpdate', { before, after })
+    },
     find(filter, projection) {
       const meta = { op: 'find', filter, projection, sort: null }
       calls.push(meta)
-      return chain(take('find', fallback.find ?? []), meta)
+      const docs = take('find', fallback.find ?? [])
+      return chain(
+        docs.map((doc) => project(doc, projection)),
+        meta
+      )
     },
-    findOne(filter) {
-      calls.push({ op: 'findOne', filter })
-      return chain(take('findOne', null))
+    findOne(filter, projection) {
+      calls.push({ op: 'findOne', filter, projection })
+      return chain(project(take('findOne', null), projection))
     },
     findOneAndUpdate(filter, update, options) {
       calls.push({ op: 'findOneAndUpdate', filter, update, options })
-      return chain(take('findOneAndUpdate', null))
+      const next = take('findOneAndUpdate', null)
+      const returnsNew = options?.new || options?.returnDocument === 'after'
+      const doc =
+        next && 'before' in next ? next[returnsNew ? 'after' : 'before'] : next
+      return chain(project(doc, options?.select))
     },
     findOneAndDelete(filter, options) {
       calls.push({ op: 'findOneAndDelete', filter, options })
