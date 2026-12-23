@@ -89,12 +89,13 @@ export function websiteKind(url: string): WebsiteKind {
 // The URL shown without its scheme, www. or trailing slash, escaped, with a
 // place to wrap after each / . and -
 export function displayUrl(url: string) {
-  return esc(
-    url
-      .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
-      .replace(/^www\./i, '')
-      .replace(/\/+$/, '')
-  ).replace(/[/.-]/g, '$&\\urlbreak ')
+  const shown = url
+    .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+    .replace(/^www\./i, '')
+  // Not /\/+$/, which takes seconds on a long run of slashes
+  let end = shown.length
+  while (shown[end - 1] === '/') end--
+  return esc(shown.slice(0, end)).replace(/[/.-]/g, '$&\\urlbreak ')
 }
 
 // A clickable link, adding https:// when the user left out the scheme

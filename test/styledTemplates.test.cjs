@@ -138,3 +138,11 @@ test('template 14 wraps a skill tag or address wider than its column', () => {
     texDoc.includes(String.raw`{\fiturl{example.\urlbreak com/\urlbreak a}}`)
   )
 })
+
+test('a long run of slashes in a website does not stall', () => {
+  const { displayUrl } = getTemplateData.loadModule('styled')
+  assert.equal(displayUrl('https://www.a///'), 'a')
+  const start = performance.now()
+  displayUrl(`a${'/'.repeat(100000)}b`)
+  assert.ok(performance.now() - start < 1000)
+})
