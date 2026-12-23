@@ -113,7 +113,7 @@ export function Form({
       ready: !resumeId,
       renders: 0,
       // The render that is loading its photo. A newer one takes its place.
-      waiting: null as object | null,
+      waiting: null as { force: boolean } | null,
       // The photo that failed, the message about it, and when to try again.
       // Until then, builds go on without it at once.
       missingPhoto: null as {
@@ -160,9 +160,11 @@ export function Form({
       if (store.get(resumePhotoAtom) !== url) return
       if (owner.missingPhoto?.url !== url) {
         const message = toast.error(
-          'Unable to load your photo, so the preview does not show it.',
+          'Unable to load your photo, so the PDF does not show it.',
           {
-            duration: 15_000,
+            // Until the photo loads, so there is always a way to retry.
+            duration: Infinity,
+            closeButton: true,
             action: {
               label: 'Retry',
               // Submitting the form is the manual rebuild.
@@ -189,12 +191,14 @@ export function Form({
     ) => {
       const buildPayload = prepareResumeBuild(formValues)
       setResume((current) => ({ ...current, isError: false, isLoading: true }))
-      if (force) clearMissingPhoto()
       const photoUrl = supportsPhoto(buildPayload.selectedTemplate)
         ? store.get(resumePhotoAtom)
         : null
+      if (force || !photoUrl) clearMissingPhoto()
       // Loaded before the build is queued, so a slow photo holds up no other.
-      const turn = (owner.waiting = {})
+      // A manual rebuild stays one when an edit takes its place.
+      const turn = { force: force || !!owner.waiting?.force }
+      owner.waiting = turn
       const missing = owner.missingPhoto
       let photo: string | null = null
       if (
@@ -203,14 +207,15 @@ export function Form({
       ) {
         photo = await loadPhoto(photoUrl).catch(() => null)
         if (!owner.active || owner.waiting !== turn) return
-        if (!photo) reportMissingPhoto(photoUrl)
+        if (photo) clearMissingPhoto()
+        else reportMissingPhoto(photoUrl)
       }
       owner.waiting = null
       owner.renders++
       try {
         const result = await scheduler.request(
           { ...getTemplateData(buildPayload, photo), owner },
-          { force }
+          turn
         )
         if (result.status === 'skipped') {
           if (result.built && owner.active && shouldCommit())
@@ -225,7 +230,7 @@ export function Form({
         markBuilt(buildPayload)
         setResume({ url: result.url, isError: false, isLoading: false })
       } catch (error) {
-        if (!owner.active || !shouldCommit()) return
+        if (!owner.active || owner.waiting || !shouldCommit()) return
         console.error(error)
         setResume((current) => ({
           ...current,

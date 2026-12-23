@@ -32,6 +32,7 @@ test('signing out forgets the photo kept in memory', async (t) => {
   })
   const photos = load(join(__dirname, '../src/lib/resumePhoto.ts'), {})
   const cleanups = []
+  const store = new Map([['resumePhotoAtom', PHOTO]])
   const atoms = new Proxy({}, { get: (_, name) => name })
   const { QueryProvider } = loadProvider({
     react: {
@@ -42,7 +43,7 @@ test('signing out forgets the photo kept in memory', async (t) => {
     },
     'react/jsx-runtime': { jsx: (type, props) => ({ type, props }) },
     '@tanstack/react-query': {},
-    jotai: { useStore: () => ({ set() {} }) },
+    jotai: { useStore: () => store },
     '@/db/auth-client': {
       authClient: { useSession: () => ({ data: { user: { id: 'user-1' } } }) }
     },
@@ -61,6 +62,7 @@ test('signing out forgets the photo kept in memory', async (t) => {
   assert.equal(requests, 1)
 
   cleanups.forEach((cleanup) => cleanup())
+  assert.equal(store.get('resumePhotoAtom'), null)
   await photos.loadPhoto(PHOTO)
   assert.equal(requests, 2)
 })
