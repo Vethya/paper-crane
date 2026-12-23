@@ -75,7 +75,11 @@ function sanitizeFormValues(data: FormValues): FormValues {
           // website is escaped where it is used, by href()
           // One paragraph, so it is safe inside any LaTeX command
           summary: boldEscaped(
-            data.basics.summary?.trim().replace(/\s*\n\s*/g, ' ')
+            data.basics.summary
+              ?.split('\n')
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .join(' ')
           )
         }
       : undefined,

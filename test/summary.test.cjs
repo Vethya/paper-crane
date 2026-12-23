@@ -38,3 +38,9 @@ for (const template of TEMPLATES) {
     assert.equal(texDoc(template, { ...basics, summary: null }), without)
   })
 }
+
+test('a long run of spaces in a summary does not stall', () => {
+  const start = performance.now()
+  texDoc(1, { summary: `a${' '.repeat(100000)}b` })
+  assert.ok(performance.now() - start < 1000)
+})
