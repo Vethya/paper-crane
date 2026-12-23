@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, mocked, waitFor } from 'storybook/test'
+import { useHydrateAtoms } from 'jotai/utils'
+import { expect, mocked, screen, spyOn, waitFor } from 'storybook/test'
+import { resumePhotoAtom } from '@/atoms/resume'
 import { getEngineDownload } from '@/lib/latex'
+import { resume } from '@/stories/fixtures/resume'
 import { seeded } from '@/stories/seed'
 import { Preview } from './Preview'
 
@@ -30,5 +33,45 @@ export const NextPage: Story = {
     await waitFor(() => expect(canvas.getByTitle('Next page')).toBeEnabled())
     await userEvent.click(await canvas.findByTitle('Next page'))
     await expect(canvas.findByText(/Engineer · Page 2/)).resolves.toBeVisible()
+  }
+}
+
+function PreviewWithPhoto() {
+  useHydrateAtoms([[resumePhotoAtom, '/api/resumes/jordan/photo?v=1']])
+  return <Preview />
+}
+
+export const SourceZipWithPhoto: Story = {
+  parameters: {
+    state: { pdf: true, form: { ...resume, selectedTemplate: 10 } }
+  },
+  render: () => <PreviewWithPhoto />,
+  play: async ({ canvas, userEvent }) => {
+    const bodies: { photo?: string }[] = []
+    // Stops the browser from saving the file.
+    const save = spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+      () => {}
+    )
+    const request = spyOn(globalThis, 'fetch').mockImplementation(
+      async (input, init) => {
+        if (String(input) === '/api/generate-source')
+          bodies.push(JSON.parse(String(init?.body)))
+        return new Response('photo')
+      }
+    )
+    try {
+      await userEvent.click(canvas.getByTitle('Download'))
+      await userEvent.click(
+        await screen.findByRole('menuitem', { name: /LaTeX source/ })
+      )
+      await waitFor(() => expect(save).toHaveBeenCalledOnce())
+      await expect(bodies).toHaveLength(1)
+      await expect(bodies[0].photo).toBe(btoa('photo'))
+      // The accessibility check needs the closed menu.
+      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    } finally {
+      save.mockRestore()
+      request.mockRestore()
+    }
   }
 }
