@@ -84,3 +84,19 @@ test('template 12 moves the keywords along when a skill label is wide', () => {
     /\\ifdim\\wd0>80bp \{\\semibold #1\}\\hspace\{8bp\}\\else/
   )
 })
+
+test('template 10 underlines the text inside a link, so both can wrap', () => {
+  const { texDoc } = getTemplateData({
+    ...resume,
+    basics: { website: 'https://ann-lee.github.io/work' },
+    projects: [{ name: 'Demo', url: 'https://example.com' }],
+    selectedTemplate: 10
+  })
+  assert.ok(
+    texDoc.includes(
+      String.raw`{\ul{ann-\urlbreak lee.\urlbreak github.\urlbreak io/\urlbreak work}}`
+    )
+  )
+  assert.ok(texDoc.includes(String.raw`\href{https://example.com}{\ul{Demo}}`))
+  assert.match(texDoc, /\\ifdim\\wd0>\\linewidth/)
+})

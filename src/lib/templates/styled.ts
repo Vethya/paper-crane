@@ -59,6 +59,8 @@ export const ICONS_PREAMBLE = String.raw`
   \dimen0=\dimexpr(\capheight-\ht0+\dp0)/2\relax
   \ht0=0pt \dp0=0pt \raise\dimen0\box0 }
 \newcommand\iconbox[3]{\makebox[#1][c]{\icon{#2}{#3}}}
+% Where a shown URL may wrap. Off, so it cannot change the letter spacing.
+\newcommand\urlbreak{}
 `
 
 export function dateRange(start?: string, end?: string, separator = ' - ') {
@@ -84,14 +86,15 @@ export function websiteKind(url: string): WebsiteKind {
   return 'website'
 }
 
-// The URL shown without its scheme, www. or trailing slash, escaped
+// The URL shown without its scheme, www. or trailing slash, escaped, with a
+// place to wrap after each / . and -
 export function displayUrl(url: string) {
   return esc(
     url
       .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
       .replace(/^www\./i, '')
       .replace(/\/+$/, '')
-  )
+  ).replace(/[/.-]/g, '$&\\urlbreak ')
 }
 
 // A clickable link, adding https:// when the user left out the scheme
