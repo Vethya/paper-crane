@@ -7,6 +7,7 @@ import {
   contactItems,
   dateRange,
   degree,
+  displayUrl,
   joinParts,
   link,
   renderSections,
@@ -79,7 +80,7 @@ const renderers: SectionRenderers = {
     if (!projects) return ''
     const entries = projects.map(({ name, description, keywords = [], url }) =>
       [
-        r`\entry{${name ?? ''}}{}{${url ? link(url) : ''}}{${keywords.filter(Boolean).join(', ')}}`,
+        r`\entry{${name ?? ''}}{}{${url ? link(url, r`\fiturl{${displayUrl(url)}}`) : ''}}{${keywords.filter(Boolean).join(', ')}}`,
         description && r`${description}\par`
       ]
         .filter(Boolean)
@@ -161,6 +162,10 @@ ${ICONS_PREAMBLE}
   \nointerlineskip\vspace{4bp}{\color{amber}\rule{26bp}{2.2bp}}\par
   \nobreak\vspace{8bp}\nobreak}
 
+% A URL that wraps only when it is wider than the column
+\newcommand\fiturl[1]{\setbox0\hbox{#1}%
+  \ifdim\wd0>\linewidth\let\urlbreak\allowbreak\fi#1}
+
 % Title and dates, then up to two muted lines
 \newcommand\entry[4]{%
   \if\relax\detokenize{#1#2}\relax\else
@@ -169,7 +174,12 @@ ${ICONS_PREAMBLE}
   \if\relax\detokenize{#3}\relax\else{\color{muted}#3\par}\fi
   \if\relax\detokenize{#4}\relax\else{\small\color{muted}#4\par}\fi}
 
-\newcommand\skilltag[1]{%
+% Text too wide for the column wraps inside its tag
+\newcommand\skilltag[1]{\setbox0\hbox{#1}%
+  \ifdim\wd0>\dimexpr\linewidth-9bp\relax
+    \tagbox{\parbox[t]{\dimexpr\linewidth-9bp}{\raggedright #1\strut}}%
+  \else\tagbox{#1}\fi}
+\newcommand\tagbox[1]{%
   \tikz[baseline=(t.base)]\node[fill=amberlight,text=ink,rounded corners=3bp,
     inner xsep=4.5bp,inner ysep=2.2bp](t){\strut #1};}
 \newcommand\tagsep{\hspace{3bp plus 1bp}\allowbreak}

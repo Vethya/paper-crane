@@ -126,3 +126,15 @@ test('a website with a port gets https://, and a scheme is kept', () => {
     assert.ok(link(url).startsWith(`\\href{${url}}`))
   }
 })
+
+test('template 14 wraps a skill tag or address wider than its column', () => {
+  const { texDoc } = getTemplateData({
+    ...resume,
+    projects: [{ name: 'Demo', url: 'https://example.com/a' }],
+    selectedTemplate: 14
+  })
+  assert.match(texDoc, /\\tagbox\{\\parbox\[t\]/)
+  assert.ok(
+    texDoc.includes(String.raw`{\fiturl{example.\urlbreak com/\urlbreak a}}`)
+  )
+})
