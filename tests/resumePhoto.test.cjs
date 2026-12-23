@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Node test harness. */
 const assert = require('node:assert/strict')
-const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 const { test } = require('node:test')
 const { assertOwned, harness, load } = require('./serviceHarness.cjs')
@@ -17,7 +16,8 @@ function route({
   stored = JPEG,
   found = true,
   enabled = true,
-  down = false
+  down = false,
+  services
 } = {}) {
   const saved = []
   const outage = () => {
@@ -34,7 +34,7 @@ function route({
         }
       },
       '@/lib/photoStorage': { photosEnabled: () => enabled },
-      '@/lib/services/resumes': {
+      '@/lib/services/resumes': services ?? {
         getResumePhoto: async () => (outage(), stored),
         setResumePhoto: async (...args) => {
           outage()
@@ -44,9 +44,12 @@ function route({
       }
     }
   )
-  const send = (method, body, id = ID) =>
+  const send = (method, body, id = ID, query = '') =>
     handlers[method](
-      new Request(`http://localhost/api/resumes/${id}/photo`, { method, body }),
+      new Request(`http://localhost/api/resumes/${id}/photo${query}`, {
+        method,
+        body
+      }),
       { params: Promise.resolve({ id }) }
     )
   return { saved, send }
@@ -70,14 +73,23 @@ test('PUT stores a JPEG for this user and rejects anything else', async () => {
 
   assert.equal((await send('PUT', Buffer.from('<svg/>'))).status, 400)
   assert.equal((await send('PUT', undefined)).status, 400)
-  const large = Buffer.concat([JPEG, Buffer.alloc(300_000)])
-  assert.equal((await send('PUT', large)).status, 413)
+  assert.equal(saved.length, 1)
+})
+
+test('PUT accepts a photo of exactly 300 KB, and not one byte more', async () => {
+  const { saved, send } = route()
+  const largest = Buffer.concat([JPEG], 300_000)
+  assert.equal((await send('PUT', largest)).status, 200)
+  assert.equal(saved[0][2].length, 300_000)
+  const tooLarge = Buffer.concat([JPEG], 300_001)
+  assert.equal((await send('PUT', tooLarge)).status, 413)
   assert.equal(saved.length, 1)
 })
 
 test('GET returns the photo without letting it be cached', async () => {
   const response = await route().send('GET')
   assert.equal(response.headers.get('content-type'), 'image/jpeg')
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
   assert.equal(response.headers.get('cache-control'), 'private, no-store')
   assert.deepEqual(Buffer.from(await response.arrayBuffer()), JPEG)
 })
@@ -106,15 +118,12 @@ test('a storage outage is 503', async (t) => {
 test('the photo address never chooses the file', async () => {
   const { resumes, Resume, photos } = harness()
   photos.files.set('user-1/current', JPEG)
-  Resume.queue('findOne', { photoId: 'current' })
-  assert.equal(await resumes.getResumePhoto('user-1', ID), JPEG)
-  assert.equal(Resume.calls[1].photoId, 'current')
+  photos.files.set('user-1/other', Buffer.from('other'))
+  Resume.queue('findOne', { _id: ID, title: 'CV', photoId: 'current' })
+  const { send } = route({ services: resumes })
+  const response = await send('GET', undefined, ID, '?v=other')
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), JPEG)
   assertOwned(Resume.calls)
-  const source = readFileSync(
-    join(__dirname, '../src/app/api/resumes/[id]/photo/route.ts'),
-    'utf8'
-  )
-  assert.doesNotMatch(source, /searchParams/)
 })
 
 const ops = (Resume) => Resume.calls.map((call) => call.op)
@@ -123,7 +132,10 @@ test('an upload saves the file, moves the pointer, then deletes the old file', a
   const { resumes, Resume, photos } = harness()
   photos.files.set('user-1/old', JPEG)
   Resume.queue('exists', { _id: ID })
-  Resume.queue('findOneAndUpdate', { _id: ID, photoId: 'old' })
+  Resume.queueUpdate(
+    { _id: ID, title: 'CV', photoId: 'old' },
+    { _id: ID, title: 'CV', photoId: 'photo-1' }
+  )
   const { photoId } = await resumes.setResumePhoto('user-1', ID, JPEG)
   assert.deepEqual(ops(Resume), [
     'exists',
@@ -132,9 +144,8 @@ test('an upload saves the file, moves the pointer, then deletes the old file', a
     'deletePhoto'
   ])
   assertOwned(Resume.calls)
-  // Leaves version alone, and asks for the resume as it was.
+  // Leaves version alone.
   assert.deepEqual(Resume.calls[2].update, { $set: { photoId } })
-  assert.equal(Resume.calls[2].options.new, undefined)
   assert.deepEqual([...photos.files.keys()], [`user-1/${photoId}`])
 })
 

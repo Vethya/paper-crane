@@ -117,16 +117,6 @@ test('a copy gets its own name', async () => {
   assert.notEqual(copyId, 'p1')
 })
 
-test('a failed delete is logged and does not throw', async (t) => {
-  const log = t.mock.method(console, 'error', () => {})
-  const { deletePhoto } = storage({ BLOB_READ_WRITE_TOKEN: 'token' }, () => {
-    throw new Error('store is down')
-  })
-  await deletePhoto('user-1', 'p1')
-  assert.equal(log.mock.callCount(), 1)
-  assert.match(log.mock.calls[0].arguments[0], /p1/)
-})
-
 // Stands for the SDK, which keeps retrying through an outage.
 function outage(t, answer = () => new Promise(() => {})) {
   t.mock.timers.enable({ apis: ['setTimeout'] })
@@ -145,21 +135,23 @@ test('an upload in an outage fails after five seconds', async (t) => {
   assert.equal(settled, false)
   assert.equal(abortSignal.aborted, false)
   t.mock.timers.tick(1)
-  await failed
+  // Checked before the wait, which would never end without the time limit.
   assert.equal(abortSignal.aborted, true)
+  await failed
   // The store may still finish saving it, so the log names the file.
   const photoId = key.split('/')[2].replace('.jpg', '')
   assert.ok(log.mock.calls[0].arguments[0].endsWith(photoId))
 })
 
-test('a delete in an outage stops waiting after five seconds', async (t) => {
+test('a failed delete is logged and does not throw', async (t) => {
   const log = t.mock.method(console, 'error', () => {})
   const { calls, deletePhoto } = outage(t)
   const removal = deletePhoto('user-1', 'p1')
   t.mock.timers.tick(5_000)
+  assert.equal(calls[0][2].abortSignal?.aborted, true)
   await removal
-  assert.equal(calls[0][2].abortSignal.aborted, true)
   assert.equal(log.mock.callCount(), 1)
+  assert.match(log.mock.calls[0].arguments[0], /p1/)
 })
 
 test('a download that stalls halfway fails after five seconds', async (t) => {
@@ -174,6 +166,6 @@ test('a download that stalls halfway fails after five seconds', async (t) => {
   // Let the headers and the first bytes arrive before the time runs out.
   await new Promise(setImmediate)
   t.mock.timers.tick(5_000)
-  await failed
   assert.equal(calls[0][2].abortSignal.aborted, true)
+  await failed
 })
