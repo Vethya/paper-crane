@@ -107,7 +107,7 @@ const generator: Generator = {
         if (highlights?.some(Boolean)) {
           highlightLines = source`
             \\begin{itemize}%
-              ${highlights.map((highlight) => `\\item ${highlight}`)}
+              ${highlights.map((highlight) => `\\item {} ${highlight}`)}
             \\end{itemize}
             `
         }

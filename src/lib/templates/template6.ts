@@ -157,7 +157,7 @@ const generator: Omit<Generator, 'resumeHeader'> = {
             item += keywords.join(', ')
           }
 
-          return `\\item ${item}`
+          return `\\item {} ${item}`
         })}
       \\end{newitemize}
       }
