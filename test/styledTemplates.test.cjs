@@ -76,3 +76,11 @@ for (const selectedTemplate of STYLED) {
     assert.ok(texDoc.indexOf('Best Demo Project') < texDoc.indexOf('Engineer'))
   })
 }
+
+test('template 12 moves the keywords along when a skill label is wide', () => {
+  const { texDoc } = getTemplateData({ ...resume, selectedTemplate: 12 })
+  assert.match(
+    texDoc,
+    /\\ifdim\\wd0>80bp \{\\semibold #1\}\\hspace\{8bp\}\\else/
+  )
+})

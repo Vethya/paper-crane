@@ -160,9 +160,11 @@ ${ICONS_PREAMBLE}
   \fi
   \if\relax\detokenize{#3}\relax\else{\color{muted}#3\par}\fi}
 
+% Keywords line up in a column, unless the label is too wide for it
 \newcommand\skillrow[2]{%
   \hangindent=86bp\hangafter=1
-  \makebox[86bp][l]{\semibold #1}#2\par\vspace{2bp}}
+  \setbox0\hbox{\semibold #1}%
+  \ifdim\wd0>80bp {\semibold #1}\hspace{8bp}\else\makebox[86bp][l]{\semibold #1}\fi#2\par\vspace{2bp}}
 
 \newlist{bullets}{itemize}{1}
 \setlist[bullets]{
