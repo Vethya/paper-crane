@@ -163,13 +163,14 @@ const WEBSITE_ICON: Record<WebsiteKind, string> = {
   website: '\\iconGlobe'
 }
 
+// The {} after \item keeps a leading [ in the text from being read as a label.
 // A bulleted list in the template's own `bullets` list, or nothing
 export function bulletList(items: string[]) {
   const filled = items.filter(Boolean)
   if (!filled.length) return ''
   return [
     '\\begin{bullets}',
-    ...filled.map((item) => `\\item ${item}`),
+    ...filled.map((item) => `\\item {} ${item}`),
     '\\end{bullets}'
   ].join('\n')
 }

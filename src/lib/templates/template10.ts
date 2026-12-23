@@ -92,7 +92,7 @@ const renderers: SectionRenderers = {
         r`\workentry{${job.position ?? ''}}{${meta}}`,
         bullets.length
           ? r`\begin{bullets}` +
-            bullets.map((item) => `\n\\item ${item}`).join('') +
+            bullets.map((item) => `\n\\item {} ${item}`).join('') +
             '\n\\end{bullets}'
           : ''
       ].join('\n')
@@ -122,7 +122,7 @@ const renderers: SectionRenderers = {
     return [
       r`\sectionhead[5.6bp]{${headings.projects || 'Projects'}}`,
       r`\begin{bullets}`,
-      ...items.map((item) => r`\item ${item}`),
+      ...items.map((item) => r`\item {} ${item}`),
       r`\end{bullets}`
     ].join('\n')
   },
@@ -144,7 +144,7 @@ const renderers: SectionRenderers = {
     return [
       r`\sectionhead[5.6bp]{${headings.awards || 'Awards'}}`,
       r`\begin{bullets}`,
-      ...items.map((item) => r`\item ${item}`),
+      ...items.map((item) => r`\item {} ${item}`),
       r`\end{bullets}`
     ].join('\n')
   }

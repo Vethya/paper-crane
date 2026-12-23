@@ -100,3 +100,17 @@ test('template 10 underlines the text inside a link, so both can wrap', () => {
   assert.ok(texDoc.includes(String.raw`\href{https://example.com}{\ul{Demo}}`))
   assert.match(texDoc, /\\ifdim\\wd0>\\linewidth/)
 })
+
+for (const selectedTemplate of STYLED) {
+  test(`template ${selectedTemplate} prints a leading [ in a bullet`, () => {
+    const { texDoc } = getTemplateData({
+      ...resume,
+      work: [{ company: 'Acme', highlights: ['[Lead] Built it', '[Open'] }],
+      projects: [{ description: '[WIP] Demo' }],
+      awards: [{ summary: '[2020] Demo' }],
+      selectedTemplate
+    })
+    assert.match(texDoc, /\[Lead\] Built it/)
+    assert.doesNotMatch(texDoc, /\\item\s*\[/)
+  })
+}
