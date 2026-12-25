@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
+import { ClaudeLogo } from '@/components/connect/ClaudeLogo'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { hasClaudeConsent } from '@/lib/mcpAuth'
 import { consentsQuery } from '@/lib/queries'
@@ -127,7 +128,7 @@ function Artwork() {
         />
       </g>
       <path
-        d="M27 38h124a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12H45L31 96V84h-4a12 12 0 0 1-12-12V50a12 12 0 0 1 12-12Z"
+        d="M27 38h124a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12H27a12 12 0 0 1-12-12V50a12 12 0 0 1 12-12Z"
         fill="#2a2640"
       />
       <text fontSize="12" fill="#fff">
@@ -138,6 +139,8 @@ function Artwork() {
           this frontend role
         </tspan>
       </text>
+      <rect x="15" y="89" width="27" height="27" rx="8" fill="#fff" />
+      <ClaudeLogo x="20" y="94" width="17" height="17" />
     </svg>
   )
 }

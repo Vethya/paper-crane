@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { FiChevronDown } from 'react-icons/fi'
 import { FileText, LogOut, Moon, Plug, Sun } from 'lucide-react'
 import { Logo } from '../core/Logo'
+import { UserAvatar } from '../core/UserAvatar'
 import { LibraryNav } from '../library/LibraryNav'
 import { authClient } from '@/db/auth-client'
 import { useAtom, useAtomValue } from 'jotai'
@@ -93,14 +94,6 @@ export function Header({ className, showTags = true }: HeaderProps) {
 
   const user = session?.user
   const showLibraryNav = pathname === '/resumes' || pathname === '/components'
-  const initials = user?.name
-    ? user.name
-        .split(' ')
-        .map((n: string) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
-    : (user?.email?.[0]?.toUpperCase() ?? '?')
 
   return (
     <header
@@ -141,17 +134,7 @@ export function Header({ className, showTags = true }: HeaderProps) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="flex items-center gap-2 rounded-app-button border border-transparent bg-transparent px-2 py-1 text-sm text-white transition hover:border-app-controlBorder hover:bg-app-control data-[state=open]:border-app-controlBorder data-[state=open]:bg-app-control focus:outline-none">
-                      {user.image ? (
-                        <img
-                          src={user.image}
-                          alt={user.name ?? ''}
-                          className="w-8 h-8 rounded-full object-cover"
-                        />
-                      ) : (
-                        <span className="w-8 h-8 rounded-full bg-white text-app-background flex items-center justify-center text-xs font-semibold">
-                          {initials}
-                        </span>
-                      )}
+                      <UserAvatar user={user} />
                       <span className="hidden sm:inline text-slate-300">
                         {user.name ?? user.email}
                       </span>
