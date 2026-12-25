@@ -143,7 +143,7 @@ const generator: Generator = {
           highlightLines = source`
               \\vspace{-1mm}
               \\begin{itemize} \\itemsep 1pt
-                ${highlights.map((highlight) => `\\item ${highlight}`)}
+                ${highlights.map((highlight) => `\\item {} ${highlight}`)}
               \\end{itemize}
             `
         }

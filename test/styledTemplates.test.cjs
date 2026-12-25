@@ -76,3 +76,73 @@ for (const selectedTemplate of STYLED) {
     assert.ok(texDoc.indexOf('Best Demo Project') < texDoc.indexOf('Engineer'))
   })
 }
+
+test('template 12 moves the keywords along when a skill label is wide', () => {
+  const { texDoc } = getTemplateData({ ...resume, selectedTemplate: 12 })
+  assert.match(
+    texDoc,
+    /\\ifdim\\wd0>80bp \{\\semibold #1\}\\hspace\{8bp\}\\else/
+  )
+})
+
+test('template 10 underlines the text inside a link, so both can wrap', () => {
+  const { texDoc } = getTemplateData({
+    ...resume,
+    basics: { website: 'https://ann-lee.github.io/work' },
+    projects: [{ name: 'Demo', url: 'https://example.com' }],
+    selectedTemplate: 10
+  })
+  assert.ok(
+    texDoc.includes(
+      String.raw`{\ul{ann-\urlbreak lee.\urlbreak github.\urlbreak io/\urlbreak work}}`
+    )
+  )
+  assert.ok(texDoc.includes(String.raw`\href{https://example.com}{\ul{Demo}}`))
+  assert.match(texDoc, /\\ifdim\\wd0>\\linewidth/)
+})
+
+for (const selectedTemplate of STYLED) {
+  test(`template ${selectedTemplate} prints a leading [ in a bullet`, () => {
+    const { texDoc } = getTemplateData({
+      ...resume,
+      work: [{ company: 'Acme', highlights: ['[Lead] Built it', '[Open'] }],
+      projects: [{ description: '[WIP] Demo' }],
+      awards: [{ summary: '[2020] Demo' }],
+      selectedTemplate
+    })
+    assert.match(texDoc, /\[Lead\] Built it/)
+    assert.doesNotMatch(texDoc, /\\item\s*\[/)
+  })
+}
+
+test('a website with a port gets https://, and a scheme is kept', () => {
+  const { link } = getTemplateData.loadModule('styled')
+  assert.match(
+    link('example.com:8080/x'),
+    /^\\href\{https:\/\/example\.com:8080\/x\}/
+  )
+  assert.match(link('example.com'), /^\\href\{https:\/\/example\.com\}/)
+  for (const url of ['http://a.example', 'mailto:a@b.example', 'tel:5550100']) {
+    assert.ok(link(url).startsWith(`\\href{${url}}`))
+  }
+})
+
+test('template 14 wraps a skill tag or address wider than its column', () => {
+  const { texDoc } = getTemplateData({
+    ...resume,
+    projects: [{ name: 'Demo', url: 'https://example.com/a' }],
+    selectedTemplate: 14
+  })
+  assert.match(texDoc, /\\tagbox\{\\parbox\[t\]/)
+  assert.ok(
+    texDoc.includes(String.raw`{\fiturl{example.\urlbreak com/\urlbreak a}}`)
+  )
+})
+
+test('a long run of slashes in a website does not stall', () => {
+  const { displayUrl } = getTemplateData.loadModule('styled')
+  assert.equal(displayUrl('https://www.a///'), 'a')
+  const start = performance.now()
+  displayUrl(`a${'/'.repeat(100000)}b`)
+  assert.ok(performance.now() - start < 1000)
+})
