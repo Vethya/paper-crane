@@ -5,6 +5,7 @@ import {
   PHOTO_PREAMBLE,
   dateRange,
   degree,
+  displayUrl,
   joinParts,
   link,
   renderSections,
@@ -30,10 +31,10 @@ function contact(values: FormValues) {
     phone && r`\contactrow{24bp}{\iconPhone}{${phone}}`,
     email && r`\contactrow{12.5bp}{\iconEmail}{${email}}`,
     website &&
-      r`\contactrow${WEBSITE_ICONS[websiteKind(website)]}{\ul{${link(
+      r`\contactrow${WEBSITE_ICONS[websiteKind(website)]}{${link(
         website,
-        websiteKind(website) === 'linkedin' && name ? name : undefined
-      )}}}`,
+        r`\ul{${websiteKind(website) === 'linkedin' && name ? name : displayUrl(website)}}`
+      )}}`,
     location?.address && r`\contactrow{15bp}{\iconAddress}{${location.address}}`
   ].filter(Boolean)
 
@@ -92,7 +93,7 @@ const renderers: SectionRenderers = {
         r`\workentry{${job.position ?? ''}}{${meta}}`,
         bullets.length
           ? r`\begin{bullets}` +
-            bullets.map((item) => `\n\\item ${item}`).join('') +
+            bullets.map((item) => `\n\\item {} ${item}`).join('') +
             '\n\\end{bullets}'
           : ''
       ].join('\n')
@@ -106,12 +107,13 @@ const renderers: SectionRenderers = {
   projects({ projects, headings }) {
     if (!projects) return ''
     const items = projects.map(({ name, description, keywords = [], url }) => {
-      const title = name && (url ? link(url, name) : name)
+      const text = name && r`\ul{${name}}`
+      const title = text && (url ? link(url, text) : text)
       const tags = keywords.filter(Boolean).join(', ')
       return joinParts(
         [
           title &&
-            r`{\bfseries\textcolor{link}{\ul{${title}}}${description ? ':' : ''}}`,
+            r`{\bfseries\textcolor{link}{${title}}${description ? ':' : ''}}`,
           description,
           tags && r`\\{\color{muted}${tags}}`
         ],
@@ -121,7 +123,7 @@ const renderers: SectionRenderers = {
     return [
       r`\sectionhead[5.6bp]{${headings.projects || 'Projects'}}`,
       r`\begin{bullets}`,
-      ...items.map((item) => r`\item ${item}`),
+      ...items.map((item) => r`\item {} ${item}`),
       r`\end{bullets}`
     ].join('\n')
   },
@@ -143,7 +145,7 @@ const renderers: SectionRenderers = {
     return [
       r`\sectionhead[5.6bp]{${headings.awards || 'Awards'}}`,
       r`\begin{bullets}`,
-      ...items.map((item) => r`\item ${item}`),
+      ...items.map((item) => r`\item {} ${item}`),
       r`\end{bullets}`
     ].join('\n')
   }
@@ -213,8 +215,17 @@ ${PHOTO_PREAMBLE}
 \newcommand\entrygap{\par\vspace{11.5bp}}
 \newcommand\workgap{\par\vspace{15.2bp}}
 
-% An underline at a fixed depth, like the reference, not below descenders
-\newcommand\ul[1]{\leavevmode\setbox0\hbox{#1}\rlap{\rule[-0.17em]{\wd0}{0.084em}}\box0}
+% An underline at a fixed depth, like the reference, not below descenders.
+% Text wider than the line is underlined word by word, so it can wrap.
+\newcommand\ulbox{\rlap{\rule[-0.17em]{\wd0}{0.084em}}\box0 }
+\newcommand\ul[1]{\leavevmode\setbox0\hbox{#1}%
+  \ifdim\wd0>\linewidth
+    {\def\urlbreak{\egroup\ulbox\allowbreak\setbox0\hbox\bgroup}\ulwords#1 \ulend}%
+  \else\ulbox\fi}
+\def\ulwords#1 #2\ulend{\setbox0\hbox\bgroup#1\egroup\ulbox
+  \if\relax\detokenize{#2}\relax\else
+    \leaders\hrule height-0.086em depth0.17em\hskip\fontdimen2\font\relax
+    \ulwords#2\ulend\fi}
 
 % Icon size, icon, text
 \newcommand\contactrow[3]{%
