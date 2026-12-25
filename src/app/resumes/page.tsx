@@ -1,13 +1,15 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FiPlus, FiSearch, FiUpload } from 'react-icons/fi'
 import { authClient } from '@/db/auth-client'
 import { Header } from '@/components/generator/Header'
+import { AddToClaudeCard } from '@/components/resumes/AddToClaudeCard'
 import { ResumeCard } from '@/components/resumes/ResumeCard'
 import { CreateResumeDialog } from '@/components/resumes/CreateResumeDialog'
 import { ImportResumeDialog } from '@/components/resumes/ImportResumeDialog'
+import { ResumeFileDrop } from '@/components/resumes/ResumeFileDrop'
 import { tagColorMap } from '@/lib/tagColors'
 import { useQuery } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
@@ -33,6 +35,9 @@ export default function ResumesPage() {
   const error = !resumeRequest.data ? resumeRequest.error?.message : null
   const [query, setQuery] = useState('')
   const [activeTags, setActiveTags] = useState<string[]>([])
+  const [droppedFile, setDroppedFile] = useState<File | null>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const clearDroppedFile = useCallback(() => setDroppedFile(null), [])
 
   const usedTags = useMemo(
     () => Array.from(new Set(resumes.flatMap((r) => r.tags ?? []))).sort(),
@@ -61,21 +66,26 @@ export default function ResumesPage() {
     }
   }, [session, isPending, router])
 
-  if (isPending) return <LibrarySkeleton title="My Resumes" />
+  if (isPending) return <LibrarySkeleton title="My Resumes" preview />
   if (!session) return null
 
   return (
     <div className="min-h-screen bg-app-background text-slate-100">
+      <ResumeFileDrop onFile={setDroppedFile} />
       <Header
         showTags={false}
         className="relative z-10 border-b border-app-border bg-app-background/90 backdrop-blur"
       />
 
-      <main className="relative z-10 mx-auto max-w-5xl px-6 py-10">
+      <main className="relative z-10 mx-auto max-w-5xl px-6 py-10 has-[[data-corner-card]]:pb-96">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start justify-between gap-3 sm:block">
             <div className="min-w-0">
-              <h1 className="whitespace-nowrap text-2xl font-semibold tracking-tight text-white">
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="whitespace-nowrap text-2xl font-semibold tracking-tight text-white focus:outline-none"
+              >
                 My Resumes
               </h1>
               {!loading && !error && (
@@ -96,7 +106,10 @@ export default function ResumesPage() {
           </div>
 
           <div className="flex items-center gap-2 sm:justify-end">
-            <ImportResumeDialog>
+            <ImportResumeDialog
+              droppedFile={droppedFile}
+              onDroppedFileHandled={clearDroppedFile}
+            >
               <button className="flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-app-button border border-app-border bg-app-surface px-4 text-sm font-medium text-white transition hover:bg-app-control">
                 <FiUpload size={15} />
                 Import
@@ -181,7 +194,7 @@ export default function ResumesPage() {
             </button>
           </p>
         )}
-        {loading && <CardSkeletons label="Loading resumes" />}
+        {loading && <CardSkeletons label="Loading resumes" preview />}
 
         {error && (
           <div className="rounded-app-card border border-red-500/20 bg-red-500/10 px-5 py-4 text-sm text-red-400">
@@ -232,7 +245,7 @@ export default function ResumesPage() {
           )}
 
         {!loading && !error && visibleResumes.length > 0 && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="stagger-children grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {visibleResumes.map((resume) => (
               <ResumeCard
                 key={resume._id}
@@ -241,10 +254,17 @@ export default function ResumesPage() {
                 tags={resume.tags}
                 tagMap={tagMap}
                 updatedAt={resume.updatedAt}
+                preview={resume.preview}
               />
             ))}
           </div>
         )}
+
+        <AddToClaudeCard
+          show={!loading && !error && resumes.length > 0}
+          // The card can be closed anywhere on the page, so do not jump up.
+          onHide={() => headingRef.current?.focus({ preventScroll: true })}
+        />
       </main>
     </div>
   )

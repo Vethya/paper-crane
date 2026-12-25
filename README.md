@@ -16,6 +16,8 @@ https://github.com/user-attachments/assets/26929754-fcb4-4d67-be22-c3409da4b1d3
 - 🧩 **Reusable components:** Save experience, education, and other entries to copy into your resumes.
 - 📥 **Take your work with you:** Download your resume as a PDF or export its LaTeX source for further editing.
 
+- 🔌 **Works with Claude:** Connect your account and ask Claude to find, write, and tailor your resumes.
+
 Sign in to save multiple resumes and reusable components.
 
 ## Tech Stack
@@ -101,6 +103,14 @@ Photos are optional and are stored in a private [Vercel Blob](https://vercel.com
 4. For local development, copy the second store's `BLOB_READ_WRITE_TOKEN` from the project's environment variables into `.env.local`. Never use the production store's token there. Redeploy after you change a connection, because existing deployments keep their old settings.
 
 To host the app outside Vercel, select **Add a read-write token env var to this connection** when you create the first store, and set that token on your host.
+
+## Connect to Claude
+
+Paper Crane is also a [custom connector](https://claude.com/docs/connectors/custom/add-unlisted) for Claude. Open the account menu, select **Connected apps**, and select **Connect**, or go to `/connect/claude`. Claude opens with the name and address filled in. Add the connector, sign in with Google, and select **Allow**.
+
+Claude can then list, read, create, edit, duplicate, and delete your resumes, and manage your components and tags. To preview a resume or download the PDF, open the link that Claude gives you.
+
+If you self-host, Claude's servers must be able to reach your app, so it needs a public HTTPS address. `localhost` does not work. Set `BETTER_AUTH_URL` to that exact address, because Claude rejects a server that names a different one, and add `<your address>/api/auth/callback/google` to your Google OAuth client.
 
 ## Templates
 

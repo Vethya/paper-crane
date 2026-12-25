@@ -1,12 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { isCancelledError, useQueryClient } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { authClient } from '@/db/auth-client'
 import { loadResume } from '@/lib/resumeCache'
+import { boundSaver } from '@/lib/externalChanges'
 import { setResumeBaseVersion } from '@/lib/resumeVersion'
+import { useExternalChanges } from '@/hooks/useExternalChanges'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useAtom, useAtomValue, useSetAtom, useStore } from 'jotai'
 import { FormSkeleton } from '@/components/ui/skeleton'
@@ -38,8 +40,8 @@ import {
   readDraft,
   type Recovery
 } from '../../../lib/draftRecovery'
+import { Button, PrimaryButton } from '../../core/Button'
 import { RecoveryBanner } from '../RecoveryBanner'
-import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
 import latex, { prewarm } from '../../../lib/latex'
@@ -102,9 +104,12 @@ export function Form({
   const setResumeTitle = useSetAtom(resumeTitleAtom)
   const [loadedResumeId, setLoadedResumeId] = useAtom(loadedResumeIdAtom)
   const pendingEdits = useAtomValue(agentPendingEditsAtom)
+  const setPendingEdits = useSetAtom(agentPendingEditsAtom)
   const [photo, setPhoto] = useAtom(resumePhotoAtom)
   const formContext = useForm<FormValues>({ defaultValues: initialFormValues })
   const [recovery, setRecovery] = useState<Recovery | null>(null)
+  // Remounts inputs on reload: reset() keeps what an input shows for a missing key.
+  const [formKey, setFormKey] = useState(0)
   const scheduler = useMemo(() => createRenderScheduler({ compile: latex }), [])
   const owner = useMemo(
     () => ({
@@ -420,6 +425,38 @@ export function Form({
     return () => setFormSetValue(null)
   }, [controlsExternalUpdates, setFormSetValue, formContext.setValue])
 
+  const external = useExternalChanges({
+    resumeId,
+    account,
+    ready: !!resumeId && loadedResumeId === resumeId && !isLoadingResume,
+    recovering: !!recovery,
+    applyServer: ({ content, ...data }, discardLocal) => {
+      if (!resumeId) return
+      if (discardLocal) {
+        clearDraft(browserStorage, resumeId)
+        setPendingEdits([])
+      }
+      // Autosave treats the server copy as saved, so it never sends it back
+      // and never sends the edits being discarded.
+      boundSaver(resumeId)?.adopt(JSON.stringify(content))
+      const found = findRecovery(
+        readDraft(browserStorage, resumeId),
+        content,
+        data.updatedAt
+      )
+      if (!found) clearDraft(browserStorage, resumeId)
+      setRecovery(found)
+      formContext.reset(content)
+      setFormKey((key) => key + 1)
+      setFormData(content)
+      setResumeBaseVersion(resumeId, data.version ?? 0)
+      setPhoto(resumePhotoUrl(resumeId, data.photoId))
+      setResumeTags(data.tags ?? [])
+      setResumeTitle(data.title ?? '')
+      if (!document.hidden) void generateAndSetResume(content)
+    }
+  })
+
   const handleFormSubmit = useCallback(async () => {
     if (!owner.ready) return
 
@@ -446,7 +483,9 @@ export function Form({
     <FormProvider {...formContext}>
       <form
         className={twMerge(
-          clsx('overflow-x-hidden overflow-y-auto xl:h-full', className)
+          'overflow-x-hidden overflow-y-auto xl:h-full',
+          external.changedElsewhere && 'scroll-pt-48',
+          className
         )}
         data-resume-form
         id={formId}
@@ -468,21 +507,65 @@ export function Form({
           <FormSkeleton />
         ) : (
           <>
-            {recovery && (
-              <RecoveryBanner
-                recovery={recovery}
-                onRestore={restoreDraft}
-                onDiscard={discardDraft}
-              />
-            )}
-            <AgentFieldFocuser />
-            {currSection === 'templates' && <TemplatesSection />}
-            {currSection === 'basics' && <ProfileSection />}
-            {currSection === 'education' && <EducationSection />}
-            {currSection === 'work' && <WorkSection />}
-            {currSection === 'skills' && <SkillsSection />}
-            {currSection === 'awards' && <AwardSection />}
-            {currSection === 'projects' && <ProjectsSection />}
+            {/* Always here, so screen readers announce the card in it. */}
+            <div
+              role="status"
+              className="sticky top-0 z-20 rounded-t-app-panel bg-app-surface px-6 pt-6 empty:pt-0"
+            >
+              {external.changedElsewhere && (
+                <div className="review-accent-border rounded-app-card border bg-app-background p-4 text-sm">
+                  <p className="review-accent-text font-medium">
+                    This resume was changed somewhere else (for example by
+                    Claude).
+                  </p>
+                  <p className="mt-1 text-slate-400">
+                    {external.reviewing
+                      ? 'Load latest discards your unsaved edits and the agent review. To keep yours, finish the review first.'
+                      : 'Your edits are not saved until you choose. Load latest discards them. Keep mine replaces the other change.'}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <PrimaryButton
+                      type="button"
+                      className="h-8"
+                      disabled={external.loading}
+                      onClick={() => void external.loadLatest()}
+                    >
+                      Load latest
+                    </PrimaryButton>
+                    {!external.reviewing && (
+                      <Button
+                        type="button"
+                        className="h-8"
+                        disabled={external.loading}
+                        onClick={() => void external.keepMine()}
+                      >
+                        Keep mine
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+            <Fragment key={formKey}>
+              {recovery && (
+                <RecoveryBanner
+                  recovery={recovery}
+                  onRestore={restoreDraft}
+                  onDiscard={discardDraft}
+                />
+              )}
+              <AgentFieldFocuser />
+              {/* The key remounts it, so each section fades in on switch. */}
+              <div key={currSection} className="motion-safe:animate-enter-up">
+                {currSection === 'templates' && <TemplatesSection />}
+                {currSection === 'basics' && <ProfileSection />}
+                {currSection === 'education' && <EducationSection />}
+                {currSection === 'work' && <WorkSection />}
+                {currSection === 'skills' && <SkillsSection />}
+                {currSection === 'awards' && <AwardSection />}
+                {currSection === 'projects' && <ProjectsSection />}
+              </div>
+            </Fragment>
           </>
         )}
       </form>

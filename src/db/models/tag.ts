@@ -1,5 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose'
+import { Schema, Document } from 'mongoose'
 import type { TagColor } from '@/lib/tagColors'
+import { defineModel } from '../defineModel'
 
 export interface ITag extends Document {
   userId: string
@@ -16,4 +17,4 @@ const TagSchema = new Schema<ITag>(
   { timestamps: true }
 )
 
-export const Tag = mongoose.models.Tag ?? mongoose.model<ITag>('Tag', TagSchema)
+export const Tag = defineModel<ITag>('Tag', TagSchema)
