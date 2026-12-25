@@ -83,9 +83,9 @@ test('template output bolds only highlights, descriptions, and summaries', () =>
   assert.match(texDoc, /\{\\textbf\{\*\*Piper\*\*\}\}/)
   assert.match(texDoc, /\\textbf\{\*\*Hack\*\*\}/)
 
-  assert.match(texDoc, /\\item Shipped \\textbf\{React\}/)
-  assert.match(texDoc, /\\item \\textbf\{a\\_b\}/)
-  assert.match(texDoc, /\\item plain\\_text/)
+  assert.match(texDoc, /\\item \{\} Shipped \\textbf\{React\}/)
+  assert.match(texDoc, /\\item \{\} \\textbf\{a\\_b\}/)
+  assert.match(texDoc, /\\item \{\} plain\\_text/)
   assert.match(texDoc, /A \\textbf\{fast\} chat/)
   assert.match(texDoc, /Won \\textbf\{1st\}/)
   // No description was stored, so Bare is followed by the section gap.

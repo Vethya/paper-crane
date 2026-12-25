@@ -80,7 +80,7 @@ const generator: Generator = {
             dateRange || ''
           }}
             \\begin{itemize}
-              \\item ${degreeLine}
+              \\item {} ${degreeLine}
             \\end{itemize}
           \\end{cvsubsection}
         `
@@ -120,7 +120,7 @@ const generator: Generator = {
         if (highlights) {
           highlightLines = source`
             \\begin{itemize}%
-              ${highlights.map((highlight) => `\\item ${highlight}`)}
+              ${highlights.map((highlight) => `\\item {} ${highlight}`)}
             \\end{itemize}
             `
         }
@@ -149,7 +149,7 @@ const generator: Generator = {
       \\begin{itemize}
       ${skills.map((skill) => {
         const { name, keywords = [] } = skill
-        return `\\item ${name ? `${name}: ` : ''} ${keywords.join(', ') || ''}`
+        return `\\item {} ${name ? `${name}: ` : ''} ${keywords.join(', ') || ''}`
       })}
       \\end{itemize}
       \\end{cvsubsection}
@@ -189,7 +189,7 @@ const generator: Generator = {
           line += ` ${keywords.join(', ')}`
         }
 
-        return `\\item ${line}`
+        return `\\item {} ${line}`
       })}
       \\end{itemize}
       \\end{cvsubsection}
@@ -228,7 +228,7 @@ const generator: Generator = {
           line += ` ${date}`
         }
 
-        return `\\item ${line}`
+        return `\\item {} ${line}`
       })}
       \\end{itemize}
       \\end{cvsubsection}
