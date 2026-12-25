@@ -1,4 +1,4 @@
-import { stripIndent, source } from 'common-tags'
+import { stripIndent, source } from './tags'
 import { WHITESPACE } from './constants'
 import { FormValues, Generator } from '../../types'
 import { href } from './escape'

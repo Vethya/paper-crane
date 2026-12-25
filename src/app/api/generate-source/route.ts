@@ -6,7 +6,7 @@ import { SourceZipSchema } from '../../../lib/apiSchemas'
 // No session check: the ZIP is built only from the request body, and guests
 // can use the generator too.
 export async function POST(request: Request) {
-  const { data, error } = await parseBody(request, SourceZipSchema)
+  const { data, error } = await parseBody(request, SourceZipSchema, 1_000_000)
   if (error) return error
   try {
     // The schema allows nulls in text fields, as the raw body did before.
