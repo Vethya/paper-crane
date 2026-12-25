@@ -125,7 +125,7 @@ const generator: Generator = {
         if (highlights) {
           dutyLines = source`
             \\begin{itemize} \\itemsep -1pt
-              ${highlights.map((duty) => `\\item ${duty}`)}
+              ${highlights.map((duty) => `\\item {} ${duty}`)}
             \\end{itemize}
           `
         }

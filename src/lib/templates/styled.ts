@@ -60,6 +60,8 @@ export const ICONS_PREAMBLE = String.raw`
   \dimen0=\dimexpr(\capheight-\ht0+\dp0)/2\relax
   \ht0=0pt \dp0=0pt \raise\dimen0\box0 }
 \newcommand\iconbox[3]{\makebox[#1][c]{\icon{#2}{#3}}}
+% Where a shown URL may wrap. Off, so it cannot change the letter spacing.
+\newcommand\urlbreak{}
 `
 
 // \photo{diameter}{ring width}{ring color}: photo.jpg cropped to a circle.
@@ -96,19 +98,24 @@ export function websiteKind(url: string): WebsiteKind {
   return 'website'
 }
 
-// The URL shown without its scheme, www. or trailing slash, escaped
+// The URL shown without its scheme, www. or trailing slash, escaped, with a
+// place to wrap after each / . and -
 export function displayUrl(url: string) {
-  return esc(
-    url
-      .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
-      .replace(/^www\./i, '')
-      .replace(/\/+$/, '')
-  )
+  const shown = url
+    .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+    .replace(/^www\./i, '')
+  // Not /\/+$/, which takes seconds on a long run of slashes
+  let end = shown.length
+  while (shown[end - 1] === '/') end--
+  return esc(shown.slice(0, end)).replace(/[/.-]/g, '$&\\urlbreak ')
 }
 
 // A clickable link, adding https:// when the user left out the scheme
 export function link(url: string, text?: string) {
-  const target = /^[a-z][a-z0-9+.-]*:/i.test(url) ? url : `https://${url}`
+  // A port, as in example.com:8080, is not a scheme
+  const target = /^([a-z][a-z0-9+.-]*:\/\/|mailto:|tel:)/i.test(url)
+    ? url
+    : `https://${url}`
   return `\\href{${escUrl(target)}}{${text ?? displayUrl(url)}}`
 }
 
@@ -172,13 +179,14 @@ const WEBSITE_ICON: Record<WebsiteKind, string> = {
   website: '\\iconGlobe'
 }
 
+// The {} after \item keeps a leading [ in the text from being read as a label.
 // A bulleted list in the template's own `bullets` list, or nothing
 export function bulletList(items: string[]) {
   const filled = items.filter(Boolean)
   if (!filled.length) return ''
   return [
     '\\begin{bullets}',
-    ...filled.map((item) => `\\item ${item}`),
+    ...filled.map((item) => `\\item {} ${item}`),
     '\\end{bullets}'
   ].join('\n')
 }

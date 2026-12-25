@@ -188,7 +188,7 @@ const generator: Generator = {
         if (highlights) {
           highlightLines = source`
             \\begin{tightemize}
-              ${highlights.map((highlight) => `\\item ${highlight}`)}
+              ${highlights.map((highlight) => `\\item {} ${highlight}`)}
             \\end{tightemize}
             `
         }
