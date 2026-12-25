@@ -20,6 +20,9 @@ import {
   type ResumeComponentType
 } from '@/lib/resumeComponents'
 import type { FormValues } from '@/types'
+import { LoadingLabel } from '@/components/ui/loading-label'
+import { toast } from '@/components/ui/sonner'
+import { errorMessage } from '@/lib/errorMessage'
 
 interface ComponentEditorDialogProps {
   component?: ResumeComponent | null
@@ -72,7 +75,7 @@ export function ComponentEditorDialog({
       await onSave(content)
       onOpenChange(false)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save component')
+      toast.error(errorMessage(err, 'Unable to save component.'))
     } finally {
       setSaving(false)
     }
@@ -135,9 +138,10 @@ export function ComponentEditorDialog({
             type="submit"
             form="component-editor-form"
             disabled={saving}
+            aria-busy={saving}
             className="rounded-app-button border border-white bg-white px-4 py-2 text-sm font-medium text-app-background transition hover:bg-app-primaryHover disabled:opacity-50"
           >
-            {saving ? 'Saving...' : 'Save'}
+            <LoadingLabel loading={saving}>Save</LoadingLabel>
           </button>
         </DialogFooter>
       </DialogContent>

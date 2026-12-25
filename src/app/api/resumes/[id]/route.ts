@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { invalidId, parseBody } from '@/lib/apiValidation'
 import { UpdateResumeSchema } from '@/lib/apiSchemas'
-import { deleteResume, getResume, updateResume } from '@/lib/services/resumes'
+import {
+  deleteResume,
+  getResume,
+  getResumeVersion,
+  updateResume
+} from '@/lib/services/resumes'
 
 export async function GET(
   request: NextRequest,
@@ -17,6 +22,12 @@ export async function GET(
   const badId = invalidId(id)
   if (badId) return badId
 
+  if (new URL(request.url).searchParams.get('fields') === 'version') {
+    const version = await getResumeVersion(session.user.id, id)
+    if (version === null)
+      return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    return NextResponse.json({ version })
+  }
   const resume = await getResume(session.user.id, id)
   if (!resume) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })

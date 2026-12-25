@@ -2,7 +2,8 @@ import { createMcpHandler } from '@modelcontextprotocol/server'
 import { requireMcpAuth } from '@better-auth/mcp'
 import { auth } from '@/lib/auth'
 import { env } from '@/env'
-import { MCP_SCOPES, mcpResourceUrl } from '@/lib/mcpAuth'
+import { MCP_SCOPES, mcpChallenge, mcpResourceUrl } from '@/lib/mcpAuth'
+import { isAppAllowed } from '@/lib/services/connectedApps'
 import { createPaperCraneServer } from './server'
 
 // One fresh MCP server per request, no sessions. 2025-era clients are served
@@ -15,8 +16,13 @@ const mcp = createMcpHandler(createPaperCraneServer, {
 // audience (this endpoint), and answers 401 with discovery hints otherwise.
 export const handleMcpRequest = requireMcpAuth(
   auth,
-  (request, claims) =>
-    mcp.fetch(request, {
+  async (request, claims) => {
+    // An access token stays valid for an hour, so a removed app needs this
+    // check to lose access at once.
+    if (!(await isAppAllowed(String(claims.sub), String(claims.azp))))
+      return mcpChallenge(env.BETTER_AUTH_URL)
+
+    return mcp.fetch(request, {
       authInfo: {
         token: request.headers.get('authorization')?.slice(7) ?? '',
         clientId: String(claims.azp ?? ''),
@@ -25,7 +31,8 @@ export const handleMcpRequest = requireMcpAuth(
           .filter(Boolean),
         extra: { userId: claims.sub }
       }
-    }),
+    })
+  },
   {
     resource: mcpResourceUrl(env.BETTER_AUTH_URL),
     requiredScopes: ['resumes:read'],

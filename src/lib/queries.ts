@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import type { FormValues } from '@/types'
+import type { ResumePreview } from './resumePreview'
 import type { TagColor } from './tagColors'
 import type { ResumeComponent } from './resumeComponents'
 
@@ -8,6 +9,8 @@ export interface ResumeListItem {
   title: string
   tags?: string[]
   updatedAt: string
+  // Only the list route sends it, not a single resume's route.
+  preview?: ResumePreview
 }
 
 export interface SavedResume extends ResumeListItem {
@@ -21,6 +24,12 @@ export interface TagItem {
   _id: string
   name: string
   color: TagColor
+}
+
+/** An app that the user allowed to use this account. */
+export interface Consent {
+  clientId: string
+  scopes?: string[]
 }
 
 export class ApiError extends Error {
@@ -49,7 +58,9 @@ export const queryKeys = {
   details: (account: string | null) => ['account', account, 'resume'] as const,
   tags: (account: string | null) => ['account', account, 'tags'] as const,
   components: (account: string | null) =>
-    ['account', account, 'components'] as const
+    ['account', account, 'components'] as const,
+  consents: (account: string | null) =>
+    ['account', account, 'consents'] as const
 }
 
 async function read<T>(url: string, signal: AbortSignal): Promise<T> {
@@ -83,4 +94,14 @@ export const componentsQuery = (account: string | null) => ({
   queryFn: ({ signal }: { signal: AbortSignal }) =>
     read<ResumeComponent[]>('/api/components', signal),
   enabled: !!account
+})
+
+// The apps this account allowed through MCP sign-in, from Better Auth.
+export const consentsQuery = (account: string | null) => ({
+  queryKey: queryKeys.consents(account),
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    read<Consent[]>('/api/auth/oauth2/get-consents', signal),
+  staleTime: Infinity,
+  // A late answer would pop the Claude card up over a list already in use.
+  retry: false
 })

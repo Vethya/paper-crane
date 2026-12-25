@@ -15,9 +15,32 @@ const {
 describe('resumes', () => {
   test('every query includes userId, and list hides content', async () => {
     const { resumes, Resume, db } = harness()
-    Resume.queue('find', [{ title: 'A' }])
-    assert.deepEqual(await resumes.listResumes('user-1'), [{ title: 'A' }])
-    assert.equal(Resume.calls[0].projection.content, 0)
+    Resume.queue('find', [
+      {
+        title: 'A',
+        content: {
+          basics: { name: 'Ada', email: 'ada@example.com' },
+          projects: [{ name: 'Engine', description: 'built the engine' }]
+        }
+      }
+    ])
+    assert.deepEqual(await resumes.listResumes('user-1'), [
+      {
+        title: 'A',
+        preview: {
+          name: 'Ada',
+          contact: 'ada@example.com',
+          sections: [{ heading: 'Projects', text: 'Engine' }]
+        }
+      }
+    ])
+    assert.equal(Resume.calls[0].projection.content, undefined)
+    assert.equal(Resume.calls[0].projection['content.basics.name'], 1)
+    assert.equal(Resume.calls[0].projection['content.projects.name'], 1)
+    assert.equal(
+      Resume.calls[0].projection['content.work.highlights'],
+      undefined
+    )
     assert.deepEqual(Resume.calls[0].sort, { updatedAt: -1 })
     assertOwned(Resume.calls)
     assert.equal(db.connects, 1)
@@ -348,6 +371,22 @@ test('duplicateResume copies tags and content into a new resume', async () => {
 test('new resumes default version to 0', () => {
   const { Resume } = load(join(__dirname, '../src/db/models/resume.ts'), {})
   assert.equal(Resume.schema.path('version').options.default, 0)
+})
+
+test("getResumeVersion reads only the version of the user's resume", async () => {
+  const { resumes, Resume } = harness()
+  Resume.queue('findOne', { version: 4 })
+  assert.equal(await resumes.getResumeVersion('user-1', 'id-1'), 4)
+  assert.deepEqual(Resume.calls[0].filter, { _id: 'id-1', userId: 'user-1' })
+  assert.deepEqual(Resume.calls[0].projection, { version: 1 })
+
+  const missing = harness()
+  assert.equal(await missing.resumes.getResumeVersion('user-1', 'gone'), null)
+
+  // Resumes saved before versions existed count as version 0.
+  const legacy = harness()
+  legacy.Resume.queue('findOne', {})
+  assert.equal(await legacy.resumes.getResumeVersion('user-1', 'id-1'), 0)
 })
 
 test('PATCH maps a version conflict to 409', async () => {

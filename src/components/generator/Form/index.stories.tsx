@@ -6,6 +6,7 @@ import { isPreviewStaleAtom, resumeAtom } from '@/atoms/resume'
 import { seeded } from '@/stories/seed'
 import { removeEdit } from '@/stories/fixtures/agent'
 import latex from '@/lib/latex'
+import { noteSaveConflict } from '@/lib/externalChanges'
 import { Form } from './index'
 
 const meta = {
@@ -19,9 +20,9 @@ type Story = StoryObj<typeof meta>
 
 export const Profile: Story = {
   play: async ({ canvas }) => {
-    await expect(
-      canvas.findByDisplayValue('Jordan Diaz')
-    ).resolves.toBeVisible()
+    const name = await canvas.findByDisplayValue('Jordan Diaz')
+    // The section fades in when it mounts.
+    await waitFor(() => expect(name).toBeVisible())
   }
 }
 export const Templates: Story = { args: { activeSection: 'templates' } }
@@ -37,6 +38,25 @@ export const Skills: Story = {
 export const Projects: Story = { args: { activeSection: 'projects' } }
 export const Awards: Story = { args: { activeSection: 'awards' } }
 export const Loading: Story = { parameters: { apiLoading: true } }
+export const ChangedElsewhere: Story = {
+  play: async ({ canvas }) => {
+    const name = await canvas.findByDisplayValue('Jordan Diaz')
+    // The editor starts listening for conflicts just after the form loads.
+    const status = canvas.getByRole('status')
+    await expect(status).toBeEmptyDOMElement()
+    await waitFor(() => {
+      noteSaveConflict('jordan', 1)
+      return expect(status).toHaveTextContent('changed somewhere else')
+    })
+    const card = status.firstElementChild!
+    // The card lines up with the fields below it.
+    await waitFor(() =>
+      expect(card.getBoundingClientRect().left).toBe(
+        name.getBoundingClientRect().left
+      )
+    )
+  }
+}
 
 function BuildFreshnessHarness() {
   const [edits, setEdits] = useAtom(agentPendingEditsAtom)

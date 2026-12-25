@@ -124,6 +124,23 @@ export function createAutoSaver({
       schedule(delay)
     },
 
+    adopt(snapshot: string) {
+      baseline = lastSaved = snapshot
+      pending = null
+      clearTimeout(timer)
+      timer = undefined
+      failures = 0
+      if (!saving) setStatus('idle')
+    },
+
+    overwrite(snapshot: string) {
+      failures = 0
+      pending = snapshot
+      pendingRevision = ++lastRevision
+      setStatus('pending')
+      schedule(delay)
+    },
+
     // Drops a debounced snapshot that has not started saving.
     cancel() {
       if (pending === null) return

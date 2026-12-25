@@ -119,13 +119,11 @@ function ComponentsContent() {
     const data = res.status === 204 ? null : await res.json().catch(() => null)
 
     if (res.status === 409) {
-      toast.error('That component is already saved.')
-      throw new Error('Duplicate component')
+      throw new Error('That component is already saved.')
     }
 
     if (!res.ok) {
-      toast.error(data?.error ?? 'Unable to save component.')
-      throw new Error(data?.error ?? 'Unable to save component')
+      throw new Error(data?.error ?? 'Unable to save component.')
     }
 
     await refreshComponents()
@@ -291,7 +289,7 @@ function ComponentsContent() {
           )}
 
         {!loading && !error && activeComponents.length > 0 && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="stagger-children grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {activeComponents.map((component) => (
               <ComponentCard
                 key={component._id}
