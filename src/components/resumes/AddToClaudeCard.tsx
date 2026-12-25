@@ -73,7 +73,7 @@ export function AddToClaudeCard({ show, onHide }: Props) {
           Add to Claude
         </a>
         <p className="mt-2.5 text-center text-xs text-slate-400">
-          Also in your profile menu
+          Also in your profile menu, under Connected apps
         </p>
       </div>
       {/* A solid background, because the artwork does not follow the theme. */}

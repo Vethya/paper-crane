@@ -6,7 +6,13 @@ import { ClaudeLogo } from './ClaudeLogo'
  * ID, or any app could call itself Claude and get the logo.
  */
 export const AI_APPS = [
-  { name: 'Claude', clientId: CLAUDE_CLIENT_ID, Logo: ClaudeLogo },
+  {
+    name: 'Claude',
+    clientId: CLAUDE_CLIENT_ID,
+    Logo: ClaudeLogo,
+    pitch: 'Write, update and tailor your resumes',
+    connectHref: '/connect/claude'
+  },
   {
     name: 'Claude Code',
     clientId: 'https://claude.ai/oauth/claude-code-client-metadata',

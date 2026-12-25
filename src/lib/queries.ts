@@ -26,6 +26,12 @@ export interface TagItem {
   color: TagColor
 }
 
+/** An app that the user allowed to use this account. */
+export interface Consent {
+  clientId: string
+  scopes?: string[]
+}
+
 export class ApiError extends Error {
   constructor(public status: number) {
     super(`Request failed with status ${status}`)
@@ -94,7 +100,7 @@ export const componentsQuery = (account: string | null) => ({
 export const consentsQuery = (account: string | null) => ({
   queryKey: queryKeys.consents(account),
   queryFn: ({ signal }: { signal: AbortSignal }) =>
-    read<{ clientId: string }[]>('/api/auth/oauth2/get-consents', signal),
+    read<Consent[]>('/api/auth/oauth2/get-consents', signal),
   staleTime: Infinity,
   // A late answer would pop the Claude card up over a list already in use.
   retry: false
