@@ -31,7 +31,8 @@ export function claudeInstallUrl(baseUrl: string, name: string) {
 
 // Claude's web, desktop and mobile apps identify themselves with this URL.
 // Claude Code has another one on the same host, so match all of it.
-const CLAUDE_CLIENT_ID = 'https://claude.ai/oauth/mcp-oauth-client-metadata'
+export const CLAUDE_CLIENT_ID =
+  'https://claude.ai/oauth/mcp-oauth-client-metadata'
 
 /**
  * Whether the user has allowed Claude before. A consent outlives a disconnect
@@ -86,20 +87,32 @@ export function protectedResourceMetadata(baseUrl: string) {
 }
 
 /** What each scope lets the client do, as shown on the consent page. */
-export const SCOPE_DESCRIPTIONS: Record<string, string> = {
-  openid: 'Confirm who you are',
-  profile: 'See your name and profile picture',
-  email: 'See your email address',
-  offline_access: 'Stay connected until you disconnect it',
-  'resumes:read': 'Read your resumes, components and tags',
-  'resumes:write': 'Create, edit and delete your resumes, components and tags'
+export const SCOPE_DESCRIPTIONS: Record<
+  string,
+  { title: string; detail?: string }
+> = {
+  openid: { title: 'Confirm who you are' },
+  profile: { title: 'See your name and profile picture' },
+  email: { title: 'See your email address' },
+  offline_access: {
+    title: 'Stay connected',
+    detail: 'Until you disconnect it'
+  },
+  'resumes:read': {
+    title: 'Read your resumes',
+    detail: 'Including components and tags'
+  },
+  'resumes:write': {
+    title: 'Create, edit and delete your resumes',
+    detail: 'Also components and tags. Saves right away.'
+  }
 }
 
 export function describeScopes(scope: string | null) {
   return (scope ?? '')
     .split(' ')
     .filter(Boolean)
-    .map((name) => SCOPE_DESCRIPTIONS[name] ?? name)
+    .map((name) => SCOPE_DESCRIPTIONS[name] ?? { title: name })
 }
 
 /**
@@ -114,4 +127,16 @@ export function urlHost(value: string | null) {
   } catch {
     return null
   }
+}
+
+/**
+ * Whether a sign-in link can still be used. Better Auth adds a signature and
+ * an expiry time in seconds. It checks both again when the user allows access,
+ * so this only decides which screen to show.
+ */
+export function isLiveOAuthLink(
+  { clientId, sig, exp }: Record<'clientId' | 'sig' | 'exp', string | null>,
+  now = Date.now()
+) {
+  return !!clientId && !!sig && Number(exp) * 1000 > now
 }

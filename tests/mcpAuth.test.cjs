@@ -23,6 +23,7 @@ const {
   claudeInstallUrl,
   hasClaudeConsent,
   describeScopes,
+  isLiveOAuthLink,
   mcpChallenge,
   protectedResourceMetadata
 } = load(join(__dirname, '../src/lib/mcpAuth.ts'))
@@ -39,11 +40,11 @@ test('the MCP resource is /api/mcp on the app origin', () => {
 })
 
 test('consent lists a description per requested scope', () => {
-  assert.deepEqual(describeScopes('resumes:read resumes:write'), [
-    'Read your resumes, components and tags',
-    'Create, edit and delete your resumes, components and tags'
-  ])
-  assert.deepEqual(describeScopes('unknown'), ['unknown'])
+  assert.deepEqual(
+    describeScopes('resumes:read resumes:write').map(({ title }) => title),
+    ['Read your resumes', 'Create, edit and delete your resumes']
+  )
+  assert.deepEqual(describeScopes('unknown'), [{ title: 'unknown' }])
   assert.deepEqual(describeScopes(null), [])
 })
 
@@ -122,4 +123,15 @@ test('only the consent for the Claude apps counts as connected', () => {
   assert.equal(hasClaudeConsent([]), false)
   assert.equal(hasClaudeConsent(others), false)
   assert.equal(hasClaudeConsent([...others, consent(claude)]), true)
+})
+
+test('a sign-in link needs a client, a signature and time left', () => {
+  const now = 1_000_000
+  const link = { clientId: 'https://app.test/client', sig: 'abc', exp: '1001' }
+  assert.equal(isLiveOAuthLink(link, now), true)
+  assert.equal(isLiveOAuthLink({ ...link, exp: '1000' }, now), false)
+  assert.equal(isLiveOAuthLink({ ...link, exp: null }, now), false)
+  assert.equal(isLiveOAuthLink({ ...link, exp: 'soon' }, now), false)
+  assert.equal(isLiveOAuthLink({ ...link, sig: null }, now), false)
+  assert.equal(isLiveOAuthLink({ ...link, clientId: null }, now), false)
 })
