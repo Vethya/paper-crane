@@ -68,7 +68,7 @@ export function PhotoCropDialog({
             disabled={saving}
             className="photo-crop max-h-[50svh]"
             renderSelectionAddon={() => (
-              <div className="pointer-events-none absolute inset-0 rounded-full border border-[rgb(255_255_255/0.7)]" />
+              <div className="photo-crop-circle pointer-events-none absolute inset-0 rounded-full" />
             )}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- A local file, which the image optimizer cannot fetch. */}
