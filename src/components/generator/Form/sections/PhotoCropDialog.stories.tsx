@@ -84,6 +84,28 @@ export const Cancel: Story = {
   }
 }
 
+export const SameSizeForEveryPhoto: Story = {
+  play: async ({ args, mount }) => {
+    const heights: number[] = []
+    for (const [width, height] of [
+      [900, 1200],
+      [600, 600],
+      [1600, 900],
+      [64, 64]
+    ]) {
+      await mount(
+        <Cropper key={width} {...args} width={width} height={height} />
+      )
+      const { getByAltText } = await dialog()
+      const photo = getByAltText('Photo to crop') as HTMLImageElement
+      await expect(photo.naturalWidth).toBe(width)
+      await expect(photo.width / photo.height).toBeCloseTo(width / height, 1)
+      heights.push(photo.closest<HTMLElement>('[role=dialog]')!.offsetHeight)
+    }
+    await expect(new Set(heights).size).toBe(1)
+  }
+}
+
 export const Light: Story = { globals: { theme: 'light' } }
 // The guides must stay visible on photos of any color.
 export const WhitePhoto: Story = { args: { fill: 'white' } }

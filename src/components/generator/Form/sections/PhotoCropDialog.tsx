@@ -57,7 +57,8 @@ export function PhotoCropDialog({
             the circle.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex justify-center rounded-app-small bg-[rgb(0_0_0/0.4)] p-4">
+        {/* A square of one size, so the dialog does not change with the photo. */}
+        <div className="mx-auto flex aspect-square w-full max-w-[calc(50svh+2rem)] items-center justify-center rounded-app-small bg-[rgb(0_0_0/0.4)] p-4 [container-type:inline-size]">
           <ReactCrop
             crop={crop}
             onChange={(_, percent) => setCrop(percent)}
@@ -66,7 +67,7 @@ export function PhotoCropDialog({
             keepSelection
             ruleOfThirds
             disabled={saving}
-            className="photo-crop max-h-[50svh]"
+            className="photo-crop max-h-[100cqw]"
             renderSelectionAddon={() => (
               <div className="photo-crop-circle pointer-events-none absolute inset-0 rounded-full" />
             )}
