@@ -1,5 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose'
+import { Schema, Document } from 'mongoose'
 import type { StoredTailoring } from '@/lib/agentTailoring'
+import { defineModel } from '../defineModel'
 
 type AgentMode = 'Chat' | 'Feedback' | 'Tailoring'
 
@@ -63,6 +64,7 @@ const AgentSessionSchema = new Schema<IAgentSession>(
   { timestamps: true }
 )
 
-export const AgentSession =
-  mongoose.models.AgentSession ??
-  mongoose.model<IAgentSession>('AgentSession', AgentSessionSchema)
+export const AgentSession = defineModel<IAgentSession>(
+  'AgentSession',
+  AgentSessionSchema
+)
