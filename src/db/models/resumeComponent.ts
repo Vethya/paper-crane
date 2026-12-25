@@ -1,8 +1,9 @@
-import mongoose, { Document, Schema } from 'mongoose'
+import { Document, Schema } from 'mongoose'
 import type {
   ResumeComponentContent,
   ResumeComponentType
 } from '@/lib/resumeComponents'
+import { defineModel } from '../defineModel'
 
 export interface IResumeComponent extends Document {
   userId: string
@@ -102,6 +103,7 @@ ResumeComponentSchema.path('content').validate(function (
   return !!schema && !!value
 })
 
-export const ResumeComponent =
-  mongoose.models.ResumeComponent ??
-  mongoose.model<IResumeComponent>('ResumeComponent', ResumeComponentSchema)
+export const ResumeComponent = defineModel<IResumeComponent>(
+  'ResumeComponent',
+  ResumeComponentSchema
+)

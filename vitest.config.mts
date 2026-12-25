@@ -16,8 +16,7 @@ export default defineConfig({
             'zod',
             'react-icons/md',
             'react-markdown',
-            'remark-gfm',
-            'common-tags'
+            'remark-gfm'
           ]
         },
         test: {

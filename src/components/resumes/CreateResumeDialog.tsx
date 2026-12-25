@@ -15,6 +15,9 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { LoadingLabel } from '@/components/ui/loading-label'
+import { toast } from '@/components/ui/sonner'
+import { errorMessage } from '@/lib/errorMessage'
 
 interface CreateResumeDialogProps {
   children: React.ReactNode
@@ -43,15 +46,15 @@ export function CreateResumeDialog({ children }: CreateResumeDialogProps) {
         body: JSON.stringify({ title })
       })
       if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error ?? 'Failed to create resume')
+        const data = await res.json().catch(() => null)
+        throw new Error(data?.error ?? 'Failed to create resume')
       }
       const { _id } = await res.json()
       void client.invalidateQueries({ queryKey: queryKeys.resumes(account) })
       setOpen(false)
       router.push(`/generator?id=${_id}`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong')
+      toast.error(errorMessage(err, 'Something went wrong'))
     } finally {
       setLoading(false)
     }
@@ -106,9 +109,10 @@ export function CreateResumeDialog({ children }: CreateResumeDialogProps) {
             <button
               onClick={handleCreate}
               disabled={loading || !title.trim()}
+              aria-busy={loading}
               className="rounded-app-button border border-white/90 bg-white px-4 py-2 text-sm font-medium text-app-background transition hover:bg-app-primaryHover disabled:opacity-50"
             >
-              {loading ? 'Creating…' : 'Create'}
+              <LoadingLabel loading={loading}>Create</LoadingLabel>
             </button>
           </DialogFooter>
         </DialogContent>
