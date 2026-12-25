@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { saveResume, trackResumeWork } from '@/lib/resumeCache'
+import { bindSaver } from '@/lib/externalChanges'
 import { useSetAtom } from 'jotai'
 import { saveStateAtom } from '@/atoms/saveState'
 import {
@@ -34,7 +35,9 @@ export function useResumeSaver(
     snapshot: string,
     revision: number
   ) => Promise<SaveResult>,
-  baseline?: string
+  baseline?: string,
+  // Only the content autosaver: the editor reload and "Keep mine" drive it.
+  bind = false
 ) {
   const client = useQueryClient()
   const setSaveState = useSetAtom(saveStateAtom)
@@ -51,6 +54,7 @@ export function useResumeSaver(
       baseline
     })
     saverRef.current = saver
+    const release = bind ? bindSaver(resumeId, saver) : () => {}
     const flush = () => trackResumeWork(client, resumeId, saver.flush())
 
     const handleVisibilityChange = () => {
@@ -67,6 +71,7 @@ export function useResumeSaver(
     window.addEventListener('beforeunload', handleBeforeUnload)
 
     return () => {
+      release()
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('pagehide', handlePageHide)
       window.removeEventListener('beforeunload', handleBeforeUnload)
@@ -75,7 +80,7 @@ export function useResumeSaver(
       setSaveState('idle')
       void flush()
     }
-  }, [resumeId, save, baseline, setSaveState, client])
+  }, [resumeId, save, baseline, setSaveState, client, bind])
 
   return saverRef
 }

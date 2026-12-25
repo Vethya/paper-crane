@@ -16,6 +16,13 @@ const workerHeaders = [
   }
 ]
 
+// Another site must not show these pages in a hidden frame and trick the user
+// into a click on Allow.
+const noFrameHeaders = [
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+  { key: 'X-Frame-Options', value: 'DENY' }
+]
+
 const NextConfig = {
   reactStrictMode: true,
   // The source ZIP route reads template files from public/, which serverless
@@ -28,6 +35,8 @@ const NextConfig = {
   },
   async headers() {
     return [
+      { source: '/consent', headers: noFrameHeaders },
+      { source: '/login', headers: noFrameHeaders },
       {
         source: '/siglum-worker.js',
         headers: workerHeaders

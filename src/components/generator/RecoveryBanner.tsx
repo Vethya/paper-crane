@@ -22,7 +22,7 @@ export function RecoveryBanner({
   return (
     <div
       role="status"
-      className="review-accent-border mb-4 rounded-app-card border p-4 text-sm"
+      className="review-accent-border mx-6 mt-6 rounded-app-card border p-4 text-sm"
     >
       <p className="review-accent-text font-medium">
         You have unsaved changes from {time}.
