@@ -44,6 +44,7 @@ type Story = StoryObj<typeof meta>
 export const NotConnected: Story = {
   parameters: { apiData: [] },
   play: async () => {
+    await expect(await screen.findAllByRole('listitem')).toHaveLength(1)
     const link = await screen.findByRole('link', { name: 'Connect Claude' })
     await expect(link).toHaveAttribute('href', '/connect/claude')
     await expect(link).toHaveAttribute('target', '_blank')
@@ -58,6 +59,27 @@ export const Connected: Story = {
     )
     await expectVisible(screen.getByText('Can read and edit your resumes'))
     await expect(screen.queryByRole('link')).toBeNull()
+  }
+}
+
+// Claude Code connects from the terminal, so it has no Connect button here.
+export const ClaudeCode: Story = {
+  parameters: {
+    apiData: [
+      {
+        clientId: 'https://claude.ai/oauth/claude-code-client-metadata',
+        scopes: ['resumes:read', 'resumes:write']
+      }
+    ]
+  },
+  play: async () => {
+    await expectVisible(
+      await screen.findByRole('button', { name: 'Remove Claude Code' })
+    )
+    await expect(
+      screen.getByRole('link', { name: 'Connect Claude' })
+    ).toBeVisible()
+    await expect(document.querySelectorAll('[fill="#D97757"]')).toHaveLength(2)
   }
 }
 

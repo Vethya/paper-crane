@@ -12,6 +12,11 @@ export const AI_APPS = [
     Logo: ClaudeLogo,
     pitch: 'Write, update and tailor your resumes',
     connectHref: '/connect/claude'
+  },
+  {
+    name: 'Claude Code',
+    clientId: 'https://claude.ai/oauth/claude-code-client-metadata',
+    Logo: ClaudeLogo
   }
 ]
 

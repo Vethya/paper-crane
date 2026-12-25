@@ -121,7 +121,8 @@ function AppList({ onRemove }: { onRemove: (app: RemovableApp) => void }) {
       </div>
     )
 
-  const clientIds = [...AI_APPS, ...consents].map((item) => item.clientId)
+  const connectable = AI_APPS.filter((app) => app.connectHref)
+  const clientIds = [...connectable, ...consents].map((item) => item.clientId)
   return (
     <ul className="space-y-4">
       {[...new Set(clientIds)].map((clientId) => (
