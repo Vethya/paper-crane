@@ -1,5 +1,6 @@
-import mongoose, { Schema, Document } from 'mongoose'
+import { Schema, Document } from 'mongoose'
 import type { FormValues } from '@/types'
+import { defineModel } from '../defineModel'
 
 export interface IResume extends Document {
   userId: string
@@ -128,5 +129,4 @@ const ResumeSchema = new Schema<IResume>(
   { timestamps: true }
 )
 
-export const Resume =
-  mongoose.models.Resume ?? mongoose.model<IResume>('Resume', ResumeSchema)
+export const Resume = defineModel<IResume>('Resume', ResumeSchema)

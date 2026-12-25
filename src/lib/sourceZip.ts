@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import Archiver from 'archiver'
-import { stripIndent } from 'common-tags'
+import { stripIndent } from './templates/tags'
 import getTemplateData from './templates'
 import { templateAssetEntries } from './latexAssets'
 import { FormValues } from '../types'

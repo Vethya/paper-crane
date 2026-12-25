@@ -66,9 +66,12 @@ function project(doc, fields) {
       : Object.entries(fields)
   const names = entries.map(([name]) => name)
   const including = entries.some(([, on]) => on)
+  // A nested path such as content.basics.name keeps all of `content`.
+  const selected = (name) =>
+    names.some((path) => path === name || path.startsWith(`${name}.`))
   return Object.fromEntries(
     Object.entries(doc).filter(
-      ([name]) => name === '_id' || names.includes(name) === including
+      ([name]) => name === '_id' || selected(name) === including
     )
   )
 }

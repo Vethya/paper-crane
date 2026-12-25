@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import { connectDB } from '@/db'
-import { Resume } from '@/db/models/resume'
+import { Resume, type IResume } from '@/db/models/resume'
 import { ResumeComponent } from '@/db/models/resumeComponent'
 import type { CreateResumeSchema, UpdateResumeSchema } from '@/lib/apiSchemas'
 import { isComponentType } from '@/lib/resumeComponents'
@@ -16,15 +16,67 @@ import {
   readPhoto,
   savePhoto
 } from '@/lib/photoStorage'
+import { resumePreview } from '@/lib/resumePreview'
+
+// `content: 0` cannot be combined with nested content paths, so this names the
+// fields to keep. It leaves out the long text, like highlights.
+const listProjection = {
+  userId: 1,
+  title: 1,
+  tags: 1,
+  templateId: 1,
+  contentWriter: 1,
+  version: 1,
+  createdAt: 1,
+  updatedAt: 1,
+  'content.basics.name': 1,
+  'content.basics.email': 1,
+  'content.basics.location.address': 1,
+  'content.headings': 1,
+  'content.work.position': 1,
+  'content.work.company': 1,
+  'content.skills.keywords': 1,
+  'content.projects.name': 1
+}
 
 export async function listResumes(userId: string) {
   await connectDB()
-  return Resume.find({ userId }, { content: 0 }).sort({ updatedAt: -1 }).lean()
+  // Mongoose cannot type nested projections, so this names the shape.
+  const resumes = await Resume.find({ userId }, listProjection)
+    .sort({ updatedAt: -1 })
+    .lean<
+      (Pick<
+        IResume,
+        | '_id'
+        | 'userId'
+        | 'title'
+        | 'tags'
+        | 'templateId'
+        | 'contentWriter'
+        | 'version'
+        | 'createdAt'
+        | 'updatedAt'
+      > & { content?: Parameters<typeof resumePreview>[0] })[]
+    >()
+  return resumes.map(({ content, ...resume }) => ({
+    ...resume,
+    preview: resumePreview(content)
+  }))
 }
 
 export async function getResume(userId: string, id: string) {
   await connectDB()
   return Resume.findOne({ _id: id, userId }).lean()
+}
+
+// The editor polls this to notice changes made elsewhere, so read one field.
+export async function getResumeVersion(userId: string, id: string) {
+  await connectDB()
+  const resume = await Resume.findOne(
+    { _id: id, userId },
+    { version: 1 }
+  ).lean()
+  return resume ? storedVersion(resume) : null
 }
 
 export async function createResume(
