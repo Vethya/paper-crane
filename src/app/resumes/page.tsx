@@ -77,7 +77,7 @@ export default function ResumesPage() {
         className="relative z-10 border-b border-app-border bg-app-background/90 backdrop-blur"
       />
 
-      <main className="relative z-10 mx-auto max-w-5xl px-6 py-10">
+      <main className="relative z-10 mx-auto max-w-5xl px-6 py-10 has-[[data-corner-card]]:pb-96">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start justify-between gap-3 sm:block">
             <div className="min-w-0">
@@ -123,11 +123,6 @@ export default function ResumesPage() {
             </CreateResumeDialog>
           </div>
         </div>
-
-        <AddToClaudeCard
-          show={!loading && !error && resumes.length > 0}
-          onHide={() => headingRef.current?.focus()}
-        />
 
         {!loading && !error && resumes.length > 0 && (
           <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -264,6 +259,12 @@ export default function ResumesPage() {
             ))}
           </div>
         )}
+
+        <AddToClaudeCard
+          show={!loading && !error && resumes.length > 0}
+          // The card can be closed anywhere on the page, so do not jump up.
+          onHide={() => headingRef.current?.focus({ preventScroll: true })}
+        />
       </main>
     </div>
   )

@@ -96,6 +96,6 @@ export const consentsQuery = (account: string | null) => ({
   queryFn: ({ signal }: { signal: AbortSignal }) =>
     read<{ clientId: string }[]>('/api/auth/oauth2/get-consents', signal),
   staleTime: Infinity,
-  // A late answer would add the Claude card above a list already in use.
+  // A late answer would pop the Claude card up over a list already in use.
   retry: false
 })

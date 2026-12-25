@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { useRef, useState } from 'react'
-import { expect, waitFor, within } from 'storybook/test'
-import { Toaster } from '@/components/ui/sonner'
+import { expect, waitFor, type within } from 'storybook/test'
 import { AddToClaudeCard } from './AddToClaudeCard'
 
 const KEY = 'claude-card-hidden:story-user'
@@ -25,7 +24,6 @@ function Page({ show }: { show: boolean }) {
       <button className="text-white" onClick={() => setVisit(visit + 1)}>
         Visit again
       </button>
-      <Toaster />
     </div>
   )
 }
@@ -59,7 +57,7 @@ type Story = StoryObj<typeof meta>
 
 type Canvas = ReturnType<typeof within>
 const card = (canvas: Canvas) =>
-  canvas.queryByRole('region', { name: 'Use Paper Crane in Claude' })
+  canvas.queryByRole('region', { name: 'Edit your resumes in Claude' })
 
 // Waits long enough for the request to settle before expecting no card.
 async function expectNoCard(canvas: Canvas) {
@@ -73,6 +71,8 @@ export const Default: Story = {
     const link = canvas.getByRole('link', { name: 'Add to Claude' })
     await expect(link).toHaveAttribute('href', '/connect/claude')
     await expect(link).toHaveAttribute('target', '_blank')
+    // Closing gives no message, so the card itself says where to find the link.
+    await expect(canvas.getByText('Also in your profile menu')).toBeVisible()
   }
 }
 export const Light: Story = { ...Default, globals: { theme: 'light' } }
@@ -82,6 +82,10 @@ export const Phone: Story = {
     await waitFor(() => expect(card(canvas)).toBeVisible())
     const region = card(canvas)!
     await expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth)
+    const box = region.getBoundingClientRect()
+    await expect(box.left).toBeGreaterThanOrEqual(0)
+    await expect(box.right).toBeLessThanOrEqual(window.innerWidth)
+    await expect(box.bottom).toBeLessThanOrEqual(window.innerHeight)
   }
 }
 
@@ -94,13 +98,18 @@ export const Dismiss: Story = {
     await expect(
       canvas.getByRole('heading', { name: 'My Resumes' })
     ).toHaveFocus()
-    const toast = await within(document.body).findByText(
-      'You can still add Claude from the account menu.'
-    )
-    // The toast fades in.
-    await waitFor(() => expect(toast).toBeVisible())
     await userEvent.click(canvas.getByRole('button', { name: 'Visit again' }))
     await expectNoCard(canvas)
+  }
+}
+
+export const StaysOpen: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await waitFor(() => expect(card(canvas)).toBeVisible())
+    await userEvent.click(canvas.getByRole('heading', { name: 'My Resumes' }))
+    await userEvent.keyboard('{Escape}')
+    await expect(card(canvas)).toBeVisible()
+    await expect(localStorage.getItem(KEY)).toBeNull()
   }
 }
 
@@ -112,8 +121,6 @@ export const Add: Story = {
     await userEvent.click(link)
     await expect(card(canvas)).toBeNull()
     await expect(localStorage.getItem(KEY)).toBe('1')
-    // Setup can still be abandoned in the new tab.
-    await within(document.body).findByText(/from the account menu/)
   }
 }
 
