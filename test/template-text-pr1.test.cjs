@@ -109,3 +109,20 @@ for (const id of [4, 5, 8, 9]) {
     assert.match(tex, /\\end\{document\}/)
   })
 }
+
+for (let selectedTemplate = 1; selectedTemplate <= 9; selectedTemplate++) {
+  test(`template ${selectedTemplate} prints a leading [ in a bullet`, () => {
+    const { texDoc } = getTemplateData({
+      headings: {},
+      sections: ['education', 'work', 'skills', 'projects', 'awards'],
+      education: [{ studyType: '[BSc] Physics' }],
+      work: [{ company: 'Acme', highlights: ['[Lead] Built it', '[Open'] }],
+      skills: [{ keywords: ['[Go]'] }],
+      projects: [{ description: '[WIP] Demo' }],
+      awards: [{ summary: '[2020] Demo' }],
+      selectedTemplate
+    })
+    assert.match(texDoc, /\[Lead\] Built it/)
+    assert.doesNotMatch(texDoc, /\\item\s*\[(?!\])/)
+  })
+}
