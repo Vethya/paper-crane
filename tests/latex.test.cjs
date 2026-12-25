@@ -101,6 +101,7 @@ function harness({
 
   vm.runInNewContext(source, {
     exports,
+    atob,
     require(name) {
       if (name.startsWith('./')) {
         return loadModule(join(__dirname, '../src/lib', `${name}.ts`))
@@ -364,6 +365,13 @@ test('changed template assets produce a new PDF across page loads', async () => 
     const url = await latex('same document', opts)
     assert.equal(await blobs.get(url).text(), asset)
   }
+})
+
+test('the photo is written beside the document', async () => {
+  const { latex, calls } = harness({ compile: (texDoc) => pdf(texDoc) })
+  await latex('document', { ...opts, photo: btoa('jpeg') })
+  const { additionalFiles } = calls[0].options
+  assert.equal(new TextDecoder().decode(additionalFiles['photo.jpg']), 'jpeg')
 })
 
 const plain = (value) => JSON.parse(JSON.stringify(value))

@@ -21,6 +21,7 @@ import { AwardSection } from './sections/AwardsSection'
 import { ProjectsSection } from './sections/projectsSection'
 import {
   resumeAtom,
+  resumePhotoAtom,
   isLoadingResumeAtom,
   markBuiltAtom,
   resumeTitleAtom,
@@ -46,7 +47,14 @@ import { twMerge } from 'tailwind-merge'
 import latex, { prewarm } from '../../../lib/latex'
 import getTemplateData from '../../../lib/templates'
 import { templateEngine } from '../../../lib/templates/engines'
+import { supportsPhoto } from '../../../lib/templates/photo'
 import { prepareResumeBuild } from '../../../lib/resumeBuild'
+import {
+  forgetPhoto,
+  loadPhoto,
+  resumePhotoUrl
+} from '../../../lib/resumePhoto'
+import { toast } from '../../ui/sonner'
 import { createRenderScheduler } from '../../../lib/renderScheduler'
 
 const initialFormValues: FormValues = {
@@ -97,13 +105,28 @@ export function Form({
   const [loadedResumeId, setLoadedResumeId] = useAtom(loadedResumeIdAtom)
   const pendingEdits = useAtomValue(agentPendingEditsAtom)
   const setPendingEdits = useSetAtom(agentPendingEditsAtom)
+  const [photo, setPhoto] = useAtom(resumePhotoAtom)
   const formContext = useForm<FormValues>({ defaultValues: initialFormValues })
   const [recovery, setRecovery] = useState<Recovery | null>(null)
   // Remounts inputs on reload: reset() keeps what an input shows for a missing key.
   const [formKey, setFormKey] = useState(0)
   const scheduler = useMemo(() => createRenderScheduler({ compile: latex }), [])
   const owner = useMemo(
-    () => ({ resumeId, active: true, ready: !resumeId, renders: 0 }),
+    () => ({
+      resumeId,
+      active: true,
+      ready: !resumeId,
+      renders: 0,
+      // The render that is loading its photo. A newer one takes its place.
+      waiting: null as { force: boolean } | null,
+      // The photo that failed, the message about it, and when to try again.
+      // Until then, builds go on without it at once.
+      missingPhoto: null as {
+        url: string
+        message: string | number
+        retryAt: number
+      } | null
+    }),
     [resumeId]
   )
 
@@ -128,6 +151,43 @@ export function Form({
     return () => clearTimeout(task)
   }, [formContext])
 
+  const clearMissingPhoto = useCallback(() => {
+    if (owner.missingPhoto) toast.dismiss(owner.missingPhoto.message)
+    owner.missingPhoto = null
+  }, [owner])
+
+  // The message goes away with its photo or resume.
+  useEffect(() => clearMissingPhoto, [clearMissingPhoto, photo])
+
+  const reportMissingPhoto = useCallback(
+    (url: string) => {
+      // Removed or replaced while it was loading, so nothing is missing.
+      if (store.get(resumePhotoAtom) !== url) return
+      if (owner.missingPhoto?.url !== url) {
+        const message = toast.error(
+          'Unable to load your photo, so the PDF does not show it.',
+          {
+            // Until the photo loads, so there is always a way to retry.
+            duration: Infinity,
+            closeButton: true,
+            action: {
+              label: 'Retry',
+              // Submitting the form is the manual rebuild.
+              onClick: () => {
+                if (!owner.active) return
+                const form = document.getElementById(formId)
+                ;(form as HTMLFormElement | null)?.requestSubmit()
+              }
+            }
+          }
+        )
+        owner.missingPhoto = { url, message, retryAt: 0 }
+      }
+      owner.missingPhoto.retryAt = Date.now() + 30_000
+    },
+    [owner, store, formId]
+  )
+
   const generateAndSetResume = useCallback(
     async (
       formValues: FormValues,
@@ -135,12 +195,32 @@ export function Form({
       force = false
     ) => {
       const buildPayload = prepareResumeBuild(formValues)
-      owner.renders++
       setResume((current) => ({ ...current, isError: false, isLoading: true }))
+      const photoUrl = supportsPhoto(buildPayload.selectedTemplate)
+        ? store.get(resumePhotoAtom)
+        : null
+      if (force || !photoUrl) clearMissingPhoto()
+      // Loaded before the build is queued, so a slow photo holds up no other.
+      // A manual rebuild stays one when an edit takes its place.
+      const turn = { force: force || !!owner.waiting?.force }
+      owner.waiting = turn
+      const missing = owner.missingPhoto
+      let photo: string | null = null
+      if (
+        photoUrl &&
+        !(missing?.url === photoUrl && Date.now() < missing.retryAt)
+      ) {
+        photo = await loadPhoto(photoUrl).catch(() => null)
+        if (!owner.active || owner.waiting !== turn) return
+        if (photo) clearMissingPhoto()
+        else reportMissingPhoto(photoUrl)
+      }
+      owner.waiting = null
+      owner.renders++
       try {
         const result = await scheduler.request(
-          { ...getTemplateData(buildPayload), owner },
-          { force }
+          { ...getTemplateData(buildPayload, photo), owner },
+          turn
         )
         if (result.status === 'skipped') {
           if (result.built && owner.active && shouldCommit())
@@ -155,7 +235,7 @@ export function Form({
         markBuilt(buildPayload)
         setResume({ url: result.url, isError: false, isLoading: false })
       } catch (error) {
-        if (!owner.active || !shouldCommit()) return
+        if (!owner.active || owner.waiting || !shouldCommit()) return
         console.error(error)
         setResume((current) => ({
           ...current,
@@ -167,11 +247,19 @@ export function Form({
         if (owner.active)
           setResume((current) => ({
             ...current,
-            isLoading: owner.renders > 0
+            isLoading: owner.renders > 0 || !!owner.waiting
           }))
       }
     },
-    [setResume, markBuilt, scheduler, owner]
+    [
+      setResume,
+      markBuilt,
+      scheduler,
+      owner,
+      store,
+      clearMissingPhoto,
+      reportMissingPhoto
+    ]
   )
 
   useEffect(() => {
@@ -187,6 +275,8 @@ export function Form({
     async function loadData() {
       setRecovery(null)
       setLoadError(null)
+      setPhoto(null)
+      forgetPhoto()
       if (resumeId) {
         setIsLoadingResume(true)
         if (sessionPending) return
@@ -212,6 +302,7 @@ export function Form({
           setFormData(content)
           setResumeBaseVersion(resumeId, data.version ?? 0)
           setLoadedResumeId(resumeId)
+          setPhoto(resumePhotoUrl(resumeId, data.photoId))
           setResumeTags(data.tags ?? [])
           setResumeTitle(data.title ?? '')
           owner.ready = true
@@ -260,6 +351,7 @@ export function Form({
     formContext,
     setFormData,
     setLoadedResumeId,
+    setPhoto,
     setResumeTags,
     setResumeTitle,
     setIsLoadingResume,
@@ -318,6 +410,7 @@ export function Form({
   }, [
     formContext,
     pendingEdits,
+    photo,
     isLoadingResume,
     generateAndSetResume,
     resumeId,
@@ -357,6 +450,7 @@ export function Form({
       setFormKey((key) => key + 1)
       setFormData(content)
       setResumeBaseVersion(resumeId, data.version ?? 0)
+      setPhoto(resumePhotoUrl(resumeId, data.photoId))
       setResumeTags(data.tags ?? [])
       setResumeTitle(data.title ?? '')
       if (!document.hidden) void generateAndSetResume(content)

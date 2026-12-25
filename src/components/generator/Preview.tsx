@@ -19,7 +19,12 @@ import {
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import { LoaderCircle } from 'lucide-react'
-import { resumeAtom, isLoadingResumeAtom } from '../../atoms/resume'
+import {
+  resumeAtom,
+  resumePhotoAtom,
+  isLoadingResumeAtom
+} from '../../atoms/resume'
+import { requestSourceZip } from '@/lib/sourceZipRequest'
 import { useRenderIndicator } from '@/hooks/useRenderIndicator'
 import { toast } from '@/components/ui/sonner'
 import { formDataAtom } from '../../atoms/formData'
@@ -175,6 +180,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
   const [resume, setResume] = useAtom(resumeAtom)
   const store = useStore()
   const formData = useAtomValue(formDataAtom)
+  const photoUrl = useAtomValue(resumePhotoAtom)
   const isLoadingResume = useAtomValue(isLoadingResumeAtom)
   const hasJson = formData !== null
   const [buffers, setBuffers] = useState<{
@@ -279,21 +285,17 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
   const handleDownloadLatex = useCallback(async () => {
     if (!formData) return
     try {
-      const res = await fetch('/api/generate-source', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      })
-      if (!res.ok) throw new Error('LaTeX generation failed')
-      const blob = await res.blob()
-      const url = URL.createObjectURL(blob)
+      const { zip, missingPhoto } = await requestSourceZip(formData, photoUrl)
+      const url = URL.createObjectURL(zip)
       triggerDownload(url, 'resume.zip')
       URL.revokeObjectURL(url)
+      if (missingPhoto)
+        toast.error('Unable to load your photo, so the ZIP does not have it.')
     } catch (err) {
       console.error('[Preview] LaTeX download failed:', err)
       toast.error('Unable to download the LaTeX source.')
     }
-  }, [formData])
+  }, [formData, photoUrl])
 
   const handleDownloadJson = useCallback(() => {
     if (!formData) return

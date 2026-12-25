@@ -169,6 +169,36 @@ test('the route returns a ZIP without a session', async () => {
   assert.equal(response.headers.get('content-type'), 'application/zip')
 })
 
+test('the ZIP holds the photo only for templates that print one', async () => {
+  const photo = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])
+  const post = (template, body) =>
+    POST(
+      new Request('http://localhost/api/generate-source', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...formData(template), ...body })
+      })
+    )
+  const entries = async (template) => {
+    const response = await post(template, { photo: photo.toString('base64') })
+    assert.equal(response.status, 200)
+    return zipEntries(Buffer.from(await response.arrayBuffer()))
+  }
+  assert.ok((await entries(10)).includes('photo.jpg'))
+  assert.ok(!(await entries(1)).includes('photo.jpg'))
+  assert.equal((await post(10, { photo: 'not base64!' })).status, 400)
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]).toString('base64')
+  assert.equal((await post(10, { photo: png })).status, 400)
+  // The largest photo fits beside a long resume. Far larger bodies do not.
+  const largest = Buffer.concat([photo, Buffer.alloc(299_993)])
+  const long = { basics: { summary: 'a'.repeat(200_000) } }
+  const full = { ...long, photo: largest.toString('base64') }
+  assert.equal((await post(10, full)).status, 200)
+  // 350,000 characters, but about a megabyte in bytes.
+  const huge = { basics: { summary: 'ខ្មែរ'.repeat(70_000) } }
+  assert.equal((await post(10, huge)).status, 413)
+})
+
 test('the route rejects a body over 1 MB', async () => {
   const data = formData(1)
   data.basics.name = 'a'.repeat(1_000_000)

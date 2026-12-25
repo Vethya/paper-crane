@@ -269,13 +269,19 @@ async function compileLatex(texDoc: string, opts: LaTeXOpts): Promise<string> {
 async function resolveAssets(
   opts: LaTeXOpts
 ): Promise<Record<string, Uint8Array>> {
-  const entries = templateAssetEntries(opts)
-  if (opts.photo) entries.push([PHOTO_FILE, opts.photo])
-  return Object.fromEntries(
+  const files = Object.fromEntries(
     await Promise.all(
-      entries.map(async ([name, path]) => [name, await fetchAsset(path)])
+      templateAssetEntries(opts).map(async ([name, path]) => [
+        name,
+        await fetchAsset(path)
+      ])
     )
   )
+  if (opts.photo)
+    files[PHOTO_FILE] = Uint8Array.from(atob(opts.photo), (char) =>
+      char.charCodeAt(0)
+    )
+  return files
 }
 
 function fetchAsset(assetPath: string): Promise<Uint8Array> {

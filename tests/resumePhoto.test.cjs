@@ -271,3 +271,25 @@ test('the resume keeps only the photo ID', () => {
   assert.equal(Resume.schema.path('photo'), undefined)
   assert.ok(Resume.schema.path('photoId'))
 })
+
+test('a photo that fails late does not drop the newer one', async (t) => {
+  const requests = []
+  t.mock.method(
+    global,
+    'fetch',
+    (url) =>
+      new Promise((resolve, reject) => requests.push({ url, resolve, reject }))
+  )
+  const { loadPhoto } = load(join(__dirname, '../src/lib/resumePhoto.ts'), {})
+  const old = loadPhoto('old')
+  const newer = loadPhoto('new')
+  requests[0].reject(new Error('Offline'))
+  await assert.rejects(old, /Offline/)
+  assert.equal(loadPhoto('new'), newer)
+  assert.deepEqual(
+    requests.map(({ url }) => url),
+    ['old', 'new']
+  )
+  requests[1].resolve(new Response(JPEG))
+  assert.equal(await newer, JPEG.toString('base64'))
+})

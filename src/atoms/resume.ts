@@ -44,6 +44,10 @@ resumeLoadErrorAtom.debugLabel = 'resumeLoadErrorAtom'
 export const loadedResumeIdAtom = atom<string | null>(null)
 loadedResumeIdAtom.debugLabel = 'loadedResumeIdAtom'
 
+// Address of the loaded resume's photo. The photo is saved apart from the form.
+export const resumePhotoAtom = atom<string | null>(null)
+resumePhotoAtom.debugLabel = 'resumePhotoAtom'
+
 // The form data the current PDF was built from, so the UI can tell when the
 // preview no longer matches the form.
 export const builtFormDataAtom = atom<string | null>(null)

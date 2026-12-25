@@ -110,7 +110,9 @@ export const UpdateTagSchema = z.object({
 
 /** The form values that the LaTeX source ZIP is built from. */
 export const SourceZipSchema = ResumeContentSchema.extend({
-  selectedTemplate: z.number().int()
+  selectedTemplate: z.number().int(),
+  // Base64 adds a third to MAX_PHOTO_BYTES
+  photo: z.base64().max(400_000).optional()
 })
 
 const AgentModeSchema = z.enum(['Chat', 'Feedback', 'Tailoring'])
