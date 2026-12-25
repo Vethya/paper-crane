@@ -5,6 +5,7 @@ const { createRequire } = require('node:module')
 const { dirname, join, relative, resolve } = require('node:path')
 const { test } = require('node:test')
 const ts = require('typescript')
+const { load: loadRoute } = require('./serviceHarness.cjs')
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 const libDir = join(__dirname, '../src/lib')
@@ -236,6 +237,20 @@ function routeFiles(dir) {
 }
 
 const routes = routeFiles(apiDir)
+const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+// A signed-in user, and a database that must not be reached.
+const ROUTE_STUBS = {
+  '@/env': { env: {} },
+  '@/lib/aiFeatures': { aiDisabledResponse: () => null },
+  '@/lib/auth': {
+    auth: { api: { getSession: async () => ({ user: { id: 'user-1' } }) } }
+  },
+  '@/db': {
+    connectDB: async () => {
+      throw new Error('reached the database')
+    }
+  }
+}
 
 test('finds the data routes', () => {
   assert.ok(routes.length >= 6, `found ${routes.length} routes`)
@@ -250,11 +265,23 @@ for (const path of routes) {
   })
 
   if (name.includes('[id]')) {
-    test(`${name}: every handler checks the ID`, () => {
-      const handlers = source.match(/export async function \w+/g) ?? []
-      const checks = source.match(/invalidId\(id\)/g) ?? []
+    test(`${name}: every handler checks the ID`, async () => {
+      const handlers = Object.entries(loadRoute(path, ROUTE_STUBS)).filter(
+        ([method]) => METHODS.includes(method)
+      )
       assert.ok(handlers.length > 0, 'no handlers found')
-      assert.equal(checks.length, handlers.length)
+      for (const [method, handler] of handlers) {
+        const response = await handler(
+          new Request('http://localhost/api', { method }),
+          { params: Promise.resolve({ id: 'not-an-id' }) }
+        )
+        assert.equal(response.status, 400, method)
+        assert.deepEqual(
+          await response.json(),
+          { error: 'Invalid ID format' },
+          method
+        )
+      }
     })
   }
 }

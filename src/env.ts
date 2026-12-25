@@ -8,7 +8,10 @@ const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().min(1),
   GOOGLE_CLIENT_SECRET: z.string().min(1),
   AI_FEATURES_ENABLED: z.string().optional(),
-  GOOGLE_GENERATIVE_AI_API_KEY: z.string().trim().optional()
+  GOOGLE_GENERATIVE_AI_API_KEY: z.string().trim().optional(),
+  // Photo storage. Photos are off unless one of these is set.
+  BLOB_READ_WRITE_TOKEN: z.string().trim().optional(),
+  BLOB_STORE_ID: z.string().trim().optional()
 })
 
 export function parseEnv(source: Record<string, string | undefined>) {

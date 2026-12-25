@@ -55,6 +55,27 @@ function chain(value, meta) {
   return query
 }
 
+// Keeps only the selected fields, as Mongoose does. Always keeps _id.
+function project(doc, fields) {
+  if (!doc || !fields) return doc
+  const entries =
+    typeof fields === 'string'
+      ? fields
+          .split(' ')
+          .map((name) => (name[0] === '-' ? [name.slice(1), 0] : [name, 1]))
+      : Object.entries(fields)
+  const names = entries.map(([name]) => name)
+  const including = entries.some(([, on]) => on)
+  // A nested path such as content.basics.name keeps all of `content`.
+  const selected = (name) =>
+    names.some((path) => path === name || path.startsWith(`${name}.`))
+  return Object.fromEntries(
+    Object.entries(doc).filter(
+      ([name]) => name === '_id' || selected(name) === including
+    )
+  )
+}
+
 function collection(fallback = {}) {
   const calls = []
   const queued = {}
@@ -67,18 +88,30 @@ function collection(fallback = {}) {
     queue(op, value) {
       ;(queued[op] ??= []).push(value)
     },
+    /** Queues both versions, so the options of the update decide which returns. */
+    queueUpdate(before, after) {
+      this.queue('findOneAndUpdate', { before, after })
+    },
     find(filter, projection) {
       const meta = { op: 'find', filter, projection, sort: null }
       calls.push(meta)
-      return chain(take('find', fallback.find ?? []), meta)
+      const docs = take('find', fallback.find ?? [])
+      return chain(
+        docs.map((doc) => project(doc, projection)),
+        meta
+      )
     },
     findOne(filter, projection) {
       calls.push({ op: 'findOne', filter, projection })
-      return chain(take('findOne', null))
+      return chain(project(take('findOne', null), projection))
     },
     findOneAndUpdate(filter, update, options) {
       calls.push({ op: 'findOneAndUpdate', filter, update, options })
-      return chain(take('findOneAndUpdate', null))
+      const next = take('findOneAndUpdate', null)
+      const returnsNew = options?.new || options?.returnDocument === 'after'
+      const doc =
+        next && 'before' in next ? next[returnsNew ? 'after' : 'before'] : next
+      return chain(project(doc, options?.select))
     },
     findOneAndDelete(filter, options) {
       calls.push({ op: 'findOneAndDelete', filter, options })
@@ -132,6 +165,45 @@ function database() {
   return state
 }
 
+// Photo storage in memory. `calls` is shared with the Resume model, so a test
+// can check the order of file and database steps.
+function photoStorage(calls) {
+  const files = new Map()
+  const unused = []
+  let next = 0
+  const add = (userId, jpeg) => {
+    const photoId = `photo-${++next}`
+    files.set(`${userId}/${photoId}`, jpeg)
+    return photoId
+  }
+  return {
+    files,
+    unused,
+    logUnused: (photoId) => (error) => {
+      if (photoId) unused.push(photoId)
+      throw error
+    },
+    async savePhoto(userId, jpeg) {
+      const photoId = add(userId, jpeg)
+      calls.push({ op: 'savePhoto', filter: { userId }, photoId })
+      return photoId
+    },
+    async readPhoto(userId, photoId) {
+      calls.push({ op: 'readPhoto', filter: { userId }, photoId })
+      return files.get(`${userId}/${photoId}`) ?? null
+    },
+    async copyPhoto(userId, photoId) {
+      calls.push({ op: 'copyPhoto', filter: { userId }, photoId })
+      const jpeg = files.get(`${userId}/${photoId}`)
+      return jpeg ? add(userId, jpeg) : null
+    },
+    async deletePhoto(userId, photoId) {
+      calls.push({ op: 'deletePhoto', filter: { userId }, photoId })
+      files.delete(`${userId}/${photoId}`)
+    }
+  }
+}
+
 function tagDoc(fields = {}) {
   const tag = {
     name: 'Old',
@@ -151,11 +223,13 @@ function harness() {
   const Resume = collection()
   const Tag = collection()
   const ResumeComponent = collection()
+  const photos = photoStorage(Resume.calls)
   const stubs = {
     '@/db': db,
     '@/db/models/resume': { Resume },
     '@/db/models/tag': { Tag },
-    '@/db/models/resumeComponent': { ResumeComponent }
+    '@/db/models/resumeComponent': { ResumeComponent },
+    '@/lib/photoStorage': photos
   }
   const service = (name) =>
     load(join(root, 'src/lib/services', `${name}.ts`), stubs)
@@ -164,6 +238,7 @@ function harness() {
     Resume,
     Tag,
     ResumeComponent,
+    photos,
     // Getters so each test file loads only the service it covers.
     get resumes() {
       return service('resumes')

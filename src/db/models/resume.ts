@@ -12,6 +12,9 @@ export interface IResume extends Document {
   // Bumped on every accepted save. Missing on older documents, which means 0.
   version: number
   templateId: string
+  // Names the photo's file in storage, and changes with every upload.
+  // Missing when there is no photo.
+  photoId?: string
   createdAt: Date
   updatedAt: Date
 }
@@ -120,7 +123,8 @@ const ResumeSchema = new Schema<IResume>(
       type: new Schema({ id: String, revision: Number }, { _id: false })
     },
     version: { type: Number, default: 0 },
-    templateId: { type: String, required: true }
+    templateId: { type: String, required: true },
+    photoId: { type: String }
   },
   { timestamps: true }
 )
