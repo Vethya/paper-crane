@@ -42,7 +42,8 @@ export const ChangedElsewhere: Story = {
   play: async ({ canvas }) => {
     const name = await canvas.findByDisplayValue('Jordan Diaz')
     // The editor starts listening for conflicts just after the form loads.
-    const status = canvas.getByRole('status')
+    // The first one: the photo field has a status of its own.
+    const [status] = canvas.getAllByRole('status')
     await expect(status).toBeEmptyDOMElement()
     await waitFor(() => {
       noteSaveConflict('jordan', 1)
