@@ -380,6 +380,9 @@ function formHarness() {
       'next/navigation': { useSearchParams: () => ({ get: () => null }) },
       '@tanstack/react-query': { useQueryClient: () => ({}) },
       '@/components/providers/QueryProvider': { useQueryAccount: () => null },
+      '@/hooks/useExternalChanges': {
+        useExternalChanges: () => ({})
+      },
       '@/db/auth-client': {
         authClient: { useSession: () => ({ isPending: false }) }
       },

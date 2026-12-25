@@ -177,3 +177,7 @@ export const ComponentBodySchema = z.object({
   type: z.unknown(),
   content: z.unknown()
 })
+
+export const RemoveAppSchema = z.object({
+  clientId: z.string().min(1).max(2048)
+})

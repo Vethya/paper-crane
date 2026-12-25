@@ -4,8 +4,10 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { FiChevronDown } from 'react-icons/fi'
-import { FileText, LogOut, Moon, Sun } from 'lucide-react'
+import { FileText, LayoutGrid, LogOut, Moon, Sun } from 'lucide-react'
 import { Logo } from '../core/Logo'
+import { ConnectedAppsDialog } from '../connect/ConnectedAppsDialog'
+import { UserAvatar } from '../core/UserAvatar'
 import { LibraryNav } from '../library/LibraryNav'
 import { authClient } from '@/db/auth-client'
 import { useAtom, useAtomValue } from 'jotai'
@@ -18,6 +20,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { agentPendingEditsAtom } from '@/atoms/agentEdits'
 import { TagPicker } from './TagPicker'
+import { SaveStatus } from './SaveStatus'
 import { useAutoSave } from '@/hooks/useAutoSave'
 import { usePatchResume } from '@/hooks/useResumeSaver'
 import {
@@ -40,6 +43,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
+import { LoadingLabel } from '@/components/ui/loading-label'
 
 interface HeaderProps {
   className?: string
@@ -53,6 +57,7 @@ export function Header({ className, showTags = true }: HeaderProps) {
   const searchParams = useSearchParams()
   const [theme, setTheme] = useState<ThemeMode>('dark')
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
+  const [appsOpen, setAppsOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const resumeId = searchParams.get('id')
   const formData = useAtomValue(formDataAtom)
@@ -91,14 +96,6 @@ export function Header({ className, showTags = true }: HeaderProps) {
 
   const user = session?.user
   const showLibraryNav = pathname === '/resumes' || pathname === '/components'
-  const initials = user?.name
-    ? user.name
-        .split(' ')
-        .map((n: string) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
-    : (user?.email?.[0]?.toUpperCase() ?? '?')
 
   return (
     <header
@@ -139,17 +136,7 @@ export function Header({ className, showTags = true }: HeaderProps) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="flex items-center gap-2 rounded-app-button border border-transparent bg-transparent px-2 py-1 text-sm text-white transition hover:border-app-controlBorder hover:bg-app-control data-[state=open]:border-app-controlBorder data-[state=open]:bg-app-control focus:outline-none">
-                      {user.image ? (
-                        <img
-                          src={user.image}
-                          alt={user.name ?? ''}
-                          className="w-8 h-8 rounded-full object-cover"
-                        />
-                      ) : (
-                        <span className="w-8 h-8 rounded-full bg-white text-app-background flex items-center justify-center text-xs font-semibold">
-                          {initials}
-                        </span>
-                      )}
+                      <UserAvatar user={user} />
                       <span className="hidden sm:inline text-slate-300">
                         {user.name ?? user.email}
                       </span>
@@ -181,6 +168,13 @@ export function Header({ className, showTags = true }: HeaderProps) {
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem
+                      onClick={() => setAppsOpen(true)}
+                      className="px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
+                    >
+                      <LayoutGrid className="text-slate-400" />
+                      Connected apps
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
                       onClick={() => setLogoutConfirmOpen(true)}
                       className="px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
                     >
@@ -189,6 +183,11 @@ export function Header({ className, showTags = true }: HeaderProps) {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+
+                <ConnectedAppsDialog
+                  open={appsOpen}
+                  onOpenChange={setAppsOpen}
+                />
 
                 <Dialog
                   open={logoutConfirmOpen}
@@ -215,9 +214,12 @@ export function Header({ className, showTags = true }: HeaderProps) {
                       <button
                         onClick={handleLogout}
                         disabled={loggingOut}
+                        aria-busy={loggingOut}
                         className="rounded-app-button bg-red-600 px-4 py-2 text-sm font-medium text-[rgb(255_255_255)] transition hover:bg-red-500 hover:text-[rgb(255_255_255)] focus:text-[rgb(255_255_255)] disabled:text-[rgb(255_255_255)] disabled:opacity-50"
                       >
-                        {loggingOut ? 'Logging out…' : 'Log out'}
+                        <LoadingLabel loading={loggingOut}>
+                          Log out
+                        </LoadingLabel>
                       </button>
                     </div>
                   </DialogContent>
@@ -236,30 +238,6 @@ export function Header({ className, showTags = true }: HeaderProps) {
       </div>
     </header>
   )
-}
-
-function SaveStatus({
-  state,
-  reviewing
-}: {
-  state: ReturnType<typeof useAutoSave>
-  reviewing: boolean
-}) {
-  if (reviewing)
-    return (
-      <span className="review-accent-text text-xs">
-        Saving paused while you review
-      </span>
-    )
-  if (state === 'error')
-    return <span className="text-xs text-red-400">Couldn’t save</span>
-  if (state === 'pending')
-    return <span className="text-xs text-slate-400">Unsaved changes</span>
-  if (state === 'saving')
-    return <span className="text-xs text-slate-400">Saving…</span>
-  if (state === 'saved')
-    return <span className="text-xs text-slate-400">Saved</span>
-  return null
 }
 
 function ResumeTitle({ resumeId }: { resumeId: string }) {

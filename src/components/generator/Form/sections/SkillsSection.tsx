@@ -7,6 +7,8 @@ import { ComponentItemFields } from '@/components/resume-components/ComponentIte
 import { AddButton } from '../../../core/Button'
 import { LabeledInput } from '../../../core/LabeledInput'
 import { FormSection } from './FormSection'
+import { SortableItem } from '@/components/ui/sortable-list'
+import { dropFormItem, hoverFormItem } from '@/lib/formItemDrop'
 import {
   CollapsibleFormItem,
   CollapsibleFormItemSummary
@@ -57,7 +59,19 @@ export function SkillsSection() {
   }
 
   return (
-    <FormSection title="Your Skills">
+    <FormSection
+      title="Your Skills"
+      sortable={{
+        ids: fields.map((field) => field.id),
+        onMove: moveAndPreserveExpanded,
+        onDragAt: (_, point) => hoverFormItem(point),
+        onDropAt: (id, point) =>
+          dropFormItem(point, {
+            type: 'skills',
+            content: items?.[fields.findIndex((field) => field.id === id)]
+          })
+      }}
+    >
       {fields.length === 0 && (
         <Fragment>
           <p className="mb-2 text-sm text-slate-400">No skills added yet.</p>
@@ -84,7 +98,7 @@ export function SkillsSection() {
         )
 
         return (
-          <Fragment key={field.id}>
+          <SortableItem key={field.id} id={field.id} plain>
             <FormItemDropZone
               active={dropIndex === index}
               size={fields.length === 1 ? 'spacious' : 'normal'}
@@ -117,18 +131,7 @@ export function SkillsSection() {
               }
               isExpanded={expandedIndex === index}
               onToggle={() => toggleExpanded(index)}
-              onDragStart={(event) => {
-                event.dataTransfer.effectAllowed = 'copyMove'
-                event.dataTransfer.setData(
-                  'application/x-resume-form-item',
-                  JSON.stringify({
-                    source: 'resume-form',
-                    type: 'skills',
-                    index,
-                    content: items?.[index]
-                  })
-                )
-              }}
+              sortable
               onMoveUp={
                 index > 0
                   ? () => moveAndPreserveExpanded(index, index - 1)
@@ -147,7 +150,7 @@ export function SkillsSection() {
                 <ComponentItemFields type="skills" index={index} />
               </div>
             </CollapsibleFormItem>
-          </Fragment>
+          </SortableItem>
         )
       })}
       {fields.length > 0 && (
@@ -193,11 +196,9 @@ export function SkillsSection() {
     </FormSection>
   )
 
+  // Saved components still arrive by HTML5 drag from the Components panel.
   function acceptsDrop(event: DragEvent<HTMLElement>) {
-    return (
-      event.dataTransfer.types.includes('application/x-resume-component') ||
-      event.dataTransfer.types.includes('application/x-resume-form-item')
-    )
+    return event.dataTransfer.types.includes('application/x-resume-component')
   }
 
   function handleDrop(event: DragEvent<HTMLElement>, targetIndex: number) {
@@ -215,30 +216,7 @@ export function SkillsSection() {
       if (data.type === 'skills') {
         insertAndExpand(targetIndex, data.content as Skill)
       }
-      return
     }
-
-    const formItem = event.dataTransfer.getData(
-      'application/x-resume-form-item'
-    )
-    if (!formItem) return
-    let data: { type?: unknown; index?: unknown }
-    try {
-      data = JSON.parse(formItem)
-    } catch {
-      return
-    }
-    if (
-      data.type !== 'skills' ||
-      typeof data.index !== 'number' ||
-      data.index === targetIndex
-    ) {
-      return
-    }
-    moveAndPreserveExpanded(
-      data.index,
-      data.index < targetIndex ? targetIndex - 1 : targetIndex
-    )
   }
 }
 

@@ -1,14 +1,8 @@
-import { DragEvent, ReactNode, useRef } from 'react'
-import {
-  ChevronDown,
-  ChevronUp,
-  GripVertical,
-  MoveDown,
-  MoveUp,
-  Trash2
-} from 'lucide-react'
+import { ReactNode, useRef } from 'react'
+import { ChevronDown, ChevronUp, MoveDown, MoveUp, Trash2 } from 'lucide-react'
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import { SortableHandle, SortableLift } from '@/components/ui/sortable-list'
 
 interface CollapsibleFormItemProps {
   children: ReactNode
@@ -17,7 +11,8 @@ interface CollapsibleFormItemProps {
   isExpanded: boolean
   onToggle: () => void
   onRemove?: () => void
-  onDragStart?: (event: DragEvent<HTMLButtonElement>) => void
+  // Shows a pointer drag grip. The item must sit in a SortableItem.
+  sortable?: boolean
   onMoveDown?: () => void
   onMoveUp?: () => void
   removeDisabled?: boolean
@@ -25,13 +20,22 @@ interface CollapsibleFormItemProps {
   summary: ReactNode
 }
 
-export function CollapsibleFormItem({
+// Only the card lifts while dragged, not the drop zone above it.
+export function CollapsibleFormItem(props: CollapsibleFormItemProps) {
+  return (
+    <SortableLift className="-mx-1.5 mb-2 rounded-app-card sm:-mx-3">
+      <FormItemCard {...props} />
+    </SortableLift>
+  )
+}
+
+function FormItemCard({
   children,
   className,
   footer,
   isExpanded,
   onToggle,
-  onDragStart,
+  sortable = false,
   onMoveDown,
   onMoveUp,
   onRemove,
@@ -46,7 +50,7 @@ export function CollapsibleFormItem({
     <div
       className={twMerge(
         clsx(
-          'group/item -mx-1.5 mb-2 max-w-none overflow-hidden rounded-app-card border border-app-border bg-app-surface transition-colors hover:border-app-controlBorder sm:-mx-3',
+          'group/item max-w-none overflow-hidden rounded-app-card border border-app-border bg-app-surface transition-[border-color,box-shadow] duration-200 hover:border-app-controlBorder',
           className
         )
       )}
@@ -55,26 +59,8 @@ export function CollapsibleFormItem({
         ref={headerRef}
         className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto_auto_auto] items-center gap-1 px-1.5 py-2.5 transition-colors hover:bg-app-hover sm:px-2"
       >
-        {onDragStart ? (
-          <button
-            type="button"
-            draggable
-            onDragStart={(event) => {
-              if (headerRef.current) {
-                const rect = headerRef.current.getBoundingClientRect()
-                event.dataTransfer.setDragImage(
-                  headerRef.current,
-                  event.clientX - rect.left,
-                  event.clientY - rect.top
-                )
-              }
-              onDragStart?.(event)
-            }}
-            aria-label="Drag to reorder"
-            className="flex h-7 w-6 shrink-0 cursor-grab items-center justify-center rounded-app-button text-slate-500 transition hover:bg-app-control hover:text-white active:cursor-grabbing"
-          >
-            <GripVertical className="h-4 w-4" aria-hidden="true" />
-          </button>
+        {sortable ? (
+          <SortableHandle label="Drag to reorder" className="h-7 w-6" />
         ) : (
           <span className="hidden" />
         )}

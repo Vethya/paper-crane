@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
+import { SortableHandle, SortableList } from '@/components/ui/sortable-list'
 
 // Writes through the form's setValue, so autosave and auto-render see it.
 export function useSectionOrder() {
@@ -87,30 +88,42 @@ export function SectionOrderDialog({
             Profile always stays at the top.
           </DialogDescription>
         </DialogHeader>
-        <ol className="flex flex-col gap-1">
-          {sections.map((section, index) => (
-            <li
-              key={section}
-              className="flex items-center justify-between rounded-app-card border border-app-border px-3 py-1.5 text-sm text-slate-200"
-            >
-              {SECTION_LABELS[section]}
-              <span className="flex gap-0.5">
-                <MoveButton
-                  direction="up"
-                  label={SECTION_LABELS[section]}
-                  disabled={!canReorder || index === 0}
-                  onClick={() => move(section, index - 1)}
+        <SortableList
+          as="ol"
+          ids={sections}
+          disabled={!canReorder}
+          onMove={(from, to) => move(sections[from], to > from ? to + 1 : to)}
+          className="flex flex-col gap-1"
+          itemClassName="flex items-center gap-1 rounded-app-card border border-app-border bg-app-surface py-1.5 pl-1 pr-3 text-sm text-slate-200"
+        >
+          {(id, index) => {
+            const section = id as SectionId
+            const label = SECTION_LABELS[section]
+            return (
+              <>
+                <SortableHandle
+                  label={`Drag ${label} to reorder`}
+                  className="h-7 w-6"
                 />
-                <MoveButton
-                  direction="down"
-                  label={SECTION_LABELS[section]}
-                  disabled={!canReorder || index === sections.length - 1}
-                  onClick={() => move(section, index + 2)}
-                />
-              </span>
-            </li>
-          ))}
-        </ol>
+                <span className="min-w-0 flex-1 truncate">{label}</span>
+                <span className="flex gap-0.5">
+                  <MoveButton
+                    direction="up"
+                    label={label}
+                    disabled={!canReorder || index === 0}
+                    onClick={() => move(section, index - 1)}
+                  />
+                  <MoveButton
+                    direction="down"
+                    label={label}
+                    disabled={!canReorder || index === sections.length - 1}
+                    onClick={() => move(section, index + 2)}
+                  />
+                </span>
+              </>
+            )
+          }}
+        </SortableList>
       </DialogContent>
     </Dialog>
   )

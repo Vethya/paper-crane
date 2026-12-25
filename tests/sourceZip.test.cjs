@@ -152,17 +152,30 @@ test('template 2 ZIP has the class at the root and all 19 fonts', async () => {
   assert.ok(!entries.some((name) => name.startsWith('template2/')))
 })
 
-test('the route returns a ZIP without a session', async () => {
-  const response = await POST(
+function post(data) {
+  return POST(
     new Request('http://localhost/api/generate-source', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(formData(2))
+      body: JSON.stringify(data)
     })
   )
+}
+
+test('the route returns a ZIP without a session', async () => {
+  const response = await post(formData(2))
 
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('content-type'), 'application/zip')
+})
+
+test('the route rejects a body over 1 MB', async () => {
+  const data = formData(1)
+  data.basics.name = 'a'.repeat(1_000_000)
+  const response = await post(data)
+
+  assert.equal(response.status, 413)
+  assert.deepEqual(await response.json(), { error: 'Request is too large' })
 })
 
 function hasCommand(cmd) {
