@@ -28,3 +28,15 @@ export const bindSaver = (id: string, saver: AutoSaver) => {
 
 export const boundSaver = (id: string) =>
   saverBinding?.id === id ? saverBinding.saver : null
+
+/** What a newer server version means for the open editor. */
+export const externalChangeAction = (
+  serverVersion: number,
+  baseVersion: number,
+  unsaved: boolean
+) => (serverVersion <= baseVersion ? 'none' : unsaved ? 'banner' : 'reload')
+
+// Work a reload would lose: an agent review, edits waiting to be restored, or
+// a focused input, such as "Add highlight", whose text is not in the form yet.
+export const hasLocalWork = (unfinished: boolean) =>
+  unfinished || !!document.activeElement?.closest('[data-resume-form]')

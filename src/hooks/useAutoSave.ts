@@ -15,7 +15,6 @@ import {
   type ReviewTarget
 } from '@/lib/markAgentEdits'
 import { loadedResumeIdAtom } from '@/atoms/resume'
-import { toast } from '@/components/ui/sonner'
 import { browserStorage, clearDraft, writeDraft } from '@/lib/draftRecovery'
 import { finishContentSave, startContentSave } from '@/lib/resumeVersion'
 import type { AutoSaver } from '@/lib/autoSaver'
@@ -25,7 +24,6 @@ export type { SaveState } from '@/atoms/saveState'
 
 // Identifies this page load, so the server can order its content saves.
 const WRITER_ID = Math.random().toString(36).slice(2)
-const conflictNotified = new Set<string>()
 
 export function useAutoSave(
   resumeId: string | null,
@@ -40,19 +38,9 @@ export function useAutoSave(
         id,
         `{"content":${snapshot},"writer":${writer},"baseVersion":${baseVersion}}`
       ).finally(() => finishContentSave(id))
-      if (accepted === 'conflict') {
-        if (!conflictNotified.has(id)) {
-          conflictNotified.add(id)
-          toast(
-            'This resume changed somewhere else. Reload the page to see the latest version. Your recent edits are kept as a draft.'
-          )
-        }
-        return 'conflict' as const
-      }
-      if (accepted) {
-        conflictNotified.delete(id)
-        clearDraft(browserStorage, id, snapshot)
-      }
+      // The editor shows a banner for a conflict (useExternalChanges).
+      if (accepted === 'conflict') return 'conflict' as const
+      if (accepted) clearDraft(browserStorage, id, snapshot)
     },
     [patchResume]
   )
