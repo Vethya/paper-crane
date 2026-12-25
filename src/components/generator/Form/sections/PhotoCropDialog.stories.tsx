@@ -6,9 +6,9 @@ import { PhotoCropDialog } from './PhotoCropDialog'
 type Props = Pick<
   React.ComponentProps<typeof PhotoCropDialog>,
   'saving' | 'onCancel' | 'onSave'
-> & { width: number; height: number }
+> & { width: number; height: number; fill?: string }
 
-function Cropper({ width, height, ...props }: Props) {
+function Cropper({ width, height, fill, ...props }: Props) {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   useEffect(() => {
     const canvas = document.createElement('canvas')
@@ -18,12 +18,12 @@ function Cropper({ width, height, ...props }: Props) {
     const sky = context.createLinearGradient(0, 0, width, height)
     sky.addColorStop(0, '#7dd3fc')
     sky.addColorStop(1, '#c2410c')
-    context.fillStyle = sky
+    context.fillStyle = fill ?? sky
     context.fillRect(0, 0, width, height)
     const loaded = new Image()
     loaded.src = canvas.toDataURL()
     void loaded.decode().then(() => setImage(loaded))
-  }, [width, height])
+  }, [width, height, fill])
   return image && <PhotoCropDialog image={image} {...props} />
 }
 
@@ -85,6 +85,10 @@ export const Cancel: Story = {
 }
 
 export const Light: Story = { globals: { theme: 'light' } }
+// The guides must stay visible on photos of any color.
+export const WhitePhoto: Story = { args: { fill: 'white' } }
+export const BlackPhoto: Story = { args: { fill: 'black' } }
+export const GreyPhoto: Story = { args: { fill: 'grey' } }
 export const Saving: Story = { args: { saving: true } }
 export const Panorama: Story = { args: { width: 3000, height: 150 } }
 export const Tall: Story = { args: { width: 400, height: 2400 } }
