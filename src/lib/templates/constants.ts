@@ -8,6 +8,10 @@ export const TEMPLATE7 = 7
 export const TEMPLATE8 = 8
 export const TEMPLATE9 = 9
 export const TEMPLATE10 = 10
+export const TEMPLATE11 = 11
+export const TEMPLATE12 = 12
+export const TEMPLATE13 = 13
+export const TEMPLATE14 = 14
 
 export const TEMPLATES = [
   TEMPLATE1,
@@ -18,7 +22,12 @@ export const TEMPLATES = [
   TEMPLATE6,
   TEMPLATE7,
   TEMPLATE8,
-  TEMPLATE9
+  TEMPLATE9,
+  TEMPLATE10,
+  TEMPLATE11,
+  TEMPLATE12,
+  TEMPLATE13,
+  TEMPLATE14
 ]
 
 export const NEWLINE = '\\\\'

@@ -98,7 +98,7 @@ If you self-host, Claude's servers must be able to reach your app, so it needs a
 
 ## Templates
 
-9 templates are included, each compiled with either `pdflatex` or `xelatex` depending on the template's requirements.
+14 templates are included, each compiled with either `pdflatex` or `xelatex` depending on the template's requirements.
 
 ## Hosted and self-hosted
 

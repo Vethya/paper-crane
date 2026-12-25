@@ -213,11 +213,11 @@ test('update schemas reuse resume content shapes', () => {
   const { tools } = setup()
   const update = tools.update_resume.config.inputSchema
   assert.equal(
-    update.safeParse({ id: RESUME_ID, selectedTemplate: 9 }).success,
+    update.safeParse({ id: RESUME_ID, selectedTemplate: 14 }).success,
     true
   )
   assert.equal(
-    update.safeParse({ id: RESUME_ID, selectedTemplate: 10 }).success,
+    update.safeParse({ id: RESUME_ID, selectedTemplate: 15 }).success,
     false
   )
   assert.equal(

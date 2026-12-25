@@ -335,7 +335,7 @@ function AtsSection() {
               width={1241}
               height={1754}
               sizes="(min-width: 1024px) 408px, 100vw"
-              className="h-auto w-full border border-[#e4e4e0] bg-[#ffffff]"
+              className="h-full w-full border border-[#e4e4e0] bg-[#ffffff] object-contain object-top"
             />
           </figure>
           <figure className="min-w-0">
@@ -360,7 +360,7 @@ function TemplatesSection() {
   return (
     <section id="templates" className="scroll-mt-16 border-b border-[#e4e4e0]">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-8">
-        <SectionTitle>Nine professional designs</SectionTitle>
+        <SectionTitle>Fourteen professional designs</SectionTitle>
         <p className="mt-4 max-w-2xl text-base leading-7 text-[#71717a]">
           Pick one you like. You can switch anytime without retyping anything.
         </p>
@@ -374,7 +374,7 @@ function TemplatesSection() {
               width={1700}
               height={2200}
               sizes="(min-width: 1024px) 350px, 50vw"
-              className="h-auto w-full border border-[#e4e4e0] bg-[#ffffff]"
+              className="h-full w-full border border-[#e4e4e0] bg-[#ffffff] object-contain object-top"
             />
           ))}
         </div>

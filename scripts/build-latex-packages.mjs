@@ -35,6 +35,7 @@ const REQUIRED_FILES = [
   'changepage.sty',
   'enumitem.sty',
   'framed.sty',
+  'paracol.sty',
   'hyphenat.sty',
   'isodate.sty',
   'parskip.sty',

@@ -7,6 +7,11 @@ import template6 from './template6'
 import template7 from './template7'
 import template8 from './template8'
 import template9 from './template9'
+import template10 from './template10'
+import template11 from './template11'
+import template12 from './template12'
+import template13 from './template13'
+import template14 from './template14'
 import {
   TEMPLATE1,
   TEMPLATE2,
@@ -16,11 +21,30 @@ import {
   TEMPLATE6,
   TEMPLATE7,
   TEMPLATE8,
-  TEMPLATE9
+  TEMPLATE9,
+  TEMPLATE10,
+  TEMPLATE11,
+  TEMPLATE12,
+  TEMPLATE13,
+  TEMPLATE14
 } from './constants'
 import { FormValues, TemplateData } from '../../types'
 import { boldify, esc } from './escape'
 import { normalizeSections } from '../sectionOrder'
+import {
+  STYLED_BUNDLES,
+  STYLED_FONTS,
+  STYLED_PACKAGES,
+  TEMPLATE10_FONTS
+} from './styled'
+
+const STYLED_TEMPLATES: Record<number, (data: FormValues) => string> = {
+  [TEMPLATE10]: template10,
+  [TEMPLATE11]: template11,
+  [TEMPLATE12]: template12,
+  [TEMPLATE13]: template13,
+  [TEMPLATE14]: template14
+}
 
 function boldEscaped(value: string | undefined) {
   return value === undefined ? undefined : boldify(esc(value))
@@ -326,6 +350,24 @@ export default function getTemplateData(data: FormValues): TemplateData {
         opts: {
           cmd: 'pdflatex',
           packages: ['sectsty', 'xcolor', 'helvetic']
+        }
+      }
+
+    case TEMPLATE10:
+    case TEMPLATE11:
+    case TEMPLATE12:
+    case TEMPLATE13:
+    case TEMPLATE14:
+      return {
+        texDoc: STYLED_TEMPLATES[data.selectedTemplate](data),
+        opts: {
+          cmd: 'xelatex',
+          bundles: STYLED_BUNDLES,
+          packages: STYLED_PACKAGES,
+          fonts:
+            data.selectedTemplate === TEMPLATE10
+              ? TEMPLATE10_FONTS
+              : STYLED_FONTS
         }
       }
 
