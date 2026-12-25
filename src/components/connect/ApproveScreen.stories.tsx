@@ -44,6 +44,23 @@ export const Claude: Story = {
   }
 }
 
+export const ClaudeCode: Story = {
+  args: {
+    clientId: 'https://claude.ai/oauth/claude-code-client-metadata',
+    redirectUri: 'http://localhost:54321/callback'
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(
+      canvas.getByRole('heading', {
+        name: 'Connect Claude Code to Paper Crane'
+      })
+    ).toBeVisible()
+    await expect(canvasElement.querySelector('[fill="#D97757"]')).toBeVisible()
+    await expect(canvas.queryByText(/do not know this app/)).toBeNull()
+    await expect(canvas.getByText('localhost:54321')).toBeVisible()
+  }
+}
+
 export const ProfilePicture: Story = {
   parameters: {
     session: {
