@@ -424,7 +424,7 @@ function formHarness(saved) {
     photo = url
     photosSet.push(url)
   }
-  let stopAuto, startedAuto, stopPhoto, startedPhoto, formProps
+  let stopAuto, startedAuto, stopPhoto, startedPhoto, formProps, external
   let stops = []
   const setMarked = (payload) => marked.push(payload)
   const { Form } = load(
@@ -444,6 +444,12 @@ function formHarness(saved) {
           if (type === 'form') formProps = props
         }
       },
+      '@/hooks/useExternalChanges': {
+        useExternalChanges: (options) => {
+          external = options
+          return {}
+        }
+      },
       'next/navigation': { useSearchParams: () => params },
       '@tanstack/react-query': { useQueryClient: () => queryClient },
       '@/components/providers/QueryProvider': {
@@ -454,6 +460,7 @@ function formHarness(saved) {
           typeof saved === 'function' ? saved(id) : saved
       },
       '@/lib/resumeVersion': { setResumeBaseVersion: noop },
+      '@/lib/externalChanges': { boundSaver: noop },
       '../../../lib/draftRecovery': {
         readDraft: noop,
         findRecovery: noop,
@@ -540,6 +547,9 @@ function formHarness(saved) {
     photoTimers,
     photosSet,
     setPhoto,
+    get external() {
+      return external
+    },
     get owner() {
       return hooks.owner()
     },
@@ -941,6 +951,15 @@ test('opening a resume clears the last photo, then sets its own', async () => {
   // The first build already has it.
   await waitFor(() => h.calls.length === 1)
   assert.equal(h.calls[0].options.photo, PHOTO)
+})
+
+test('a reload after a change elsewhere also updates the photo', async () => {
+  const h = formHarness({ content: ADA, photoId: 'p1' })
+  h.open('resume-1')
+  h.external.applyServer({ content: ADA, photoId: 'p2' }, false)
+  assert.equal(h.photosSet.at(-1), '/api/resumes/resume-1/photo?v=p2')
+  h.external.applyServer({ content: ADA }, false)
+  assert.equal(h.photosSet.at(-1), null)
 })
 
 test('a resume that loads after another was opened is dropped', async () => {

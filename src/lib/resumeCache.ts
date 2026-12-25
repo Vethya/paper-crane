@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { ApiError, queryKeys, resumeQuery, type SavedResume } from './queries'
+import { noteSaveConflict } from './externalChanges'
 import { noteAcceptedVersion } from './resumeVersion'
 
 // Saves can outlive the editor. Reopening waits for them before reading.
@@ -37,11 +38,13 @@ export async function loadResume(
   })
 }
 
-async function rejectedConflict(response: Response) {
+async function rejectedConflict(response: Response, id: string) {
   if (response.status !== 409) return false
   try {
     const failed = await response.json()
-    return failed?.conflict === true
+    if (failed?.conflict !== true) return false
+    if (typeof failed.version === 'number') noteSaveConflict(id, failed.version)
+    return true
   } catch {
     return false
   }
@@ -64,7 +67,7 @@ export function saveResume(
       keepalive: new TextEncoder().encode(body).length < 60_000
     })
     if (!response.ok) {
-      if (await rejectedConflict(response)) return 'conflict' as const
+      if (await rejectedConflict(response, id)) return 'conflict' as const
       throw new ApiError(response.status)
     }
     const saved = await response.json()

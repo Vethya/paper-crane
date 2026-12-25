@@ -20,7 +20,10 @@ function load(filename) {
 
 const {
   mcpResourceUrl,
+  claudeInstallUrl,
+  hasClaudeConsent,
   describeScopes,
+  isLiveOAuthLink,
   mcpChallenge,
   protectedResourceMetadata
 } = load(join(__dirname, '../src/lib/mcpAuth.ts'))
@@ -37,11 +40,11 @@ test('the MCP resource is /api/mcp on the app origin', () => {
 })
 
 test('consent lists a description per requested scope', () => {
-  assert.deepEqual(describeScopes('resumes:read resumes:write'), [
-    'Read your resumes, components and tags',
-    'Create, edit and delete your resumes, components and tags'
-  ])
-  assert.deepEqual(describeScopes('unknown'), ['unknown'])
+  assert.deepEqual(
+    describeScopes('resumes:read resumes:write').map(({ title }) => title),
+    ['Read your resumes', 'Create, edit and delete your resumes']
+  )
+  assert.deepEqual(describeScopes('unknown'), [{ title: 'unknown' }])
   assert.deepEqual(describeScopes(null), [])
 })
 
@@ -98,4 +101,37 @@ test('consent shows the host of URL client IDs and redirects only', () => {
   assert.equal(urlHost('http://127.0.0.1:8976/callback'), '127.0.0.1:8976')
   assert.equal(urlHost('MDsbGLvTnGteLyImsQGwIrVlYQNDfdwZ'), null)
   assert.equal(urlHost(null), null)
+})
+
+test('the Claude install link carries the name and the MCP address', () => {
+  const link = claudeInstallUrl('https://papercrane.vethya.com', 'Paper Crane')
+  assert.equal(
+    link,
+    'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Paper%20Crane&connectorUrl=https%3A%2F%2Fpapercrane.vethya.com%2Fapi%2Fmcp'
+  )
+})
+
+test('only the consent for the Claude apps counts as connected', () => {
+  const consent = (clientId) => ({ clientId })
+  const claude = 'https://claude.ai/oauth/mcp-oauth-client-metadata'
+  const others = [
+    'https://claude.ai/oauth/claude-code-client-metadata',
+    `${claude}/`,
+    'https://example.com/oauth/mcp-oauth-client-metadata',
+    'MDsbGLvTnGteLyImsQGwIrVlYQNDfdwZ'
+  ].map(consent)
+  assert.equal(hasClaudeConsent([]), false)
+  assert.equal(hasClaudeConsent(others), false)
+  assert.equal(hasClaudeConsent([...others, consent(claude)]), true)
+})
+
+test('a sign-in link needs a client, a signature and time left', () => {
+  const now = 1_000_000
+  const link = { clientId: 'https://app.test/client', sig: 'abc', exp: '1001' }
+  assert.equal(isLiveOAuthLink(link, now), true)
+  assert.equal(isLiveOAuthLink({ ...link, exp: '1000' }, now), false)
+  assert.equal(isLiveOAuthLink({ ...link, exp: null }, now), false)
+  assert.equal(isLiveOAuthLink({ ...link, exp: 'soon' }, now), false)
+  assert.equal(isLiveOAuthLink({ ...link, sig: null }, now), false)
+  assert.equal(isLiveOAuthLink({ ...link, clientId: null }, now), false)
 })
