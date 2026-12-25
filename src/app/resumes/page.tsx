@@ -1,10 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FiPlus, FiSearch, FiUpload } from 'react-icons/fi'
 import { authClient } from '@/db/auth-client'
 import { Header } from '@/components/generator/Header'
+import { AddToClaudeCard } from '@/components/resumes/AddToClaudeCard'
 import { ResumeCard } from '@/components/resumes/ResumeCard'
 import { CreateResumeDialog } from '@/components/resumes/CreateResumeDialog'
 import { ImportResumeDialog } from '@/components/resumes/ImportResumeDialog'
@@ -35,6 +36,7 @@ export default function ResumesPage() {
   const [query, setQuery] = useState('')
   const [activeTags, setActiveTags] = useState<string[]>([])
   const [droppedFile, setDroppedFile] = useState<File | null>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const clearDroppedFile = useCallback(() => setDroppedFile(null), [])
 
   const usedTags = useMemo(
@@ -75,11 +77,15 @@ export default function ResumesPage() {
         className="relative z-10 border-b border-app-border bg-app-background/90 backdrop-blur"
       />
 
-      <main className="relative z-10 mx-auto max-w-5xl px-6 py-10">
+      <main className="relative z-10 mx-auto max-w-5xl px-6 py-10 has-[[data-corner-card]]:pb-96">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start justify-between gap-3 sm:block">
             <div className="min-w-0">
-              <h1 className="whitespace-nowrap text-2xl font-semibold tracking-tight text-white">
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="whitespace-nowrap text-2xl font-semibold tracking-tight text-white focus:outline-none"
+              >
                 My Resumes
               </h1>
               {!loading && !error && (
@@ -253,6 +259,12 @@ export default function ResumesPage() {
             ))}
           </div>
         )}
+
+        <AddToClaudeCard
+          show={!loading && !error && resumes.length > 0}
+          // The card can be closed anywhere on the page, so do not jump up.
+          onHide={() => headingRef.current?.focus({ preventScroll: true })}
+        />
       </main>
     </div>
   )

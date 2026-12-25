@@ -17,6 +17,31 @@ export function mcpResourceUrl(baseUrl: string) {
 }
 
 /**
+ * Opens Claude's "Add custom connector" window with the name and address
+ * filled in. Without a name, Claude makes one up from the domain.
+ */
+export function claudeInstallUrl(baseUrl: string, name: string) {
+  const url = new URL('https://claude.ai/customize/connectors')
+  url.searchParams.set('modal', 'add-custom-connector')
+  url.searchParams.set('connectorName', name)
+  url.searchParams.set('connectorUrl', mcpResourceUrl(baseUrl))
+  // Claude documents percent-encoding, so send spaces as %20, not "+".
+  return url.href.replaceAll('+', '%20')
+}
+
+// Claude's web, desktop and mobile apps identify themselves with this URL.
+// Claude Code has another one on the same host, so match all of it.
+const CLAUDE_CLIENT_ID = 'https://claude.ai/oauth/mcp-oauth-client-metadata'
+
+/**
+ * Whether the user has allowed Claude before. A consent outlives a disconnect
+ * in Claude, so this does not mean that Claude is connected right now.
+ */
+export function hasClaudeConsent(consents: { clientId: string }[]) {
+  return consents.some(({ clientId }) => clientId === CLAUDE_CLIENT_ID)
+}
+
+/**
  * The 401 for a request with no credentials, matching what requireMcpAuth
  * sends: it points the client at the protected resource metadata (RFC 9728)
  * and names the scopes to request.
