@@ -96,7 +96,7 @@ export const SCOPE_DESCRIPTIONS: Record<
   email: { title: 'See your email address' },
   offline_access: {
     title: 'Stay connected',
-    detail: 'Until you disconnect it'
+    detail: 'Until you remove it in Connected apps'
   },
   'resumes:read': {
     title: 'Read your resumes',

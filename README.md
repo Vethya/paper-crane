@@ -90,7 +90,7 @@ GOOGLE_GENERATIVE_AI_API_KEY=your-gemini-key
 
 ## Connect to Claude
 
-Paper Crane is also a [custom connector](https://claude.com/docs/connectors/custom/add-unlisted) for Claude. Open the account menu and select **Add to Claude**, or go to `/connect/claude`. Claude opens with the name and address filled in. Add the connector, sign in with Google, and select **Allow**.
+Paper Crane is also a [custom connector](https://claude.com/docs/connectors/custom/add-unlisted) for Claude. Open the account menu, select **Connected apps**, and select **Connect**, or go to `/connect/claude`. Claude opens with the name and address filled in. Add the connector, sign in with Google, and select **Allow**.
 
 Claude can then list, read, create, edit, duplicate, and delete your resumes, and manage your components and tags. To preview a resume or download the PDF, open the link that Claude gives you.
 

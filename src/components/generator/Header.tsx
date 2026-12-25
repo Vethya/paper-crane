@@ -4,8 +4,9 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { FiChevronDown } from 'react-icons/fi'
-import { FileText, LogOut, Moon, Plug, Sun } from 'lucide-react'
+import { FileText, LayoutGrid, LogOut, Moon, Sun } from 'lucide-react'
 import { Logo } from '../core/Logo'
+import { ConnectedAppsDialog } from '../connect/ConnectedAppsDialog'
 import { UserAvatar } from '../core/UserAvatar'
 import { LibraryNav } from '../library/LibraryNav'
 import { authClient } from '@/db/auth-client'
@@ -56,6 +57,7 @@ export function Header({ className, showTags = true }: HeaderProps) {
   const searchParams = useSearchParams()
   const [theme, setTheme] = useState<ThemeMode>('dark')
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
+  const [appsOpen, setAppsOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const resumeId = searchParams.get('id')
   const formData = useAtomValue(formDataAtom)
@@ -165,16 +167,12 @@ export function Header({ className, showTags = true }: HeaderProps) {
                         My Resumes
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <a
-                        href="/connect/claude"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
-                      >
-                        <Plug className="text-slate-400" />
-                        Add to Claude
-                      </a>
+                    <DropdownMenuItem
+                      onClick={() => setAppsOpen(true)}
+                      className="px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
+                    >
+                      <LayoutGrid className="text-slate-400" />
+                      Connected apps
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => setLogoutConfirmOpen(true)}
@@ -185,6 +183,11 @@ export function Header({ className, showTags = true }: HeaderProps) {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+
+                <ConnectedAppsDialog
+                  open={appsOpen}
+                  onOpenChange={setAppsOpen}
+                />
 
                 <Dialog
                   open={logoutConfirmOpen}

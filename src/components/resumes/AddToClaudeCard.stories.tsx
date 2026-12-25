@@ -72,7 +72,7 @@ export const Default: Story = {
     await expect(link).toHaveAttribute('href', '/connect/claude')
     await expect(link).toHaveAttribute('target', '_blank')
     // Closing gives no message, so the card itself says where to find the link.
-    await expect(canvas.getByText('Also in your profile menu')).toBeVisible()
+    await expect(canvas.getByText(/^Also in your profile menu/)).toBeVisible()
   }
 }
 export const Light: Story = { ...Default, globals: { theme: 'light' } }
