@@ -35,6 +35,15 @@ export function ProfileSection() {
           placeholder="mycoolportifolio.com/myname"
           className="mb-0"
         />
+        <LabeledInput
+          name="basics.summary"
+          label="Summary"
+          placeholder="Software engineer with 4 years of experience building payment platforms."
+          className="col-span-2 mb-0"
+          multiline
+          textareaRows={4}
+          boldShortcut
+        />
       </div>
     </FormSection>
   )

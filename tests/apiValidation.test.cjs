@@ -102,7 +102,11 @@ test('resume create requires a string title', async () => {
 
 test('resume content accepts form data and imported JSON Resume files', async () => {
   const content = {
-    basics: { name: 'Ada', location: { address: 'London', city: 'London' } },
+    basics: {
+      name: 'Ada',
+      summary: 'Engineer',
+      location: { address: 'London', city: 'London' }
+    },
     work: [{ company: 'Acme', highlights: ['Shipped'], summary: 'dropped' }],
     education: [{ institution: 'Uni', score: 3.9, endDate: null }],
     skills: [{ name: 'TS', keywords: ['types'] }],
@@ -115,6 +119,7 @@ test('resume content accepts form data and imported JSON Resume files', async ()
     title: 'CV',
     content
   })
+  assert.equal(data.content.basics.summary, 'Engineer')
   assert.equal(data.content.basics.location.city, undefined)
   assert.equal(data.content.work[0].summary, undefined)
   assert.equal(data.content.meta, undefined)

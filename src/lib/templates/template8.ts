@@ -284,6 +284,7 @@ function template8(values: FormValues) {
     \\begin{document}
       % Print the header
       \\makeheader
+      ${values.basics?.summary ? `\\begin{adjustwidth}{\\sectionheadermargin}{\\sectionheadermargin}${values.basics.summary}\\end{adjustwidth}` : ''}
       ${values.sections
         .map((section) => {
           switch (section) {

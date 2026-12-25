@@ -248,10 +248,15 @@ ${ICONS_PREAMBLE}
 
 function template10(values: FormValues) {
   const [side, main] = splitColumns(values.sections, SIDEBAR)
-  const name = values.basics?.name
-  const header = name
-    ? r`{\displayfont\fontsize{24bp}{28bp}\selectfont ${name}\par}\vspace{24bp}`
-    : ''
+  const { name, summary } = values.basics ?? {}
+  const block = [
+    name && r`{\displayfont\fontsize{24bp}{28bp}\selectfont ${name}\par}`,
+    name && summary && r`\vspace{8bp}`,
+    summary && r`${summary}\par`
+  ]
+    .filter(Boolean)
+    .join('\n')
+  const header = block && r`${block}\vspace{24bp}`
 
   return [
     PREAMBLE,

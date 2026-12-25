@@ -71,8 +71,16 @@ function sanitizeFormValues(data: FormValues): FormValues {
                 ...data.basics.location,
                 address: esc(data.basics.location.address)
               }
-            : undefined
+            : undefined,
           // website is escaped where it is used, by href()
+          // One paragraph, so it is safe inside any LaTeX command
+          summary: boldEscaped(
+            data.basics.summary
+              ?.split('\n')
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .join(' ')
+          )
         }
       : undefined,
     work: (() => {

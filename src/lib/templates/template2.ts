@@ -9,7 +9,7 @@ const generator: Generator = {
       return ''
     }
 
-    const { name, email, phone, location = {}, website } = basics
+    const { name, email, phone, location = {}, website, summary } = basics
 
     let nameLine = ''
 
@@ -45,6 +45,7 @@ const generator: Generator = {
       \\vspace{2mm}
       ${info}
       \\end{center}
+      ${summary ? `{\\bodyfontlight\\fontsize{10pt}{13pt}\\selectfont\\color{text} ${summary}\\par}` : ''}
     `
   },
 

@@ -9,7 +9,7 @@ const generator: Generator = {
       return ''
     }
 
-    const { name, email, phone, location = {}, website } = basics
+    const { name, email, phone, location = {}, website, summary } = basics
     const websiteLine = website ? href(website) : ''
 
     const info = [email, phone, location.address, websiteLine]
@@ -19,6 +19,7 @@ const generator: Generator = {
     return stripIndent`
       \\noindent\\parbox[t]{0.30\\textwidth}{\\textbf{\\Large ${name || ''}}}\\hfill
       \\parbox[t]{0.67\\textwidth}{\\raggedleft\\textit{${info}}}\\par
+      ${summary ? `\\vspace{10pt}\\noindent ${summary}\\par\\vspace{4pt}` : ''}
     `
   },
 

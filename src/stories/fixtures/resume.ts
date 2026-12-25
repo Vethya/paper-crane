@@ -15,7 +15,11 @@ export const workComponent = {
 } satisfies ResumeComponent<'work'>
 
 export const resume = {
-  basics: { name: 'Jordan Diaz', email: 'jordan@example.com' },
+  basics: {
+    name: 'Jordan Diaz',
+    email: 'jordan@example.com',
+    summary: 'Frontend engineer who builds **accessible** design systems.'
+  },
   work: [workComponent.content],
   skills: [
     { name: 'Frontend', keywords: ['React', 'TypeScript', 'Accessibility'] }

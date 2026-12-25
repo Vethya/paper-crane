@@ -177,13 +177,14 @@ ${ICONS_PREAMBLE}
 
 function template13(values: FormValues) {
   const [side, main] = splitColumns(values.sections, SIDEBAR)
-  const name = values.basics?.name
+  const { name, summary } = values.basics ?? {}
 
   return [
     PREAMBLE,
     r`\begin{document}`,
     r`\begin{paracol}{2}`,
     name ? r`\name{${name}}` : '',
+    summary ? r`${summary}\par\sectiongap` : '',
     renderSections(main, renderers, values, r`\sectiongap`),
     r`\switchcolumn`,
     // Line the sidebar up with the first heading under the name

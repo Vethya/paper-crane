@@ -246,6 +246,7 @@ function template5(values: FormValues) {
       ${generator.profileSection(values.basics)}
       \\begin{resume}
         \\vspace{-5mm}
+        ${values.basics?.summary ? `\\section{SUMMARY} ${values.basics.summary}` : ''}
         ${values.sections
           .map((section) => {
             switch (section) {
