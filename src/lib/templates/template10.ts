@@ -2,6 +2,7 @@
 import type { FormValues } from '../../types'
 import {
   ICONS_PREAMBLE,
+  PHOTO_PREAMBLE,
   dateRange,
   degree,
   displayUrl,
@@ -174,6 +175,7 @@ const PREAMBLE = r`
   BoldFont=*-Bold.ttf,BoldFeatures={LetterSpace=3.6}]
 \newfontfamily\displayfont{PublicSans}[Path=fonts/,Extension=.ttf,UprightFont=*-Bold]
 ${ICONS_PREAMBLE}
+${PHOTO_PREAMBLE}
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
@@ -190,6 +192,20 @@ ${ICONS_PREAMBLE}
 \AddToHook{shipout/background}{%
   \setlength{\unitlength}{1bp}%
   \put(17.5,-827.5){\color{sand}\rule{211.5bp}{813.2bp}}}
+
+% With a photo, the first page opens like the reference: a white corner cut
+% out of the sidebar, the photo in a white circle over its edge, and the name
+% block centred beside it
+\newcommand\photocorner{%
+  \AddToHookNext{shipout/background}{%
+    \setlength{\unitlength}{1bp}%
+    \put(124.3,-260.3){\color{white}\rule{448bp}{215.3bp}}%
+    \put(126.1,-152.65){\makebox(0,0){\photo{144.4bp}{6bp}{white}}}}}
+\newcommand\photoheader[1]{%
+  \setbox0\vbox{\leftskip=9.5bp #1}%
+  \ifdim\dimexpr\ht0+\dp0\relax<215bp
+    \vbox to 232bp{\vspace*{5bp}\vbox to 215bp{\vfil\unvbox0\vfil}\vfil}%
+  \else\unvbox0\vspace{17bp}\fi}
 
 % The space under a heading differs per section in the reference design
 \newcommand\sectionhead[2][9bp]{%
@@ -248,7 +264,7 @@ ${ICONS_PREAMBLE}
 
 function template10(values: FormValues) {
   const [side, main] = splitColumns(values.sections, SIDEBAR)
-  const { name, summary } = values.basics ?? {}
+  const { name, summary, image } = values.basics ?? {}
   const block = [
     name && r`{\displayfont\fontsize{24bp}{28bp}\selectfont ${name}\par}`,
     name && summary && r`\vspace{8bp}`,
@@ -256,12 +272,16 @@ function template10(values: FormValues) {
   ]
     .filter(Boolean)
     .join('\n')
-  const header = block && r`${block}\vspace{24bp}`
+  const header = image
+    ? r`\photoheader{${block}}`
+    : block && r`${block}\vspace{24bp}`
 
   return [
     PREAMBLE,
     r`\begin{document}`,
+    image ? r`\photocorner` : '',
     r`\begin{paracol}{2}`,
+    image ? r`\vspace*{246bp}` : '',
     renderSections(side, renderers, values, r`\sidegap`),
     r`\switchcolumn`,
     header,

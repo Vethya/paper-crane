@@ -12,6 +12,9 @@ export type Basics = {
   website?: string
 
   summary?: string
+
+  // Set by getTemplateData while building the LaTeX, never saved or imported
+  image?: string
 }
 
 export type Work = {
@@ -100,6 +103,8 @@ export type LaTeXOpts = {
   cmd: 'pdflatex' | 'xelatex'
   inputs?: string[]
   fonts?: string[]
+  // URL of the photo, which templates load as photo.jpg
+  photo?: string
   // Siglum bundles for packages the template loads indirectly. Without them
   // Siglum discovers each one with a full recompile.
   bundles?: string[]

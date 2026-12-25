@@ -3,6 +3,7 @@
 import type { FormValues } from '../../types'
 import {
   ICONS_PREAMBLE,
+  PHOTO_PREAMBLE,
   bulletList,
   contactItems,
   dateRange,
@@ -130,6 +131,7 @@ const PREAMBLE = r`
 \newfontfamily\semibold{PublicSans}[Path=fonts/,Extension=.ttf,UprightFont=*-SemiBold]
 \newfontfamily\spaced{PublicSans}[Path=fonts/,Extension=.ttf,UprightFont=*-Bold,LetterSpace=10]
 ${ICONS_PREAMBLE}
+${PHOTO_PREAMBLE}
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
@@ -196,7 +198,7 @@ ${ICONS_PREAMBLE}
 
 function template14(values: FormValues) {
   const [right, left] = splitColumns(values.sections, RIGHT_COLUMN)
-  const { name = '', summary } = values.basics ?? {}
+  const { name = '', summary, image } = values.basics ?? {}
   const contact = values.sections.includes('profile')
     ? contactItems(values)
         .map(({ icon, text }) => r`\contact{${icon}}{${text}}`)
@@ -206,6 +208,7 @@ function template14(values: FormValues) {
   return [
     PREAMBLE,
     r`\begin{document}`,
+    image ? r`{\centering\photo{92bp}{2.5bp}{amber}\par}\vspace{10bp}` : '',
     name || contact || summary
       ? r`\header{${name}}{${contact}}{${summary ?? ''}}`
       : '',

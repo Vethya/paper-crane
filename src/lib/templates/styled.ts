@@ -2,6 +2,7 @@
 // helpers are already escaped by sanitizeFormValues, except URLs.
 import type { FormValues } from '../../types'
 import { esc, escUrl } from './escape'
+import { PHOTO_FILE } from './photo'
 
 export type SectionId = FormValues['sections'][number]
 
@@ -61,6 +62,17 @@ export const ICONS_PREAMBLE = String.raw`
 \newcommand\iconbox[3]{\makebox[#1][c]{\icon{#2}{#3}}}
 % Where a shown URL may wrap. Off, so it cannot change the letter spacing.
 \newcommand\urlbreak{}
+`
+
+// \photo{diameter}{ring width}{ring color}: photo.jpg cropped to a circle.
+// The ring is drawn inside the diameter.
+export const PHOTO_PREAMBLE = String.raw`
+\newcommand\photo[3]{%
+  \begin{tikzpicture}[baseline=(current bounding box.center)]
+    \fill[#3] (0,0) circle ({#1/2});
+    \clip (0,0) circle ({#1/2-#2});
+    \node[inner sep=0pt] {\includegraphics[width=\dimexpr#1-#2-#2\relax]{${PHOTO_FILE}}};
+  \end{tikzpicture}}
 `
 
 export function dateRange(start?: string, end?: string, separator = ' - ') {

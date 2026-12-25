@@ -31,6 +31,7 @@ import {
 import { FormValues, TemplateData } from '../../types'
 import { boldify, esc } from './escape'
 import { normalizeSections } from '../sectionOrder'
+import { supportsPhoto } from './photo'
 import {
   STYLED_BUNDLES,
   STYLED_FONTS,
@@ -80,7 +81,8 @@ function sanitizeFormValues(data: FormValues): FormValues {
               .map((line) => line.trim())
               .filter(Boolean)
               .join(' ')
-          )
+          ),
+          image: undefined
         }
       : undefined,
     work: (() => {
@@ -176,9 +178,21 @@ function sanitizeFormValues(data: FormValues): FormValues {
  *
  * @return The generated LaTeX document as well as its additional opts.
  */
-export default function getTemplateData(data: FormValues): TemplateData {
+export default function getTemplateData(
+  data: FormValues,
+  photo?: string | null
+): TemplateData {
   const sanitized = sanitizeFormValues(data)
-  data = sanitized
+  if (!photo || !supportsPhoto(data.selectedTemplate))
+    return buildTemplate(sanitized)
+  const { texDoc, opts } = buildTemplate({
+    ...sanitized,
+    basics: { ...sanitized.basics, image: photo }
+  })
+  return { texDoc, opts: { ...opts, photo } }
+}
+
+function buildTemplate(data: FormValues): TemplateData {
   switch (data.selectedTemplate) {
     case TEMPLATE1:
       return {

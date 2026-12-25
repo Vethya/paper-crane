@@ -3,6 +3,7 @@
 import type { FormValues } from '../../types'
 import {
   ICONS_PREAMBLE,
+  PHOTO_PREAMBLE,
   bulletList,
   contactItems,
   dateRange,
@@ -114,6 +115,7 @@ const PREAMBLE = r`
 \newfontfamily\semibold{PublicSans}[Path=fonts/,Extension=.ttf,UprightFont=*-SemiBold]
 \newfontfamily\spaced{PublicSans}[Path=fonts/,Extension=.ttf,UprightFont=*-Bold,LetterSpace=10]
 ${ICONS_PREAMBLE}
+${PHOTO_PREAMBLE}
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
@@ -126,16 +128,24 @@ ${ICONS_PREAMBLE}
 \normalsize
 \color{ink}
 
+\newcommand\headertext[2]{%
+  {\display\fontsize{26bp}{30bp}\selectfont #1\par}%
+  \if\relax\detokenize{#2}\relax\else\vspace{9bp}{\small #2\par}\fi}
+
 % The teal band across the top of the first page, as tall as its content
-\newcommand\header[2]{%
+\newcommand\header[3]{%
   \vspace*{-\dimexpr37bp+\topskip\relax}%
   \noindent\makebox[\linewidth][l]{\hspace*{-40bp}%
   \colorbox{teal}{\parbox{\paperwidth}{%
-    \leftskip=40bp\rightskip=40bp plus 1fil\color{white}%
-    \vspace{30bp}%
-    {\display\fontsize{26bp}{30bp}\selectfont #1\par}%
-    \if\relax\detokenize{#2}\relax\else\vspace{9bp}{\small #2\par}\fi
-    \vspace{22bp}}}}%
+    \color{white}%
+    \if\relax\detokenize{#3}\relax
+      \leftskip=40bp\rightskip=40bp plus 1fil
+      \vspace{30bp}\headertext{#1}{#2}\vspace{22bp}%
+    \else
+      \vspace{20bp}\hspace*{40bp}%
+      \begin{minipage}{\dimexpr\paperwidth-192bp}\raggedright\hrule height 0pt width\hsize\headertext{#1}{#2}\end{minipage}%
+      \hspace{20bp}#3\par\vspace{20bp}%
+    \fi}}}%
   \par\vspace{18bp}}
 \setlength{\fboxsep}{0pt}
 
@@ -174,7 +184,7 @@ ${ICONS_PREAMBLE}
 `
 
 function template12(values: FormValues) {
-  const { name = '', summary } = values.basics ?? {}
+  const { name = '', summary, image } = values.basics ?? {}
   const contact = values.sections.includes('profile')
     ? contactItems(values)
         .map(({ icon, text }) => r`\contact{${icon}}{${text}}`)
@@ -184,7 +194,9 @@ function template12(values: FormValues) {
   return [
     PREAMBLE,
     r`\begin{document}`,
-    name || contact ? r`\header{${name}}{${contact}}` : '',
+    name || contact || image
+      ? r`\header{${name}}{${contact}}{${image ? r`\photo{92bp}{2.5bp}{white}` : ''}}`
+      : '',
     summary ? r`\tag{Profile}${summary}\par\sectiongap` : '',
     renderSections(values.sections, renderers, values, r`\sectiongap`),
     r`\end{document}`

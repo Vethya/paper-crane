@@ -2,6 +2,7 @@ import { stripIndent, source } from './tags'
 import { WHITESPACE } from './constants'
 import type { FormValues, Generator } from '../../types'
 import { href } from './escape'
+import { PHOTO_FILE } from './photo'
 
 // moderncv's \httplink always adds http:// and reuses its text as the link
 // target. The preamble makes \httplink print its argument as is, so the
@@ -15,7 +16,7 @@ function homepageLink(website: string) {
 
 const generator: Generator = {
   profileSection(basics = {}) {
-    const { name, email, phone, location = {}, website } = basics
+    const { name, email, phone, location = {}, website, image } = basics
 
     return stripIndent`
     % Profile
@@ -24,6 +25,7 @@ const generator: Generator = {
     ${phone ? `\\phone[mobile]{${phone}}` : ''}
     ${email ? `\\email{${email || ''}}` : ''}
     ${website ? `\\homepage{${homepageLink(website)}}` : ''}
+    ${image ? `\\photo[72pt][0.4pt]{${PHOTO_FILE}}` : ''}
   `
   },
 
