@@ -13,7 +13,7 @@ const buttonVariants = cva(
         secondary: 'bg-app-control text-white hover:bg-app-controlHover',
         ghost: 'text-slate-400 hover:bg-app-control hover:text-white',
         destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+          'bg-destructive text-destructive-foreground hover:bg-[hsl(358_62%_44%)]',
         'ghost-destructive': 'text-red-400 hover:bg-red-500/10'
       },
       // Larger on phones, where a finger needs a bigger target.
