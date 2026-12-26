@@ -13,6 +13,7 @@ import { CaretDown } from '@phosphor-icons/react/dist/csr/CaretDown'
 import { CaretLeft } from '@phosphor-icons/react/dist/csr/CaretLeft'
 import { CaretRight } from '@phosphor-icons/react/dist/csr/CaretRight'
 import { CaretUp } from '@phosphor-icons/react/dist/csr/CaretUp'
+import { CaretUpDown } from '@phosphor-icons/react/dist/csr/CaretUpDown'
 import { ChatCircle } from '@phosphor-icons/react/dist/csr/ChatCircle'
 import { Check } from '@phosphor-icons/react/dist/csr/Check'
 import { Circle } from '@phosphor-icons/react/dist/csr/Circle'
@@ -103,6 +104,7 @@ export const DotIcon = icon(Circle, 'fill')
 export const GripIcon = icon(DotsSixVertical, 'bold')
 export const MoreIcon = icon(DotsThreeVertical, 'bold')
 export const PlusIcon = icon(Plus, 'bold')
+export const SortIcon = icon(CaretUpDown, 'bold')
 export const SparkleIcon = icon(Sparkle, 'fill')
 export const SpinnerIcon = icon(CircleNotch, 'bold')
 export const UploadIcon = icon(UploadSimple, 'bold')

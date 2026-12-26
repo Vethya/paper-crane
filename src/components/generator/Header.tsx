@@ -1,19 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import {
-  ChevronDownIcon,
-  FileIcon,
-  LogOutIcon,
-  MoonIcon,
-  PlugIcon,
-  SunIcon
-} from '@/components/ui/icons'
 import { Logo } from '../core/Logo'
-import { ConnectedAppsDialog } from '../connect/ConnectedAppsDialog'
-import { UserAvatar } from '../core/UserAvatar'
+import { AccountMenu } from '../account/AccountMenu'
 import { LibraryNav } from '../library/LibraryNav'
 import { authClient } from '@/db/auth-client'
 import { useAtom, useAtomValue } from 'jotai'
@@ -29,27 +20,8 @@ import { TagPicker } from './TagPicker'
 import { SaveStatus } from './SaveStatus'
 import { useAutoSave } from '@/hooks/useAutoSave'
 import { usePatchResume } from '@/hooks/useResumeSaver'
-import {
-  applyTheme,
-  getStoredTheme,
-  type ThemeMode
-} from '@/components/theme/ThemeProvider'
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
-import { LoadingLabel } from '@/components/ui/loading-label'
 
 interface HeaderProps {
   className?: string
@@ -57,14 +29,9 @@ interface HeaderProps {
 }
 
 export function Header({ className, showTags = true }: HeaderProps) {
-  const { data: session, isPending } = authClient.useSession()
-  const router = useRouter()
+  const { data: session } = authClient.useSession()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const [theme, setTheme] = useState<ThemeMode>('dark')
-  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
-  const [appsOpen, setAppsOpen] = useState(false)
-  const [loggingOut, setLoggingOut] = useState(false)
   const resumeId = searchParams.get('id')
   const formData = useAtomValue(formDataAtom)
   const saveState = useAutoSave(resumeId, formData)
@@ -72,35 +39,6 @@ export function Header({ className, showTags = true }: HeaderProps) {
     (e) => e.status === 'pending'
   )
 
-  useEffect(() => {
-    setTheme(getStoredTheme())
-
-    function handleThemeChange(event: Event) {
-      setTheme((event as CustomEvent<ThemeMode>).detail)
-    }
-
-    window.addEventListener('themechange', handleThemeChange)
-    return () => window.removeEventListener('themechange', handleThemeChange)
-  }, [])
-
-  async function handleLogout() {
-    setLoggingOut(true)
-    try {
-      await authClient.signOut({
-        fetchOptions: { onSuccess: () => router.push('/login') }
-      })
-    } finally {
-      setLoggingOut(false)
-    }
-  }
-
-  function handleToggleTheme() {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark'
-    setTheme(nextTheme)
-    applyTheme(nextTheme)
-  }
-
-  const user = session?.user
   const showLibraryNav = pathname === '/resumes' || pathname === '/components'
 
   return (
@@ -135,92 +73,7 @@ export function Header({ className, showTags = true }: HeaderProps) {
 
         {resumeId && <SaveStatus state={saveState} reviewing={reviewing} />}
 
-        {!isPending && (
-          <div>
-            {user ? (
-              <>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className="flex items-center gap-2 rounded-app-button border border-transparent bg-transparent px-2 py-1 text-sm text-white transition hover:border-app-controlBorder hover:bg-app-control data-[state=open]:border-app-controlBorder data-[state=open]:bg-app-control focus:outline-none">
-                      <UserAvatar user={user} />
-                      <span className="hidden sm:inline text-slate-300">
-                        {user.name ?? user.email}
-                      </span>
-                      <ChevronDownIcon size={14} className="text-slate-400" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48">
-                    <DropdownMenuItem onClick={handleToggleTheme}>
-                      {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-                      {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/resumes">
-                        <FileIcon />
-                        My Resumes
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setAppsOpen(true)}>
-                      <PlugIcon />
-                      Connected apps
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => setLogoutConfirmOpen(true)}
-                    >
-                      <LogOutIcon />
-                      Log out
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                <ConnectedAppsDialog
-                  open={appsOpen}
-                  onOpenChange={setAppsOpen}
-                />
-
-                <Dialog
-                  open={logoutConfirmOpen}
-                  onOpenChange={setLogoutConfirmOpen}
-                >
-                  <DialogContent showCloseButton={false} className="max-w-sm">
-                    <DialogHeader>
-                      <DialogTitle>Log out?</DialogTitle>
-                      <DialogDescription>
-                        You will need to sign in again to access your resumes.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="flex justify-end gap-2 pt-2">
-                      <button
-                        onClick={() => setLogoutConfirmOpen(false)}
-                        disabled={loggingOut}
-                        className="rounded-app-button border border-app-controlBorder bg-app-control px-4 py-2 text-sm text-white transition hover:bg-app-controlHover disabled:opacity-50"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        onClick={handleLogout}
-                        disabled={loggingOut}
-                        aria-busy={loggingOut}
-                        className="rounded-app-button bg-red-600 px-4 py-2 text-sm font-medium text-[rgb(255_255_255)] transition hover:bg-red-500 hover:text-[rgb(255_255_255)] focus:text-[rgb(255_255_255)] disabled:text-[rgb(255_255_255)] disabled:opacity-50"
-                      >
-                        <LoadingLabel loading={loggingOut}>
-                          Log out
-                        </LoadingLabel>
-                      </button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
-              </>
-            ) : (
-              <Link
-                href="/login"
-                className="rounded-app-button border border-app-controlBorder bg-app-control px-4 py-1.5 text-sm text-white transition-colors hover:border-app-borderStrong hover:bg-app-controlHover"
-              >
-                Login
-              </Link>
-            )}
-          </div>
-        )}
+        <AccountMenu showResumesLink={!showLibraryNav} />
       </div>
     </header>
   )
