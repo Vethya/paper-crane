@@ -1,10 +1,10 @@
-import { DragEvent, Fragment, useEffect, useState } from 'react'
+import { DragEvent, useEffect, useState } from 'react'
 import { PlusIcon } from '@/components/ui/icons'
 import { useWatch } from 'react-hook-form'
 import { useAtomValue, useSetAtom } from 'jotai'
 
 import { ComponentItemFields } from '@/components/resume-components/ComponentItemFields'
-import { AddButton } from '../../../core/Button'
+import { Button } from '@/components/ui/button'
 import { LabeledInput } from '../../../core/LabeledInput'
 import { FormSection } from './FormSection'
 import { SortableItem } from '@/components/ui/sortable-list'
@@ -75,13 +75,7 @@ export function ProjectsSection() {
       }}
     >
       {fields.length === 0 && (
-        <Fragment>
-          <p className="mb-2 text-sm text-slate-400">No projects added yet.</p>
-          <AddButton type="button" onClick={handleAdd}>
-            <PlusIcon className="h-4 w-4" aria-hidden="true" />
-            Add Project
-          </AddButton>
-        </Fragment>
+        <p className="mb-2 text-sm text-slate-400">No projects added yet.</p>
       )}
       {fields.length > 0 && (
         <LabeledInput
@@ -122,7 +116,7 @@ export function ProjectsSection() {
               className={
                 entryEdit
                   ? entryEdit.type === 'remove'
-                    ? 'ring-2 ring-rose-400/70 shadow-[0_0_0_3px_rgba(251,113,133,0.12)]'
+                    ? 'ring-2 ring-rose-400/70'
                     : 'review-field-highlight'
                   : undefined
               }
@@ -134,16 +128,6 @@ export function ProjectsSection() {
               isExpanded={expandedIndex === index}
               onToggle={() => toggleExpanded(index)}
               sortable
-              onMoveUp={
-                index > 0
-                  ? () => moveAndPreserveExpanded(index, index - 1)
-                  : undefined
-              }
-              onMoveDown={
-                index < fields.length - 1
-                  ? () => moveAndPreserveExpanded(index, index + 1)
-                  : undefined
-              }
               onRemove={() => removeAndAdjustExpanded(index)}
               removeLabel="Remove project"
               summary={<ProjectSummary index={index} />}
@@ -191,10 +175,15 @@ export function ProjectsSection() {
           }}
         />
       )}
-      <AddButton type="button" onClick={handleAdd}>
-        <PlusIcon className="h-4 w-4" aria-hidden="true" />
+      <Button
+        type="button"
+        variant="secondary"
+        className="mt-1 w-full"
+        onClick={handleAdd}
+      >
+        <PlusIcon weight="bold" />
         Add Project
-      </AddButton>
+      </Button>
     </FormSection>
   )
 

@@ -18,9 +18,7 @@ const meta = {
     children: <p>Reduced dashboard load time by 38%.</p>,
     isExpanded: true,
     onToggle: fn(),
-    onRemove: fn(),
-    onMoveUp: fn(),
-    onMoveDown: fn()
+    onRemove: fn()
   }
 } satisfies Meta<typeof CollapsibleFormItem>
 export default meta

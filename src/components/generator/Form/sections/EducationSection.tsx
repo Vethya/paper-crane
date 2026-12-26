@@ -1,4 +1,4 @@
-import { DragEvent, Fragment, useEffect, useState } from 'react'
+import { DragEvent, useEffect, useState } from 'react'
 import { PlusIcon } from '@/components/ui/icons'
 import { useWatch } from 'react-hook-form'
 import { useAtomValue, useSetAtom } from 'jotai'
@@ -14,7 +14,7 @@ import {
 } from './CollapsibleFormItem'
 import { FormItemDropZone } from './FormItemDropZone'
 import { useCollapsibleFieldArray } from './useCollapsibleFieldArray'
-import { AddButton } from '../../../core/Button'
+import { Button } from '@/components/ui/button'
 import {
   agentPendingEditsAtom,
   type NewEntryEdit,
@@ -78,13 +78,7 @@ export function EducationSection() {
       }}
     >
       {fields.length === 0 && (
-        <Fragment>
-          <p className="mb-2 text-sm text-slate-400">No education added yet.</p>
-          <AddButton type="button" onClick={handleAdd}>
-            <PlusIcon className="h-4 w-4" aria-hidden="true" />
-            Add School
-          </AddButton>
-        </Fragment>
+        <p className="mb-2 text-sm text-slate-400">No education added yet.</p>
       )}
       {fields.length > 0 && (
         <LabeledInput
@@ -125,7 +119,7 @@ export function EducationSection() {
               className={
                 entryEdit
                   ? entryEdit.type === 'remove'
-                    ? 'ring-2 ring-rose-400/70 shadow-[0_0_0_3px_rgba(251,113,133,0.12)]'
+                    ? 'ring-2 ring-rose-400/70'
                     : 'review-field-highlight'
                   : undefined
               }
@@ -137,16 +131,6 @@ export function EducationSection() {
               isExpanded={expandedIndex === index}
               onToggle={() => toggleExpanded(index)}
               sortable
-              onMoveUp={
-                index > 0
-                  ? () => moveAndPreserveExpanded(index, index - 1)
-                  : undefined
-              }
-              onMoveDown={
-                index < fields.length - 1
-                  ? () => moveAndPreserveExpanded(index, index + 1)
-                  : undefined
-              }
               onRemove={() => removeAndAdjustExpanded(index)}
               removeLabel="Remove school"
               summary={<EducationSummary index={index} />}
@@ -194,10 +178,15 @@ export function EducationSection() {
           }}
         />
       )}
-      <AddButton type="button" onClick={handleAdd}>
-        <PlusIcon className="h-4 w-4" aria-hidden="true" />
+      <Button
+        type="button"
+        variant="secondary"
+        className="mt-1 w-full"
+        onClick={handleAdd}
+      >
+        <PlusIcon weight="bold" />
         Add School
-      </AddButton>
+      </Button>
     </FormSection>
   )
 
