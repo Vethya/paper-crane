@@ -13,12 +13,12 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 export const Destructive: Story = { args: { variant: 'destructive' } }
-export const Outline: Story = { args: { variant: 'outline' } }
 export const Secondary: Story = { args: { variant: 'secondary' } }
 export const Ghost: Story = { args: { variant: 'ghost' } }
-export const Link: Story = { args: { variant: 'link' } }
+export const GhostDestructive: Story = {
+  args: { variant: 'ghost-destructive' }
+}
 export const Small: Story = { args: { size: 'sm' } }
-export const Large: Story = { args: { size: 'lg' } }
 export const Icon: Story = {
   args: { size: 'icon', children: '+', 'aria-label': 'Add resume' }
 }

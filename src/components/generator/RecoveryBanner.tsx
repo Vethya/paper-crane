@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, PrimaryButton } from '../core/Button'
+import { Button } from '@/components/ui/button'
 import type { Recovery } from '@/lib/draftRecovery'
 
 interface RecoveryBannerProps {
@@ -34,10 +34,10 @@ export function RecoveryBanner({
         </p>
       )}
       <div className="mt-3 flex gap-2">
-        <PrimaryButton type="button" className="h-8" onClick={onRestore}>
+        <Button type="button" size="sm" onClick={onRestore}>
           Restore
-        </PrimaryButton>
-        <Button type="button" className="h-8" onClick={onDiscard}>
+        </Button>
+        <Button type="button" variant="secondary" size="sm" onClick={onDiscard}>
           Discard
         </Button>
       </div>

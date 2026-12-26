@@ -1,6 +1,6 @@
 import { useState, CSSProperties, SyntheticEvent } from 'react'
 import { StyledInput } from './Input'
-import { MiniButton } from './Button'
+import { Button } from '@/components/ui/button'
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
@@ -36,14 +36,16 @@ export function FormInput({ onSubmit, style, className }: FormInputProps) {
         onKeyDown={(e) => e.key === 'Enter' && handleSubmit(e)}
         className="col-span-3 col-start-1 row-start-1 pr-16"
       />
-      <MiniButton
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         onClick={handleSubmit}
         disabled={isDisabled}
         className="col-start-2 row-start-1 self-center"
       >
         Add
-      </MiniButton>
+      </Button>
     </div>
   )
 }

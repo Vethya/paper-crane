@@ -4,25 +4,14 @@ import * as B from './Button'
 
 const meta = {
   title: 'Core/Button',
-  component: B.Button,
+  component: B.AddButton,
   tags: ['autodocs'],
-  args: { children: 'Save resume', onClick: fn() }
-} satisfies Meta<typeof B.Button>
+  args: { children: 'Add work experience', onClick: fn() }
+} satisfies Meta<typeof B.AddButton>
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {}
-export const Disabled: Story = { args: { disabled: true } }
-export const Primary: Story = {
-  render: (args) => <B.PrimaryButton {...args} />
-}
-export const PrimaryDisabled: Story = {
-  ...Primary,
-  args: { disabled: true }
-}
-export const Mini: Story = { render: (args) => <B.MiniButton {...args} /> }
-export const Add: Story = { render: (args) => <B.AddButton {...args} /> }
-export const Remove: Story = { render: (args) => <B.RemoveButton {...args} /> }
+export const Add: Story = {}
 export const Icon: Story = {
   render: (args) => <B.IconButton {...args} />,
   args: { children: '+', 'aria-label': 'Add work experience' }
