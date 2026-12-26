@@ -34,7 +34,10 @@ export function SaveStatus({
   if (reviewing)
     return (
       <span className="review-accent-text text-xs">
-        Saving paused while you review
+        <span className="max-sm:sr-only">Saving paused while you review</span>
+        <span aria-hidden="true" className="sm:hidden">
+          Paused
+        </span>
       </span>
     )
   if (state === 'error')
