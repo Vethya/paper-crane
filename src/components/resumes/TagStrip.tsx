@@ -38,16 +38,17 @@ export function TagStrip({ href, tags }: TagStripProps) {
         {named.map(({ name, color }) => (
           <span
             key={name}
-            // Longer names get more of the width when open.
+            // Longer names get more of the width when open, plus some for the
+            // space around them.
             style={
               {
                 backgroundColor: color,
-                '--grow': Math.min(16, Math.max(7, name.length)) - 1
+                '--grow': Math.min(16, Math.max(5, name.length)) + 2
               } as CSSProperties
             }
             className="min-w-0 basis-0 overflow-hidden transition-[flex-grow] duration-300 motion-reduce:transition-none [flex-grow:calc(1+var(--grow)*var(--open))]"
           >
-            <span className="block truncate px-[7px] text-[#111] opacity-[var(--open)] transition-opacity motion-reduce:transition-none">
+            <span className="block truncate px-[5px] text-[#111] opacity-[var(--open)] transition-opacity motion-reduce:transition-none">
               {name}
             </span>
           </span>
@@ -72,7 +73,7 @@ export function TagStrip({ href, tags }: TagStripProps) {
               </Link>
             </TooltipTrigger>
             <TooltipContent className="grid gap-1.5">
-              {rest.map(({ name, color }) => (
+              {tags.map(({ name, color }) => (
                 <span key={name} className="flex items-center gap-[7px]">
                   <i
                     className="size-2 rounded-full"
