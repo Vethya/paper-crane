@@ -200,6 +200,13 @@
 }
 
 @layer components {
+  /* Popups sit on a lighter shade in dark mode, so their controls go one shade
+     lighter too. Otherwise a grey button or field blends into the popup. */
+  .dark .app-popup {
+    --app-control: 50 50 56;
+    --app-control-hover: 61 61 68;
+  }
+
   .review-accent-text {
     color: rgb(var(--review-accent));
   }
