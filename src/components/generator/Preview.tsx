@@ -282,7 +282,10 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
         {indicator === 'spinner' && (
           <SpinnerIcon
             size={15}
-            className="absolute right-full mr-2.5 animate-spin text-slate-400"
+            className={clsx(
+              'absolute animate-spin text-slate-400',
+              isNarrow ? 'left-1/2 top-full -ml-2 mt-2.5' : 'right-full mr-2.5'
+            )}
             role="status"
             aria-label="Rendering"
           />
