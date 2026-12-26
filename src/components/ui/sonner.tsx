@@ -44,7 +44,7 @@ export function Toaster() {
       toastOptions={{
         classNames: {
           toast:
-            '!w-fit !max-w-full !gap-2 !px-4 !py-[11px] !text-sm sm:!mx-auto',
+            '!inset-x-0 !mx-auto !w-fit !gap-2 !px-4 !py-[11px] !text-sm max-[600px]:!right-8 max-[600px]:!max-w-[calc(100%-2rem)]',
           title: '!font-semibold',
           description: '!text-inherit opacity-75',
           actionButton:
