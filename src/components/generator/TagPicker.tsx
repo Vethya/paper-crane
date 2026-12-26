@@ -24,6 +24,9 @@ export function TagPicker() {
   )
   const searchParams = useSearchParams()
   const resumeId = searchParams.get('id')
+  // Another resume may open while a tag is saving.
+  const openResume = useRef(resumeId)
+  openResume.current = resumeId
 
   const [resumeTags, setResumeTags] = useAtom(resumeTagsAtom)
   const account = useQueryAccount()
@@ -86,7 +89,7 @@ export function TagPicker() {
 
   function handleTagCreated(tag: TagItem) {
     // Auto-attach the newly created tag
-    if (resumeId) {
+    if (resumeId && openResume.current === resumeId) {
       const newTags = [...resumeTags, tag.name]
       setResumeTags(newTags)
       scheduleSaveTags(newTags)
