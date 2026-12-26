@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from '../core/Logo'
 import { AccountMenu } from '../account/AccountMenu'
@@ -19,8 +19,9 @@ import { TagPicker } from './TagPicker'
 import { SaveStatus } from './SaveStatus'
 import { useAutoSave } from '@/hooks/useAutoSave'
 import { usePatchResume } from '@/hooks/useResumeSaver'
-import clsx from 'clsx'
-import { twMerge } from 'tailwind-merge'
+import { cn } from '@/lib/utils'
+import { ChevronLeftIcon } from '@/components/ui/icons'
+import { Button } from '@/components/ui/button'
 
 interface HeaderProps {
   className?: string
@@ -28,7 +29,6 @@ interface HeaderProps {
 
 export function Header({ className }: HeaderProps) {
   const { data: session } = authClient.useSession()
-  const pathname = usePathname()
   const searchParams = useSearchParams()
   const resumeId = searchParams.get('id')
   const formData = useAtomValue(formDataAtom)
@@ -39,28 +39,40 @@ export function Header({ className }: HeaderProps) {
 
   return (
     <header
-      className={twMerge(
-        clsx(
-          'relative flex h-14 w-full items-center justify-between gap-4 border-b px-3 sm:px-6',
-          className
-        )
+      className={cn(
+        'relative grid h-[3.75rem] w-full shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 px-2.5 sm:h-[3.375rem] sm:grid-cols-[1fr_minmax(0,auto)_1fr] sm:px-[1.1875rem]',
+        className
       )}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <Link href={session ? '/resumes' : '/'} className="shrink-0">
-          <Logo />
-        </Link>
-        {resumeId && pathname === '/generator' && (
+      <Link
+        href={session ? '/resumes' : '/'}
+        className={cn(
+          'justify-self-start rounded-app-small focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          resumeId && 'max-sm:hidden'
+        )}
+      >
+        <Logo scale={0.875} />
+      </Link>
+      <div className="flex min-w-0 items-center max-sm:empty:hidden">
+        {resumeId && (
           <>
-            <span className="text-slate-500" aria-hidden="true">
-              /
-            </span>
+            {/* Phones have no room for the logo beside the title. */}
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
+              className="shrink-0 sm:hidden"
+            >
+              <Link href="/resumes" aria-label="Back to resumes">
+                <ChevronLeftIcon />
+              </Link>
+            </Button>
             <ResumeTitle key={resumeId} resumeId={resumeId} />
           </>
         )}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-end gap-2.5">
         {resumeId && <TagPicker />}
 
         {resumeId && <SaveStatus state={saveState} reviewing={reviewing} />}
@@ -126,7 +138,7 @@ function ResumeTitle({ resumeId }: { resumeId: string }) {
           if (e.key === 'Enter') commit()
           if (e.key === 'Escape') setDraft(null)
         }}
-        className="h-8 w-64 rounded-app-button border border-app-borderStrong bg-transparent px-2 text-sm font-medium text-white focus:outline-none"
+        className="h-10 w-[17rem] min-w-0 rounded-full bg-app-control px-[13px] text-base font-semibold text-white focus:outline-none focus:ring-2 focus:ring-ring sm:h-8 sm:text-center sm:text-sm"
       />
     )
 
@@ -135,7 +147,7 @@ function ResumeTitle({ resumeId }: { resumeId: string }) {
       type="button"
       title="Rename"
       onClick={() => setDraft(title)}
-      className="h-8 min-w-0 truncate rounded-app-button px-2 text-sm font-medium text-white transition-colors hover:bg-app-hover"
+      className="h-10 min-w-0 truncate rounded-full px-[13px] text-base font-semibold text-white transition-colors hover:bg-app-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8 sm:max-w-[17rem] sm:text-sm"
     >
       {title || 'Untitled resume'}
     </button>

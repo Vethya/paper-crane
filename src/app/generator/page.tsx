@@ -16,7 +16,6 @@ import { ComponentsPanel } from '../../components/generator/ComponentsPanel'
 import { authClient } from '../../db/auth-client'
 import { agentResumeIdAtom } from '../../atoms/agentAtom'
 import { activeSectionSetterAtom } from '../../atoms/activeSection'
-import { ComponentsIcon } from '@/components/ui/icons'
 import type { ResumeComponentType } from '@/lib/resumeComponents'
 import { useAiFeaturesEnabled } from '@/hooks/useAiFeaturesEnabled'
 import { resumeAtom } from '../../atoms/resume'
@@ -158,46 +157,30 @@ function GeneratorContent() {
     router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false })
   }, [pathname, router, searchParams, urlSection])
 
+  const SectionNav = isDesktopLayout ? Sidebar : MobileNav
+
   return (
     <main className="relative flex min-h-screen flex-col bg-app-background text-slate-100 xl:h-screen xl:overflow-hidden">
       <div className="relative z-10 flex flex-1 flex-col xl:min-h-0">
-        <Header className="z-30 border-b border-app-border bg-app-background/90 backdrop-blur" />
+        <Header className="z-30" />
 
         {/* Keep the form mounted when the layout changes to preserve drafts. */}
         <div
           className={
             isDesktopLayout
-              ? 'grid flex-1 auto-rows-[minmax(0,1fr)] grid-cols-[6.125rem_minmax(0,1fr)_minmax(0,1fr)] gap-2.5 overflow-hidden px-6 py-5'
-              : 'flex flex-col gap-4 px-4 py-6'
+              ? 'grid flex-1 auto-rows-[minmax(0,1fr)] grid-cols-[6.125rem_minmax(0,1fr)_minmax(0,1fr)] gap-2.5 overflow-hidden px-2.5 pb-2.5'
+              : 'flex flex-col gap-2.5 px-2.5 pb-24'
           }
         >
-          {isDesktopLayout ? (
-            <Sidebar
-              activeSection={activeSection}
-              componentsOpen={componentsOpen}
-              onComponentsToggle={toggleComponents}
-              onSectionChange={changeActiveSection}
-              showComponents={!!resumeId && !!session}
-            />
-          ) : (
-            <MobileNav
-              activeSection={activeSection}
-              onSectionChange={changeActiveSection}
-            />
-          )}
+          <SectionNav
+            activeSection={activeSection}
+            componentsOpen={componentsOpen}
+            onComponentsToggle={toggleComponents}
+            onSectionChange={changeActiveSection}
+            showComponents={!!resumeId && !!session}
+          />
 
-          {!isDesktopLayout && resumeId && session && (
-            <button
-              type="button"
-              onClick={toggleComponents}
-              className="inline-flex items-center justify-center gap-2 rounded-app-button border border-app-border bg-app-surface px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-app-control hover:text-white"
-            >
-              <ComponentsIcon className="h-4 w-4" />
-              Components
-            </button>
-          )}
-
-          <div className="rounded-app-panel border border-app-border bg-app-surface xl:overflow-hidden">
+          <div className="rounded-app-panel bg-app-surface xl:overflow-hidden">
             <Form
               activeSection={activeSection}
               formId={isDesktopLayout ? 'resume-form-desktop' : 'resume-form'}
@@ -205,7 +188,7 @@ function GeneratorContent() {
           </div>
 
           <div
-            className={`flex flex-col rounded-app-panel border border-app-border bg-app-surface ${isDesktopLayout ? 'min-h-0' : 'min-h-[70svh]'}`}
+            className={`flex flex-col rounded-app-panel bg-app-surface ${isDesktopLayout ? 'min-h-0' : 'min-h-[70svh]'}`}
           >
             {isDesktopLayout && componentsOpen && resumeId ? (
               <ComponentsPanel

@@ -158,15 +158,17 @@ function NavButton({
   )
 }
 
-interface MobileNavProps {
-  activeSection: string
-  onSectionChange: (section: string) => void
-}
-
 // Room kept clear of an arrow when scrolling a tab into view.
 const ARROW_SPACE = 40
 
-export function MobileNav({ activeSection, onSectionChange }: MobileNavProps) {
+// The same sections in a row that scrolls sideways, for narrow screens.
+export function MobileNav({
+  activeSection,
+  componentsOpen = false,
+  onComponentsToggle,
+  onSectionChange,
+  showComponents = false
+}: NavProps) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const [canScrollLeft, setCanScrollLeft] = useState(false)
@@ -211,39 +213,39 @@ export function MobileNav({ activeSection, onSectionChange }: MobileNavProps) {
   }
 
   return (
-    <div className="relative">
+    <nav
+      aria-label="Resume sections"
+      className="relative shrink-0 overflow-hidden rounded-app-panel bg-app-surface"
+    >
       <div
         ref={scrollerRef}
         onScroll={updateArrows}
-        className="relative flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative flex gap-0.5 overflow-x-auto p-[7px] [scrollbar-width:none]"
       >
         {[...PINNED, ...sections.map(navSection)].map((section) => (
-          <button
+          <NavButton
             key={section}
+            {...SECTIONS[section]}
+            active={activeSection === section}
+            onClick={() => onSectionChange(section)}
             ref={(node) => {
               tabRefs.current[section] = node
             }}
-            type="button"
-            onClick={() => onSectionChange(section)}
-            className={cn(
-              'shrink-0 whitespace-nowrap rounded-app-button px-3.5 py-2 text-sm font-medium transition-colors',
-              activeSection === section
-                ? 'bg-app-control text-white'
-                : 'text-slate-400 hover:bg-app-hover hover:text-white'
-            )}
-          >
-            {SECTIONS[section].label}
-          </button>
+          />
         ))}
-        <button
-          type="button"
+        <NavButton
+          label="Reorder"
+          icon={ReorderIcon}
           onClick={() => setOrderOpen(true)}
-          aria-label="Reorder sections"
-          className="flex shrink-0 items-center gap-1.5 rounded-app-button px-3.5 py-2 text-sm font-medium text-slate-400 transition-colors hover:bg-app-hover hover:text-white"
-        >
-          <ReorderIcon className="h-4 w-4" aria-hidden="true" />
-          Reorder
-        </button>
+        />
+        {showComponents && (
+          <NavButton
+            label="Components"
+            icon={ComponentsIcon}
+            pressed={componentsOpen}
+            onClick={onComponentsToggle}
+          />
+        )}
       </div>
       <SectionOrderDialog open={orderOpen} onOpenChange={setOrderOpen} />
 
@@ -253,7 +255,7 @@ export function MobileNav({ activeSection, onSectionChange }: MobileNavProps) {
       {canScrollRight && (
         <ScrollArrow direction="right" onClick={() => scrollByPage(1)} />
       )}
-    </div>
+    </nav>
   )
 }
 
@@ -270,17 +272,17 @@ function ScrollArrow({
   return (
     <div
       className={cn(
-        'pointer-events-none absolute inset-y-0 flex items-center pb-1',
+        'pointer-events-none absolute inset-y-0 flex items-center px-1',
         isLeft
-          ? 'left-0 bg-gradient-to-r from-app-background from-60% to-transparent pr-4'
-          : 'right-0 bg-gradient-to-l from-app-background from-60% to-transparent pl-4'
+          ? 'left-0 bg-gradient-to-r from-app-surface from-60% to-transparent pr-4'
+          : 'right-0 bg-gradient-to-l from-app-surface from-60% to-transparent pl-4'
       )}
     >
       <button
         type="button"
         onClick={onClick}
         aria-label={`Scroll sections ${direction}`}
-        className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-app-hover hover:text-white"
+        className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-app-control hover:text-white"
       >
         <Icon className="h-4 w-4" />
       </button>
