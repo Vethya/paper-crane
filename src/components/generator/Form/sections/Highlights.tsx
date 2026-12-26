@@ -1,6 +1,7 @@
 'use client'
 
-import { useFieldArray } from 'react-hook-form'
+import { useEffect, useRef } from 'react'
+import { useFormContext, useWatch } from 'react-hook-form'
 import { useAtom, useAtomValue } from 'jotai'
 import { CloseIcon, PlusIcon } from '@/components/ui/icons'
 import { EditReviewActions } from '../../../core/EditReviewActions'
@@ -28,13 +29,60 @@ interface HighlightsProps {
   className?: string
 }
 
+// The rows of a list of plain strings. useFieldArray cannot hold one: it drops
+// blank strings, so with a blank row its edits would hit the wrong rows.
+function useTextRows(name: HighlightsProps['name']) {
+  const { getValues, setValue, setFocus } = useFormContext()
+  // Renders again on a change. The hook's own value is late when name changes.
+  useWatch({ name })
+  const values: string[] = getValues(name) ?? []
+
+  // One id per row, so that a moved row keeps its field.
+  const nextId = useRef(0)
+  const ids = useRef<string[]>([])
+  while (ids.current.length < values.length)
+    ids.current.push(`row-${nextId.current++}`)
+  ids.current.length = values.length
+
+  const focusLast = useRef(false)
+  useEffect(() => {
+    if (!focusLast.current) return
+    focusLast.current = false
+    setFocus(`${name}.${values.length - 1}`)
+  }, [name, values.length, setFocus])
+
+  const save = (next: string[]) => setValue(name, next, { shouldDirty: true })
+
+  return {
+    ids: ids.current,
+    append() {
+      focusLast.current = true
+      save([...values, ''])
+    },
+    move(from: number, to: number) {
+      ids.current = moved(ids.current, from, to)
+      save(moved(values, from, to))
+    },
+    remove(index: number) {
+      ids.current = ids.current.filter((_, i) => i !== index)
+      save(values.filter((_, i) => i !== index))
+    }
+  }
+}
+
+function moved<T>(list: T[], from: number, to: number) {
+  const next = [...list]
+  next.splice(to, 0, ...next.splice(from, 1))
+  return next
+}
+
 export default function Highlights({
   name,
   label,
   placeholder,
   className
 }: HighlightsProps) {
-  const { fields, append, move, remove } = useFieldArray({ name })
+  const { ids, append, move, remove } = useTextRows(name)
   const [pendingEdits, setPendingEdits] = useAtom(agentPendingEditsAtom)
   const formSetValue = useAtomValue(formSetValueAtom)
   const advanceFocusedEdit = useAdvanceFocusedEdit()
@@ -71,7 +119,7 @@ export default function Highlights({
     <div className={className}>
       <Label className="mb-1.5">{label}</Label>
       <SortableList
-        ids={fields.map((field) => field.id)}
+        ids={ids}
         onMove={move}
         plain
         itemClassName="group/highlight mb-[7px] flex items-start gap-[5px]"
@@ -124,12 +172,7 @@ export default function Highlights({
           )
         }}
       </SortableList>
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        onClick={() => append('', { focusName: `${name}.${fields.length}` })}
-      >
+      <Button type="button" variant="secondary" size="sm" onClick={append}>
         <PlusIcon weight="bold" />
         Add highlight
       </Button>
