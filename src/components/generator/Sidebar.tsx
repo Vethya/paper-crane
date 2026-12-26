@@ -71,7 +71,7 @@ export function Sidebar({
   return (
     <nav
       aria-label="Resume sections"
-      className="flex min-w-0 flex-col gap-0.5 overflow-y-auto rounded-app-panel bg-app-surface p-[7px] [scrollbar-width:none]"
+      className="isolate flex min-h-0 min-w-0 flex-col gap-0.5 overflow-y-auto rounded-app-panel bg-app-surface p-[7px] [scrollbar-width:none]"
     >
       {PINNED.map((section) => (
         <div key={section}>{sectionButton(section)}</div>
@@ -95,7 +95,7 @@ export function Sidebar({
         label="Reorder"
         icon={ReorderIcon}
         onClick={() => setOrderOpen(true)}
-        className="[@media(hover:hover)]:[&:not(:focus-visible)]:h-0 [@media(hover:hover)]:[&:not(:focus-visible)]:opacity-0"
+        className="[@media(hover:hover)]:[&:not(:focus-visible)]:h-0 [@media(hover:hover)]:[&:not(:focus-visible)]:opacity-0 [&:not(:focus-visible)]:overflow-hidden"
       />
       <SectionOrderDialog open={orderOpen} onOpenChange={setOrderOpen} />
       {showComponents && (
@@ -135,7 +135,7 @@ function NavButton({
       aria-current={active || undefined}
       aria-pressed={pressed}
       className={cn(
-        'relative flex h-16 min-w-[4.75rem] shrink-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-[1.1875rem] px-[11px] text-xs font-semibold transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring xl:h-[3.5625rem] xl:w-full xl:px-0',
+        'relative flex h-16 min-w-[4.75rem] shrink-0 flex-col items-center justify-center gap-1 rounded-[1.1875rem] px-[11px] text-xs font-semibold transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring xl:h-[3.5625rem] xl:w-full xl:px-0',
         on ? 'text-white' : 'text-slate-400',
         pressed && 'bg-app-control',
         className
@@ -143,7 +143,10 @@ function NavButton({
       {...props}
     >
       {active && (
-        <SlidingPill id="resume-section" className="rounded-[1.1875rem]" />
+        <SlidingPill
+          id="resume-section"
+          className="-z-10 rounded-[1.1875rem]"
+        />
       )}
       <span className="relative grid [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:transition-opacity [&>*]:duration-200">
         <Icon size={20} className={cn(on && 'opacity-0')} />
