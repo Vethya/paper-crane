@@ -126,13 +126,17 @@ function ComponentsContent() {
     setEditing(null)
   }
 
-  async function deleteComponent() {
+  async function confirmDelete() {
     if (!deleting) return
     setRemoving(true)
-    const res = await fetch(`/api/components/${deleting._id}`, {
+    await deleteComponent(deleting)
+    setRemoving(false)
+  }
+
+  async function deleteComponent({ _id }: ResumeComponent) {
+    const res = await fetch(`/api/components/${_id}`, {
       method: 'DELETE'
     }).catch(() => null)
-    setRemoving(false)
     if (!res?.ok) {
       toast.error('Unable to delete component.')
       return
@@ -141,13 +145,13 @@ function ComponentsContent() {
     const state = client.getQueryState(queryKey)
     await client.cancelQueries({ queryKey })
     client.setQueryData<ResumeComponent[]>(queryKey, (items) =>
-      items?.filter((item) => item._id !== deleting._id)
+      items?.filter((item) => item._id !== _id)
     )
     // The cancelled refresh may have been fetching a confirmed save.
     if (state && (state.fetchStatus !== 'idle' || state.isInvalidated)) {
       await client.invalidateQueries({ queryKey })
     }
-    setDetails((current) => (current?._id === deleting._id ? null : current))
+    setDetails((current) => (current?._id === _id ? null : current))
     setDeleting(null)
     toast.success('Component deleted.')
   }
@@ -332,7 +336,7 @@ function ComponentsContent() {
         title="Delete this component?"
         description="Resumes that already use it won't change."
         confirmLabel="Delete"
-        onConfirm={deleteComponent}
+        onConfirm={confirmDelete}
         busy={removing}
       />
     </div>
