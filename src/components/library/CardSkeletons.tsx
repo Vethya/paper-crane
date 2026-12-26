@@ -5,17 +5,13 @@ import { cn } from '@/lib/utils'
 // resumes load.
 function ResumeCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-app-card border border-app-border bg-app-surface">
-      <div className="h-36 border-b border-app-border px-4 pt-4">
-        <div className="h-full animate-pulse rounded-t-md bg-app-control motion-reduce:animate-none" />
+    <div className="overflow-hidden rounded-app-card bg-app-surfaceElevated">
+      <div className="h-[8.625rem] border-b border-app-border px-[11px] pt-[11px]">
+        <div className="h-full animate-pulse rounded-t-app-inner bg-app-control motion-reduce:animate-none" />
       </div>
-      <div className="p-4">
-        <div className="flex h-7 items-center">
-          <Skeleton className="h-5 w-2/3" />
-        </div>
-        <div className="mt-0.5 flex h-4 items-center">
-          <Skeleton className="h-3 w-1/3" />
-        </div>
+      <div className="px-4 pb-[34px] pt-[13px]">
+        <Skeleton className="h-[1.375rem] w-2/3 sm:h-5" />
+        <Skeleton className="mt-1 h-5 w-1/3" />
       </div>
     </div>
   )
@@ -36,8 +32,8 @@ export function CardSkeletons({
       aria-label={label}
       aria-busy="true"
       className={cn(
-        'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-        preview ? 'gap-3' : 'gap-4'
+        'grid grid-cols-1 gap-4 sm:grid-cols-2',
+        preview ? 'xl:grid-cols-3' : 'lg:grid-cols-3'
       )}
     >
       {Array.from({ length: count }, (_, index) =>

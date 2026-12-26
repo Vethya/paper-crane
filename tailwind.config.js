@@ -1,3 +1,10 @@
+// A soft spring that passes its target slightly, for the resume cards' hover.
+const spring = Array.from({ length: 41 }, (_, i) => {
+  const t = (i / 40) * 11
+  const wave = Math.cos(t * 0.785) + 0.79 * Math.sin(t * 0.785)
+  return i === 40 ? 1 : (1 - Math.exp(-0.62 * t) * wave).toFixed(3)
+})
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
@@ -118,7 +125,8 @@ module.exports = {
       // Quick start, long soft stop, no overshoot: the app's one motion curve.
       transitionTimingFunction: {
         DEFAULT: 'cubic-bezier(0.32, 0.72, 0, 1)',
-        smooth: 'cubic-bezier(0.32, 0.72, 0, 1)'
+        smooth: 'cubic-bezier(0.32, 0.72, 0, 1)',
+        spring: `linear(${spring.join(', ')})`
       },
       keyframes: {
         'enter-up': {
@@ -127,7 +135,7 @@ module.exports = {
         }
       },
       animation: {
-        'enter-up': 'enter-up 420ms cubic-bezier(0.32, 0.72, 0, 1) both'
+        'enter-up': 'enter-up 420ms cubic-bezier(0.32, 0.72, 0, 1) backwards'
       }
     }
   },

@@ -4,8 +4,7 @@ import type { ResumePreview } from '@/lib/resumePreview'
 // that sets this resume apart. It is not a render of the PDF, so it stays cheap
 // for a long list. The paper is white in both themes, like the real page:
 // bg-[#fff], because this app's `white` is the foreground color and flips with
-// the theme. The negative margins cancel the card's p-4, so the section's line
-// reaches the card's edges.
+// the theme.
 export function ResumeThumbnail({ preview }: { preview?: ResumePreview }) {
   const sections = preview?.sections.length
     ? preview.sections
@@ -14,20 +13,20 @@ export function ResumeThumbnail({ preview }: { preview?: ResumePreview }) {
   return (
     <div
       aria-hidden="true"
-      className="-mx-4 -mt-4 mb-1 h-36 shrink-0 overflow-hidden border-b border-app-border px-4 pt-4"
+      className="h-[8.625rem] overflow-hidden border-b border-app-border px-[11px] pt-[11px]"
     >
       {/* Taller than the section, so no gap shows below it when it lifts. */}
-      <div className="h-[calc(100%+0.5rem)] overflow-hidden rounded-t-md border border-app-border bg-[#fff] px-5 pt-3 font-serif shadow-[0_2px_12px_-4px_rgba(0,0,0,0.3)] transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-1.5">
+      <div className="h-[calc(100%+0.5rem)] overflow-hidden rounded-t-app-inner bg-[#fff] px-5 pt-4 font-serif transition-transform duration-[600ms] ease-spring motion-safe:group-hover/card:-translate-y-[7px]">
         <div className="flex flex-col items-center gap-1 pb-1.5">
           {preview?.name ? (
-            <p className="max-w-full truncate text-[10px] font-medium leading-none text-zinc-800">
+            <p className="max-w-full truncate text-[13px] leading-none text-zinc-800">
               {preview.name}
             </p>
           ) : (
             <span className="h-[5px] w-24 rounded-full bg-zinc-300" />
           )}
           {preview?.contact ? (
-            <p className="max-w-full truncate text-[6px] leading-none text-zinc-500">
+            <p className="max-w-full truncate text-[7.5px] leading-none text-zinc-500">
               {preview.contact}
             </p>
           ) : (
@@ -37,7 +36,7 @@ export function ResumeThumbnail({ preview }: { preview?: ResumePreview }) {
         {sections.map((section, index) => (
           <div key={index} className="pb-1.5">
             {section ? (
-              <p className="truncate text-[6px] uppercase leading-none tracking-[0.12em] text-zinc-500">
+              <p className="truncate text-[7.5px] uppercase leading-none tracking-[0.12em] text-zinc-500">
                 {section.heading}
               </p>
             ) : (
@@ -45,7 +44,7 @@ export function ResumeThumbnail({ preview }: { preview?: ResumePreview }) {
             )}
             <span className="mb-1 mt-0.5 block h-px bg-zinc-200" />
             {section ? (
-              <p className="line-clamp-2 text-[9px] leading-[1.3] text-zinc-600">
+              <p className="line-clamp-2 text-[9.5px] leading-[1.35] text-zinc-600">
                 {section.text}
               </p>
             ) : (
