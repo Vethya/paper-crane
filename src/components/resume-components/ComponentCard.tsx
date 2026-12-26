@@ -100,9 +100,10 @@ export function ComponentCard({
             <button
               type="button"
               aria-label={`Open ${title}`}
-              className="line-clamp-2 text-left text-lg font-semibold leading-[1.375rem] tracking-tight text-white [overflow-wrap:anywhere] after:pointer-events-none after:absolute after:inset-0 after:rounded-app-card focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring sm:text-base sm:leading-5"
+              className="text-left text-lg font-semibold leading-[1.375rem] tracking-tight text-white [overflow-wrap:anywhere] after:pointer-events-none after:absolute after:inset-0 after:rounded-app-card focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring sm:text-base sm:leading-5"
             >
-              {title}
+              {/* Safari does not clamp a button. */}
+              <span className="line-clamp-2">{title}</span>
             </button>
           </h3>
           {subtitle && (
