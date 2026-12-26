@@ -1,5 +1,5 @@
 import { useState, CSSProperties, SyntheticEvent } from 'react'
-import { StyledInput } from './Input'
+import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
@@ -30,7 +30,7 @@ export function FormInput({ onSubmit, style, className }: FormInputProps) {
       className={twMerge(clsx('grid grid-cols-[1fr_auto_12px]', className))}
       style={style}
     >
-      <StyledInput
+      <Input
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && handleSubmit(e)}

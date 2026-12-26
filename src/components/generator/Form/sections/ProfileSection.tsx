@@ -5,7 +5,7 @@ import { PhotoField } from './PhotoField'
 export function ProfileSection() {
   return (
     <FormSection title="Your personal info">
-      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+      <div className="grid grid-cols-2 gap-x-[11px] gap-y-3.5">
         <PhotoField />
         <LabeledInput
           name="basics.name"

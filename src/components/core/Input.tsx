@@ -2,19 +2,8 @@ import { InputHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import { FieldPath, useFormContext } from 'react-hook-form'
 import { FormValues } from '../../types'
 import { onBoldKeyDown } from '../../lib/toggleBold'
-import clsx from 'clsx'
-import { twMerge } from 'tailwind-merge'
-
-const fieldClasses =
-  'w-full rounded-app-button border border-app-border bg-app-control px-3 py-2 text-sm text-white transition-[border-color,background-color,box-shadow] placeholder:text-app-textMuted hover:border-app-controlBorder focus:border-app-borderStrong focus:bg-transparent focus:outline-none focus:ring-[3px] focus:ring-white/[0.06] disabled:opacity-50'
-
-interface StyledInputProps extends InputHTMLAttributes<HTMLInputElement> {
-  className?: string
-}
-
-export function StyledInput({ className, ...props }: StyledInputProps) {
-  return <input className={twMerge(clsx(fieldClasses, className))} {...props} />
-}
+import { fieldClasses, Input as FieldInput } from '../ui/input'
+import { cn } from '../../lib/utils'
 
 interface StyledTextareaProps
   extends TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -24,8 +13,10 @@ interface StyledTextareaProps
 export function StyledTextarea({ className, ...props }: StyledTextareaProps) {
   return (
     <textarea
-      className={twMerge(
-        clsx(fieldClasses, 'min-h-24 resize-y leading-relaxed', className)
+      className={cn(
+        fieldClasses,
+        'block min-h-[5.1875rem] resize-y py-[11px] leading-normal sm:leading-normal',
+        className
       )}
       {...props}
     />
@@ -38,7 +29,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 export function Input({ name, ...inputProps }: InputProps) {
   const formContext = useFormContext<FormValues>()
-  return <StyledInput {...inputProps} {...formContext.register(name)} />
+  return <FieldInput {...inputProps} {...formContext.register(name)} />
 }
 
 export interface TextareaProps
