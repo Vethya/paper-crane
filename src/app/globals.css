@@ -43,6 +43,7 @@
     --app-border-strong: 12 12 20 / 0.2;
     --app-text-muted: 93 93 104;
     --app-foreground: 20 20 24;
+    --app-danger-text: 180 35 42;
     --app-primary-hover: 44 44 52;
 
     --app-shadow-pop:
@@ -121,6 +122,7 @@
     --app-border-strong: 255 255 255 / 0.2;
     --app-text-muted: 163 163 173;
     --app-foreground: 245 245 247;
+    --app-danger-text: 255 143 143;
     --app-primary-hover: 255 255 255;
 
     --app-shadow-pop:
