@@ -118,3 +118,17 @@ function SaveBelow(args: ComponentProps<typeof Keywords>) {
     </>
   )
 }
+
+// Going to another window and back must not cut a word in half.
+export const SwitchWindow: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox', { name: 'Technologies' })
+    await userEvent.type(input, 'Kuber')
+    // The browser sends this blur while the field stays the active element.
+    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+    await userEvent.type(input, 'netes{Enter}')
+    await expect(
+      canvas.getByRole('button', { name: 'Kubernetes' })
+    ).toBeVisible()
+  }
+}

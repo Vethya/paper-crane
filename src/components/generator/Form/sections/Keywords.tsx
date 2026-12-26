@@ -156,7 +156,10 @@ export default function Keywords({
           enterKeyHint="done"
           onChange={(event) => setDraft(event.target.value)}
           // Leaving the field keeps what was typed.
-          onBlur={() => afterClick(addDraft)}
+          onBlur={(event) => {
+            // Still focused when it is the window that lost the focus.
+            if (document.activeElement !== event.target) afterClick(addDraft)
+          }}
           onKeyDown={(event) => {
             // Enter also confirms a word in some languages' keyboards.
             if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
