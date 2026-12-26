@@ -233,17 +233,27 @@ function ComponentsContent() {
           activeComponents.length === 0 && (
             <div className="flex flex-col items-center justify-center rounded-app-card bg-app-surfaceElevated px-4 py-24 text-center">
               <p className="mb-4 text-slate-400">
-                No {componentMeta[activeType].pluralLabel.toLowerCase()} match
-                this view.
+                No {componentMeta[activeType].pluralLabel.toLowerCase()}{' '}
+                {query.trim() ? 'match your search.' : 'saved yet.'}
               </p>
-              <Button
-                type="button"
-                onClick={() => setEditorOpen(true)}
-                variant="secondary"
-              >
-                <PlusIcon />
-                {componentMeta[activeType].newLabel}
-              </Button>
+              {query.trim() ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setQuery('')}
+                >
+                  Clear search
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setEditorOpen(true)}
+                >
+                  <PlusIcon />
+                  {componentMeta[activeType].newLabel}
+                </Button>
+              )}
             </div>
           )}
 
