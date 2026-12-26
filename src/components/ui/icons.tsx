@@ -23,6 +23,7 @@ import { DotsSixVertical } from '@phosphor-icons/react/dist/csr/DotsSixVertical'
 import { DotsThreeVertical } from '@phosphor-icons/react/dist/csr/DotsThreeVertical'
 import { DownloadSimple } from '@phosphor-icons/react/dist/csr/DownloadSimple'
 import { FileText } from '@phosphor-icons/react/dist/csr/FileText'
+import { Info } from '@phosphor-icons/react/dist/csr/Info'
 import { MagicWand } from '@phosphor-icons/react/dist/csr/MagicWand'
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
 import { MagnifyingGlassMinus } from '@phosphor-icons/react/dist/csr/MagnifyingGlassMinus'
@@ -41,6 +42,7 @@ import { Sun } from '@phosphor-icons/react/dist/csr/Sun'
 import { Tag } from '@phosphor-icons/react/dist/csr/Tag'
 import { Trash } from '@phosphor-icons/react/dist/csr/Trash'
 import { UploadSimple } from '@phosphor-icons/react/dist/csr/UploadSimple'
+import { WarningCircle } from '@phosphor-icons/react/dist/csr/WarningCircle'
 import { X } from '@phosphor-icons/react/dist/csr/X'
 
 // Every icon the app uses, from Phosphor. Each one is imported from its own
@@ -69,6 +71,7 @@ export const ExternalLinkIcon = icon(ArrowSquareOut)
 export const FeedbackIcon = icon(ClipboardText)
 export const FileIcon = icon(FileText)
 export const HistoryIcon = icon(ClockCounterClockwise)
+export const InfoIcon = icon(Info)
 export const LogOutIcon = icon(SignOut)
 export const MoonIcon = icon(Moon)
 export const NewChatIcon = icon(NotePencil)
@@ -103,3 +106,4 @@ export const PlusIcon = icon(Plus, 'bold')
 export const SparkleIcon = icon(Sparkle, 'fill')
 export const SpinnerIcon = icon(CircleNotch, 'bold')
 export const UploadIcon = icon(UploadSimple, 'bold')
+export const WarningIcon = icon(WarningCircle, 'bold')

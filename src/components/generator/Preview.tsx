@@ -261,8 +261,6 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
 
   const toolButton =
     'flex h-8 min-w-8 items-center justify-center rounded-app-button px-1.5 text-slate-400 transition-colors hover:bg-app-control hover:text-white disabled:pointer-events-none disabled:opacity-40'
-  const menuItem =
-    'flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-slate-300 focus:bg-app-control focus:text-white data-[disabled]:opacity-40'
 
   return (
     <output
@@ -340,14 +338,10 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
               {!isNarrow && 'Download'}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="min-w-[180px] rounded-app-card border border-app-border bg-app-surfaceElevated py-1 shadow-lg"
-          >
+          <DropdownMenuContent align="end" className="min-w-[180px]">
             <DropdownMenuItem
               onClick={handleDownloadPdf}
               disabled={!hasPdf || isBuilding}
-              className={menuItem}
             >
               PDF
               <span className="ml-auto text-xs text-slate-400">.pdf</span>
@@ -355,7 +349,6 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
             <DropdownMenuItem
               onClick={handleDownloadLatex}
               disabled={!hasJson || isBuilding}
-              className={menuItem}
             >
               LaTeX source
               <span className="ml-auto text-xs text-slate-400">.zip</span>
@@ -363,7 +356,6 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
             <DropdownMenuItem
               onClick={handleDownloadJson}
               disabled={!hasJson || isBuilding}
-              className={menuItem}
             >
               JSON
               <span className="ml-auto text-xs text-slate-400">.json</span>

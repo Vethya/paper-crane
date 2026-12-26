@@ -77,9 +77,9 @@ export function CreateResumeDialog({ children }: CreateResumeDialogProps) {
         {children}
       </span>
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="border-app-border bg-app-surface text-slate-100 sm:max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-white">New Resume</DialogTitle>
+            <DialogTitle>New Resume</DialogTitle>
           </DialogHeader>
 
           <div className="flex flex-col gap-2 py-2">
@@ -99,7 +99,7 @@ export function CreateResumeDialog({ children }: CreateResumeDialogProps) {
             {error && <p className="text-xs text-red-400">{error}</p>}
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0 bg-transparent border-t-0 -mx-0 -mb-0 pt-2">
+          <DialogFooter>
             <Button
               onClick={() => handleOpenChange(false)}
               disabled={loading}

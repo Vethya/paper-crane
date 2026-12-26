@@ -20,9 +20,6 @@ import { AppTile } from './ConnectCard'
 
 type RemovableApp = { clientId: string; name: string }
 
-const dialogClass =
-  'border border-app-border bg-app-surface text-slate-100 max-w-md'
-
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -62,21 +59,19 @@ export function ConnectedAppsDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={dialogClass}>
+      <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-white">Connected apps</DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogTitle>Connected apps</DialogTitle>
+          <DialogDescription>
             Apps that can use your Paper Crane account.
           </DialogDescription>
         </DialogHeader>
         <AppList onRemove={(app) => setApp({ ...app, asking: true })} />
         <Dialog open={app.asking} onOpenChange={() => !busy && stopAsking()}>
-          <DialogContent showCloseButton={false} className={dialogClass}>
+          <DialogContent showCloseButton={false} className="max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-white">
-                Remove {app.name}?
-              </DialogTitle>
-              <DialogDescription className="text-slate-400">
+              <DialogTitle>Remove {app.name}?</DialogTitle>
+              <DialogDescription>
                 It will lose access to your resumes. You can add it back later.
               </DialogDescription>
             </DialogHeader>

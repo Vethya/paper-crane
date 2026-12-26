@@ -81,6 +81,9 @@ module.exports = {
         gray: 'rgb(var(--app-surface-elevated) / <alpha-value>)',
         green: 'rgb(var(--app-foreground) / <alpha-value>)'
       },
+      boxShadow: {
+        'app-pop': 'var(--app-shadow-pop)'
+      },
       borderRadius: {
         // Each box is rounder than the box inside it, so nested corners stay
         // parallel.

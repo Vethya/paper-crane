@@ -151,9 +151,9 @@ export function ImportResumeDialog({
         {children}
       </span>
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="border-app-border bg-app-surface text-slate-100 sm:max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-white">Import Resume</DialogTitle>
+            <DialogTitle>Import Resume</DialogTitle>
           </DialogHeader>
 
           <div className="flex min-w-0 flex-col gap-4 py-2">
@@ -237,7 +237,7 @@ export function ImportResumeDialog({
             {error && <p className="text-xs text-red-400">{error}</p>}
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0 bg-transparent border-t-0 pt-2">
+          <DialogFooter>
             <Button
               onClick={() => handleOpenChange(false)}
               disabled={isBusy}

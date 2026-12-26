@@ -79,12 +79,10 @@ export function SectionOrderDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xs border border-app-border bg-app-surface text-slate-100">
+      <DialogContent className="max-w-xs">
         <DialogHeader>
-          <DialogTitle className="text-sm text-white">
-            Section order
-          </DialogTitle>
-          <DialogDescription className="text-xs text-slate-400">
+          <DialogTitle>Section order</DialogTitle>
+          <DialogDescription>
             Profile always stays at the top.
           </DialogDescription>
         </DialogHeader>

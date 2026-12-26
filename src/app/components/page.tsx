@@ -334,19 +334,14 @@ function ComponentsContent() {
         open={!!deleting}
         onOpenChange={(open) => !open && setDeleting(null)}
       >
-        <DialogContent
-          showCloseButton={false}
-          className="max-w-sm border border-app-border bg-app-surface text-slate-100"
-        >
+        <DialogContent showCloseButton={false} className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-white">
-              Delete this component?
-            </DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogTitle>Delete this component?</DialogTitle>
+            <DialogDescription>
               Existing resumes won&apos;t be changed.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="gap-2 sm:space-x-0">
+          <DialogFooter>
             <button
               type="button"
               onClick={() => setDeleting(null)}

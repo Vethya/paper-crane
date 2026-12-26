@@ -47,11 +47,11 @@ export function PhotoCropDialog({
       <DialogContent
         showCloseButton={false}
         onCloseAutoFocus={onCloseAutoFocus}
-        className="max-h-[calc(100svh-2rem)] max-w-md overflow-y-auto border border-app-border bg-app-surface text-slate-100"
+        className="max-h-[calc(100svh-2rem)] max-w-md overflow-y-auto"
       >
         <DialogHeader>
-          <DialogTitle className="text-white">Crop photo</DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogTitle>Crop photo</DialogTitle>
+          <DialogDescription>
             Drag the square to move it, or a corner to resize it. You can also
             use Tab and the arrow keys. Most templates with a photo show only
             the circle.

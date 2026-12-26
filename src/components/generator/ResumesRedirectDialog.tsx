@@ -20,21 +20,16 @@ export function ResumesRedirectDialog({ open }: ResumesRedirectDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent
-        className="border-app-border bg-app-surface text-slate-100 sm:max-w-md"
-        showCloseButton={false}
-      >
+      <DialogContent className="sm:max-w-md" showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle className="text-white">
-            Select a resume first
-          </DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogTitle>Select a resume first</DialogTitle>
+          <DialogDescription>
             To edit a saved resume, open it from the Resumes page rather than
             navigating here directly.
           </DialogDescription>
         </DialogHeader>
 
-        <DialogFooter className="bg-transparent border-t-0 pt-2">
+        <DialogFooter>
           <Button onClick={() => router.push('/resumes')}>Go to Resumes</Button>
         </DialogFooter>
       </DialogContent>
