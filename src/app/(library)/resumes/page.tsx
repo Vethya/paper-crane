@@ -55,7 +55,7 @@ export default function ResumesPage() {
 
   return (
     <>
-      <ResumeFileDrop onFile={setDroppedFile} />
+      {account && <ResumeFileDrop onFile={setDroppedFile} />}
       <div className="has-[[data-corner-card]]:pb-96">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start justify-between gap-3 sm:block">

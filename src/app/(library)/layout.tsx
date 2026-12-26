@@ -50,7 +50,9 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
       </div>
 
       {/* Keyed, so each page starts at its top. */}
+      {/* Signing in remounts the page, so nothing can be started before it. */}
       <main
+        inert={isPending}
         key={pathname}
         className="px-4 pb-10 pt-[18px] md:my-2.5 md:mr-2.5 md:overflow-y-auto md:rounded-app-panel md:bg-app-surface md:px-[38px] md:pb-12 md:pt-6"
       >
