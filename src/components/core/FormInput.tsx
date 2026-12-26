@@ -42,7 +42,7 @@ export function FormInput({ onSubmit, style, className }: FormInputProps) {
         size="sm"
         onClick={handleSubmit}
         disabled={isDisabled}
-        className="col-start-2 row-start-1 self-center"
+        className="col-start-2 row-start-1 self-center hover:bg-app-controlHover"
       >
         Add
       </Button>
