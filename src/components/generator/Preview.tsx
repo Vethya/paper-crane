@@ -368,9 +368,9 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
       {indicator === 'error' && (
         <div
           role="alert"
-          className="absolute inset-x-0 top-[3.75rem] z-10 flex justify-center px-4"
+          className="pointer-events-none absolute inset-x-0 top-[3.75rem] z-10 flex justify-center px-4"
         >
-          <p className="rounded-full bg-popover px-4 py-2 text-[0.8125rem] font-medium text-red-400 shadow-app-pop">
+          <p className="pointer-events-auto rounded-full bg-popover px-4 py-2 text-[0.8125rem] font-medium text-red-400 shadow-app-pop">
             {"Couldn't render"}{' '}
             <button type="submit" form={formId} className="ml-2 underline">
               Retry
