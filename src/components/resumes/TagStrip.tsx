@@ -45,9 +45,9 @@ export function TagStrip({ href, tags }: TagStripProps) {
                 '--grow': Math.min(16, Math.max(7, name.length)) - 1
               } as CSSProperties
             }
-            className="min-w-0 basis-0 overflow-hidden transition-[flex-grow] duration-300 [flex-grow:calc(1+var(--grow)*var(--open))]"
+            className="min-w-0 basis-0 overflow-hidden transition-[flex-grow] duration-300 motion-reduce:transition-none [flex-grow:calc(1+var(--grow)*var(--open))]"
           >
-            <span className="block truncate px-[7px] text-[#111] opacity-[var(--open)] transition-opacity">
+            <span className="block truncate px-[7px] text-[#111] opacity-[var(--open)] transition-opacity motion-reduce:transition-none">
               {name}
             </span>
           </span>
@@ -64,9 +64,9 @@ export function TagStrip({ href, tags }: TagStripProps) {
                     '--rest': rest.length
                   } as CSSProperties
                 }
-                className="min-w-[calc(37px*var(--open))] basis-0 transition-[flex-grow,min-width] duration-300 [flex-grow:calc(var(--rest)*(1-var(--open)))] group-hover/card:pointer-events-auto"
+                className="min-w-[calc(37px*var(--open))] basis-0 transition-[flex-grow,min-width] duration-300 motion-reduce:transition-none [flex-grow:calc(var(--rest)*(1-var(--open)))] group-hover/card:pointer-events-auto"
               >
-                <span className="block h-full bg-app-controlHover text-white opacity-[var(--open)] transition-opacity">
+                <span className="block h-full bg-app-controlHover text-white opacity-[var(--open)] transition-opacity motion-reduce:transition-none">
                   +{rest.length}
                 </span>
               </Link>
