@@ -235,7 +235,7 @@ export function getComponentSummary(
     const item = content as Work
     return {
       subtitle: item.position ?? '',
-      detail: joinText([item.highlights?.[0]]),
+      detail: joinText([item.highlights?.find((text) => text?.trim())]),
       meta: joinText([dateRange(item.startDate, item.endDate), item.location])
     }
   }
