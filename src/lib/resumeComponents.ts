@@ -1,3 +1,4 @@
+import { splitBold } from '@/lib/templates/escape'
 import type { Award, Education, Project, Skill, Work } from '@/types'
 
 export const componentTypes = [
@@ -216,48 +217,56 @@ export function getComponentTitle(
     : componentMeta[type].fallbackTitle
 }
 
-export function getComponentPreview(
+/** The lines a component card shows under its title. Any of them can be ''. */
+export function getComponentSummary(
   type: ResumeComponentType,
   content: ResumeComponentContent
-) {
+): { subtitle: string; detail: string; meta: string } {
   if (type === 'education') {
     const item = content as Education
-    return [
-      item.studyType,
-      item.area,
-      item.location,
-      dateRange(item.startDate, item.endDate),
-      item.score && `GPA ${item.score}`
-    ]
-      .filter(Boolean)
-      .join(' · ')
+    return {
+      subtitle: joinText([item.studyType, item.area], ', '),
+      detail: item.score ? `GPA ${item.score}` : '',
+      meta: joinText([dateRange(item.startDate, item.endDate), item.location])
+    }
   }
 
   if (type === 'work') {
     const item = content as Work
-    return [
-      item.position,
-      item.location,
-      dateRange(item.startDate, item.endDate),
-      ...(item.highlights ?? []).slice(0, 2)
-    ]
-      .filter(Boolean)
-      .join(' · ')
+    return {
+      subtitle: item.position ?? '',
+      detail: joinText([item.highlights?.[0]]),
+      meta: joinText([dateRange(item.startDate, item.endDate), item.location])
+    }
   }
 
   if (type === 'skills') {
-    return ((content as Skill).keywords ?? []).filter(Boolean).join(', ')
+    const { keywords } = content as Skill
+    return { subtitle: '', detail: joinText(keywords ?? [], ', '), meta: '' }
   }
 
   if (type === 'projects') {
     const item = content as Project
-    return [item.description, ...(item.keywords ?? []), item.url]
-      .filter(Boolean)
-      .join(' · ')
+    return {
+      subtitle: joinText(item.keywords ?? [], ', '),
+      detail: joinText([item.description]),
+      meta: item.url ?? ''
+    }
   }
 
   const item = content as Award
-  return [item.awarder, item.date, item.summary].filter(Boolean).join(' · ')
+  return {
+    subtitle: item.awarder ?? '',
+    detail: joinText([item.summary]),
+    meta: item.date ?? ''
+  }
+}
+
+// Cards show plain text, so the ** around bold words are removed.
+function joinText(parts: (string | null | undefined)[], separator = ' · ') {
+  return splitBold(parts.filter(Boolean).join(separator))
+    .map((part) => part.text)
+    .join('')
 }
 
 export function componentMatchesSearch(
@@ -269,7 +278,7 @@ export function componentMatchesSearch(
 
   const haystack = [
     getComponentTitle(component.type, component.content),
-    getComponentPreview(component.type, component.content),
+    ...Object.values(getComponentSummary(component.type, component.content)),
     JSON.stringify(component.content)
   ]
     .join(' ')

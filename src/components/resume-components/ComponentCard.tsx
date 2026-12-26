@@ -1,13 +1,25 @@
 'use client'
 
-import { KeyboardEvent, MouseEvent, useRef } from 'react'
-import { EditIcon, GripIcon, PlusIcon, TrashIcon } from '@/components/ui/icons'
-import clsx from 'clsx'
 import {
-  getComponentPreview,
+  MoreIcon,
+  EditIcon,
+  GripIcon,
+  PlusIcon,
+  TrashIcon
+} from '@/components/ui/icons'
+import {
+  getComponentSummary,
   getComponentTitle,
   type ResumeComponent
 } from '@/lib/resumeComponents'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 
 interface ComponentCardProps {
   component: ResumeComponent
@@ -32,41 +44,18 @@ export function ComponentCard({
   onAdd,
   onDragStart
 }: ComponentCardProps) {
-  const pointer = useRef<{ x: number; y: number } | null>(null)
   const title = getComponentTitle(component.type, component.content)
-  const preview = getComponentPreview(component.type, component.content)
-
-  function stopAction(event: MouseEvent<HTMLButtonElement>) {
-    event.stopPropagation()
-  }
+  const { subtitle, detail, meta } = getComponentSummary(
+    component.type,
+    component.content
+  )
 
   return (
     <article
       draggable={draggable}
-      role="button"
-      tabIndex={0}
-      aria-label={`Open ${title}`}
-      onPointerDown={(event) => {
-        pointer.current = { x: event.clientX, y: event.clientY }
-      }}
       onClick={(event) => {
-        if (event.detail === 0) {
-          onOpen(component)
-          return
-        }
-
-        const start = pointer.current
-        if (start) {
-          const moved =
-            Math.abs(event.clientX - start.x) +
-            Math.abs(event.clientY - start.y)
-          if (moved > 8) return
-        }
-        onOpen(component)
-      }}
-      onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return
-        event.preventDefault()
+        // Selecting text on the card is not a click on it.
+        if (event.detail && window.getSelection()?.toString()) return
         onOpen(component)
       }}
       onDragStart={(event) => {
@@ -82,71 +71,85 @@ export function ComponentCard({
           })
         )
       }}
-      className={clsx(
-        'group flex min-h-32 cursor-pointer flex-col gap-3 rounded-app-button border bg-app-surface p-4 transition hover:border-app-borderStrong hover:bg-app-surfaceElevated',
-        highlighted
-          ? 'border-white/80 shadow-[0_0_0_3px_rgb(var(--app-foreground)/0.14)]'
-          : 'border-app-border'
+      className={cn(
+        'group/card relative flex cursor-pointer flex-col rounded-app-card bg-app-surfaceElevated transition-colors hover:bg-app-control',
+        mode === 'panel' ? 'p-3.5' : 'min-h-[7.875rem] p-[18px] pb-4',
+        highlighted && 'ring-2 ring-ring'
       )}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-1.5">
         {mode === 'panel' && draggable && (
           <GripIcon
-            className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
+            size={16}
+            className="mt-0.5 shrink-0 text-slate-400"
             aria-hidden="true"
           />
         )}
         <div className="min-w-0 flex-1">
-          <h3 className="line-clamp-1 text-sm font-medium text-white">
-            {title}
+          <h3>
+            {/* A click bubbles up to the card. */}
+            <button
+              type="button"
+              aria-label={`Open ${title}`}
+              className="line-clamp-2 text-left text-lg font-semibold leading-[1.375rem] tracking-tight text-white [overflow-wrap:anywhere] after:pointer-events-none after:absolute after:inset-0 after:rounded-app-card focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring sm:text-base sm:leading-5"
+            >
+              {title}
+            </button>
           </h3>
-          <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-slate-400">
-            {preview || 'No additional details'}
-          </p>
+          {subtitle && (
+            <p className="mt-[3px] line-clamp-1 text-sm font-medium text-white">
+              {subtitle}
+            </p>
+          )}
+        </div>
+        {/* Menu clicks bubble through here too, even though the menu is drawn
+            outside the card. */}
+        <div onClick={(event) => event.stopPropagation()}>
+          {mode === 'panel' ? (
+            <Button size="sm" onClick={() => onAdd?.(component)}>
+              <PlusIcon />
+              Add
+            </Button>
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Actions for ${title}`}
+                  className="-mr-2 -mt-1.5 focus-visible:opacity-100 group-focus-within/card:opacity-100 group-hover/card:opacity-100 hover:bg-app-controlHover data-[state=open]:bg-app-controlHover data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0"
+                >
+                  <MoreIcon />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => onEdit?.(component)}>
+                  <EditIcon />
+                  Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => onDelete?.(component)}
+                  destructive
+                >
+                  <TrashIcon />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </div>
 
-      <div className="mt-auto flex justify-end gap-2">
-        {mode === 'panel' && (
-          <button
-            type="button"
-            onClick={(event) => {
-              stopAction(event)
-              onAdd?.(component)
-            }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-app-button border border-white/80 bg-white px-3 text-xs font-medium text-app-background transition hover:bg-app-primaryHover"
-          >
-            <PlusIcon className="h-3.5 w-3.5" />
-            Add
-          </button>
-        )}
-        {mode === 'library' && (
-          <>
-            <button
-              type="button"
-              aria-label="Edit component"
-              onClick={(event) => {
-                stopAction(event)
-                onEdit?.(component)
-              }}
-              className="flex h-8 w-8 items-center justify-center rounded-app-button border border-app-controlBorder bg-app-control text-slate-300 transition hover:bg-app-controlHover hover:text-white"
-            >
-              <EditIcon className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Delete component"
-              onClick={(event) => {
-                stopAction(event)
-                onDelete?.(component)
-              }}
-              className="flex h-8 w-8 items-center justify-center rounded-app-button border border-red-500/30 bg-red-500/10 text-red-300 transition hover:bg-red-500/15 hover:text-red-200"
-            >
-              <TrashIcon className="h-3.5 w-3.5" />
-            </button>
-          </>
-        )}
-      </div>
+      {(detail || !(subtitle || meta)) && (
+        <p className="mt-2 line-clamp-2 text-[0.8125rem] leading-5 text-slate-400">
+          {detail || 'No additional details'}
+        </p>
+      )}
+      {meta && (
+        <p className="mt-auto truncate pt-[11px] text-xs text-slate-400">
+          {meta}
+        </p>
+      )}
     </article>
   )
 }
