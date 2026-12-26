@@ -21,6 +21,7 @@ import {
   type ResumeComponentContent,
   type ResumeComponentType
 } from '@/lib/resumeComponents'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { SearchField } from '@/components/ui/search-field'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -67,6 +68,8 @@ function ComponentsContent() {
   const error =
     request.isError && !request.data ? 'Unable to load components.' : null
   const [query, setQuery] = useState('')
+  // On a first load the cards replace the skeletons, so they only fade.
+  const [slideIn, setSlideIn] = useState(!!request.data)
   const [editorOpen, setEditorOpen] = useState(false)
   const [editing, setEditing] = useState<ResumeComponent | null>(null)
   const [details, setDetails] = useState<ResumeComponent | null>(null)
@@ -92,6 +95,7 @@ function ComponentsContent() {
   const hasAnyComponents = components.length > 0
 
   function changeType(type: ResumeComponentType) {
+    setSlideIn(true)
     const params = new URLSearchParams(searchParams.toString())
     params.set('type', type)
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
@@ -260,7 +264,10 @@ function ComponentsContent() {
         {!loading && !error && activeComponents.length > 0 && (
           <div
             key={activeType}
-            className="stagger-children grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+            className={cn(
+              'grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4',
+              slideIn ? 'stagger-children' : 'duration-300 animate-in fade-in-0'
+            )}
           >
             {activeComponents.map((component) => (
               <ComponentCard
