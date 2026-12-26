@@ -45,7 +45,7 @@ export default function LoginPage() {
       className="w-full"
       onClick={handleGoogle}
     >
-      <GoogleLogo width={18} height={18} />
+      <GoogleLogo />
       Continue with Google
     </Button>
   )
