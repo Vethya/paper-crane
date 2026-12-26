@@ -54,3 +54,17 @@ export const EditInPlace: Story = {
     ).toBeVisible()
   }
 }
+
+export const AddKeywords: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox', { name: 'Technologies' })
+    await userEvent.type(input, 'Rust{Enter}')
+    await expect(canvas.getByRole('button', { name: 'Rust' })).toBeVisible()
+    await expect(input).toHaveFocus()
+    // Leaving the field keeps what was typed.
+    await userEvent.type(input, 'Zig')
+    await userEvent.tab()
+    await expect(canvas.getByRole('button', { name: 'Zig' })).toBeVisible()
+    await expect(input).toHaveValue('')
+  }
+}

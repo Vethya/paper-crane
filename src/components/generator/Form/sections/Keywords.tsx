@@ -1,20 +1,17 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useFieldArray, useFormContext } from 'react-hook-form'
 import { useAtom } from 'jotai'
 import { CloseIcon } from '@/components/ui/icons'
 import { EditReviewActions } from '../../../core/EditReviewActions'
-import { IconButton } from '../../../core/Button'
 import { Label } from '../../../ui/label'
-import { FormInput } from '../../../core/FormInput'
 import {
   agentPendingEditsAtom,
   type FieldEdit
 } from '../../../../atoms/agentEdits'
 import { useAdvanceFocusedEdit } from '../../../../hooks/useAdvanceFocusedEdit'
-import clsx from 'clsx'
-import { twMerge } from 'tailwind-merge'
+import { cn } from '@/lib/utils'
 
 interface KeywordProps {
   label: string
@@ -35,6 +32,8 @@ export default function Keywords({
   })
   const [pendingEdits, setPendingEdits] = useAtom(agentPendingEditsAtom)
   const advanceFocusedEdit = useAdvanceFocusedEdit()
+  const [draft, setDraft] = useState('')
+  const inputId = useId()
   const appliedEditId = useRef<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   // update() gives the edited chip a new key, so the list restores its focus.
@@ -86,42 +85,60 @@ export default function Keywords({
     )
   }
 
+  function addDraft() {
+    const value = draft.trim()
+    if (value) append(value, { shouldFocus: false })
+    setDraft('')
+  }
+
   return (
-    <div className={twMerge(clsx('min-w-0', className))} data-field-path={name}>
-      <Label className="mb-1.5">{label}</Label>
-      <FormInput onSubmit={append} />
+    <div className={cn('min-w-0', className)} data-field-path={name}>
+      <Label htmlFor={inputId} className="mb-1.5">
+        {label}
+      </Label>
       <div
-        className={clsx(
-          'mt-2 rounded-app-button transition-shadow',
-          fieldEdit && 'review-field-highlight p-2'
+        ref={listRef}
+        className={cn(
+          'flex flex-wrap gap-[7px] rounded-app-button bg-app-control p-2 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-ring',
+          fieldEdit && 'review-field-highlight'
         )}
       >
-        <div
-          ref={listRef}
-          className="flex w-full min-w-0 max-w-full flex-wrap items-start gap-1.5 overflow-hidden"
-        >
-          {fields.map((field, i) => (
-            <KeywordChip
-              key={field.id}
-              value={getValues(`${name}.${i}`)}
-              editable={!fieldEdit}
-              onChange={(value, returnFocus) => {
-                if (returnFocus) refocusIndex.current = i
-                update(i, value)
-              }}
-              onRemove={() => remove(i)}
-            />
-          ))}
-        </div>
-
-        {fieldEdit && (
-          <EditReviewActions
-            reason={fieldEdit.reason}
-            onKeep={handleApprove}
-            onRestore={handleReject}
+        {fields.map((field, i) => (
+          <KeywordChip
+            key={field.id}
+            value={getValues(`${name}.${i}`)}
+            editable={!fieldEdit}
+            onChange={(value, returnFocus) => {
+              if (returnFocus) refocusIndex.current = i
+              update(i, value)
+            }}
+            onRemove={() => remove(i)}
           />
-        )}
+        ))}
+        <input
+          id={inputId}
+          value={draft}
+          placeholder={fields.length ? 'Add keyword' : placeholder}
+          enterKeyHint="done"
+          onChange={(event) => setDraft(event.target.value)}
+          // Leaving the field keeps what was typed.
+          onBlur={addDraft}
+          onKeyDown={(event) => {
+            // Enter also confirms a word in some languages' keyboards.
+            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+            event.preventDefault()
+            addDraft()
+          }}
+          className="h-8 min-w-[5.5rem] flex-1 bg-transparent px-[7px] text-base text-white placeholder:text-slate-400 focus:outline-none sm:h-[1.6875rem] sm:text-sm"
+        />
       </div>
+      {fieldEdit && (
+        <EditReviewActions
+          reason={fieldEdit.reason}
+          onKeep={handleApprove}
+          onRestore={handleReject}
+        />
+      )}
     </div>
   )
 }
@@ -177,12 +194,10 @@ function KeywordChip({
 
   return (
     <div
-      className={clsx(
-        'inline-flex max-w-full min-w-0 items-center gap-0.5 rounded-app-button bg-app-control py-0.5 pl-2.5 pr-1 text-sm',
-        // The ring marks edit mode only, so it goes away on Enter or Escape.
-        // ring-inset: the list clips anything outside the chip
-        // (overflow-hidden), so an outer ring would lose its top and bottom.
-        editing && 'ring-1 ring-inset ring-ring'
+      className={cn(
+        'inline-flex h-8 min-w-0 max-w-full items-center gap-[5px] rounded-full bg-white pl-[11px] pr-[7px] text-sm font-semibold text-app-background transition-none duration-200 ease-smooth animate-in zoom-in-95 motion-reduce:animate-none sm:h-[1.6875rem] sm:text-[0.8125rem]',
+        // Marks edit mode only, so it goes away on Enter or Escape.
+        editing && 'bg-app-surface text-white ring-1 ring-inset ring-ring'
       )}
     >
       {editing ? (
@@ -223,19 +238,19 @@ function KeywordChip({
             }
           }}
           title={editable ? 'Double-click to edit' : undefined}
-          className="block min-w-0 max-w-full truncate text-left focus:outline-none"
+          className="block min-w-0 max-w-full truncate rounded-app-small text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1"
         >
           {value}
         </button>
       )}
-      <IconButton
+      <button
         type="button"
         onClick={onRemove}
-        className="shrink-0 p-0.5 text-slate-400 hover:text-white"
+        className="grid size-4 shrink-0 place-items-center rounded-full opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2"
         aria-label={`Remove ${value}`}
       >
-        <CloseIcon />
-      </IconButton>
+        <CloseIcon size={13} weight="bold" />
+      </button>
     </div>
   )
 }
