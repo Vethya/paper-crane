@@ -8,6 +8,7 @@ import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight'
 import { ArrowsDownUp } from '@phosphor-icons/react/dist/csr/ArrowsDownUp'
 import { ArrowSquareOut } from '@phosphor-icons/react/dist/csr/ArrowSquareOut'
 import { ArrowUp } from '@phosphor-icons/react/dist/csr/ArrowUp'
+import { Briefcase } from '@phosphor-icons/react/dist/csr/Briefcase'
 import { Camera } from '@phosphor-icons/react/dist/csr/Camera'
 import { CaretDown } from '@phosphor-icons/react/dist/csr/CaretDown'
 import { CaretLeft } from '@phosphor-icons/react/dist/csr/CaretLeft'
@@ -24,13 +25,17 @@ import { DotsSixVertical } from '@phosphor-icons/react/dist/csr/DotsSixVertical'
 import { DotsThreeVertical } from '@phosphor-icons/react/dist/csr/DotsThreeVertical'
 import { DownloadSimple } from '@phosphor-icons/react/dist/csr/DownloadSimple'
 import { FileText } from '@phosphor-icons/react/dist/csr/FileText'
+import { Folder } from '@phosphor-icons/react/dist/csr/Folder'
+import { GraduationCap } from '@phosphor-icons/react/dist/csr/GraduationCap'
 import { Info } from '@phosphor-icons/react/dist/csr/Info'
+import { Lightning } from '@phosphor-icons/react/dist/csr/Lightning'
 import { MagicWand } from '@phosphor-icons/react/dist/csr/MagicWand'
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
 import { MagnifyingGlassMinus } from '@phosphor-icons/react/dist/csr/MagnifyingGlassMinus'
 import { MagnifyingGlassPlus } from '@phosphor-icons/react/dist/csr/MagnifyingGlassPlus'
 import { Moon } from '@phosphor-icons/react/dist/csr/Moon'
 import { NotePencil } from '@phosphor-icons/react/dist/csr/NotePencil'
+import { Palette } from '@phosphor-icons/react/dist/csr/Palette'
 import { PencilSimple } from '@phosphor-icons/react/dist/csr/PencilSimple'
 import { Plug } from '@phosphor-icons/react/dist/csr/Plug'
 import { Plus } from '@phosphor-icons/react/dist/csr/Plus'
@@ -42,7 +47,9 @@ import { Star } from '@phosphor-icons/react/dist/csr/Star'
 import { Sun } from '@phosphor-icons/react/dist/csr/Sun'
 import { Tag } from '@phosphor-icons/react/dist/csr/Tag'
 import { Trash } from '@phosphor-icons/react/dist/csr/Trash'
+import { Trophy } from '@phosphor-icons/react/dist/csr/Trophy'
 import { UploadSimple } from '@phosphor-icons/react/dist/csr/UploadSimple'
+import { User } from '@phosphor-icons/react/dist/csr/User'
 import { WarningCircle } from '@phosphor-icons/react/dist/csr/WarningCircle'
 import { X } from '@phosphor-icons/react/dist/csr/X'
 
@@ -89,6 +96,15 @@ export const UndoIcon = icon(ArrowCounterClockwise)
 export const WandIcon = icon(MagicWand)
 export const ZoomInIcon = icon(MagnifyingGlassPlus)
 export const ZoomOutIcon = icon(MagnifyingGlassMinus)
+
+// The resume's sections.
+export const AwardsIcon = icon(Trophy)
+export const EducationIcon = icon(GraduationCap)
+export const ProfileIcon = icon(User)
+export const ProjectsIcon = icon(Folder)
+export const SkillsIcon = icon(Lightning)
+export const TemplatesIcon = icon(Palette)
+export const WorkIcon = icon(Briefcase)
 
 // Simple shapes look too thin next to text, so these are bold or filled.
 export const ArrowDownIcon = icon(ArrowDown, 'bold')
