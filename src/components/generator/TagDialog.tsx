@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { refreshTags } from '@/lib/tagCache'
-import { FiTrash2 } from 'react-icons/fi'
+import { TrashIcon } from '@/components/ui/icons'
 import {
   Dialog,
   DialogContent,
@@ -155,7 +155,7 @@ export function TagDialog({
               className="flex items-center gap-1.5 text-sm text-red-400 transition-colors hover:text-red-300 disabled:opacity-50"
             >
               <LoadingLabel loading={deleting}>
-                <FiTrash2 size={13} />
+                <TrashIcon size={13} />
                 Delete
               </LoadingLabel>
             </button>

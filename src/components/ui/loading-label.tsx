@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Loader2 } from 'lucide-react'
+import { SpinnerIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
 
 interface LoadingLabelProps {
@@ -31,7 +31,7 @@ export function LoadingLabel({
       >
         {children}
       </span>
-      <Loader2
+      <SpinnerIcon
         aria-hidden="true"
         className={cn(
           'col-start-1 row-start-1 h-4 w-4 animate-spin transition-opacity',

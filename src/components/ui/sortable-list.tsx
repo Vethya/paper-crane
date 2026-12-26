@@ -16,7 +16,7 @@ import {
   type DragControls,
   type PanInfo
 } from 'framer-motion'
-import { GripVertical } from 'lucide-react'
+import { GripIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
 
 // The other items glide out of the way with a little overshoot.
@@ -302,7 +302,7 @@ export function SortableHandle({
         className
       )}
     >
-      <GripVertical className="h-4 w-4" aria-hidden="true" />
+      <GripIcon className="h-4 w-4" aria-hidden="true" />
     </button>
   )
 }

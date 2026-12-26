@@ -16,7 +16,7 @@ import { ComponentsPanel } from '../../components/generator/ComponentsPanel'
 import { authClient } from '../../db/auth-client'
 import { agentResumeIdAtom } from '../../atoms/agentAtom'
 import { activeSectionSetterAtom } from '../../atoms/activeSection'
-import { Blocks } from 'lucide-react'
+import { ComponentsIcon } from '@/components/ui/icons'
 import type { ResumeComponentType } from '@/lib/resumeComponents'
 import { useAiFeaturesEnabled } from '@/hooks/useAiFeaturesEnabled'
 import { resumeAtom } from '../../atoms/resume'
@@ -195,7 +195,7 @@ function GeneratorContent() {
               onClick={toggleComponents}
               className="inline-flex items-center justify-center gap-2 rounded-app-button border border-app-border bg-app-surface px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-app-control hover:text-white"
             >
-              <Blocks className="h-4 w-4" />
+              <ComponentsIcon className="h-4 w-4" />
               Components
             </button>
           )}

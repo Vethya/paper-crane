@@ -1,5 +1,5 @@
 import { DragEvent, Fragment, useEffect, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { PlusIcon } from '@/components/ui/icons'
 import { useWatch } from 'react-hook-form'
 import { useAtomValue, useSetAtom } from 'jotai'
 
@@ -82,7 +82,7 @@ export function WorkSection() {
             No work experience added yet.
           </p>
           <AddButton type="button" onClick={handleAdd}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <PlusIcon className="h-4 w-4" aria-hidden="true" />
             Add Work Experience
           </AddButton>
         </Fragment>
@@ -196,7 +196,7 @@ export function WorkSection() {
         />
       )}
       <AddButton type="button" onClick={handleAdd}>
-        <Plus className="h-4 w-4" aria-hidden="true" />
+        <PlusIcon className="h-4 w-4" aria-hidden="true" />
         Add Work Experience
       </AddButton>
     </FormSection>

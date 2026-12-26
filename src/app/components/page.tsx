@@ -11,7 +11,7 @@ import {
 
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { FiPlus, FiSearch } from 'react-icons/fi'
+import { PlusIcon, SearchIcon } from '@/components/ui/icons'
 import { toast } from '@/components/ui/sonner'
 import { authClient } from '@/db/auth-client'
 import { Header } from '@/components/generator/Header'
@@ -181,7 +181,7 @@ function ComponentsContent() {
             }}
             className="inline-flex items-center justify-center gap-2 rounded-app-button border border-white/90 bg-white px-4 py-2 text-sm font-medium text-app-background transition hover:bg-app-primaryHover"
           >
-            <FiPlus size={16} />
+            <PlusIcon size={16} />
             {componentMeta[activeType].newLabel}
           </button>
         </div>
@@ -212,7 +212,7 @@ function ComponentsContent() {
           </div>
 
           <label className="relative block md:w-72">
-            <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -262,7 +262,7 @@ function ComponentsContent() {
               onClick={() => setEditorOpen(true)}
               className="inline-flex items-center gap-2 rounded-app-button border border-app-controlBorder bg-app-control px-5 py-2 text-sm text-white transition hover:border-app-borderStrong hover:bg-app-controlHover"
             >
-              <FiPlus size={15} />
+              <PlusIcon size={15} />
               {componentMeta[activeType].newLabel}
             </button>
           </div>
@@ -282,7 +282,7 @@ function ComponentsContent() {
                 onClick={() => setEditorOpen(true)}
                 className="inline-flex items-center gap-2 rounded-app-button border border-app-controlBorder bg-app-control px-5 py-2 text-sm text-white transition hover:border-app-borderStrong hover:bg-app-controlHover"
               >
-                <FiPlus size={15} />
+                <PlusIcon size={15} />
                 {componentMeta[activeType].newLabel}
               </button>
             </div>

@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react'
 import { useAtomValue } from 'jotai'
-import { MoveDown, MoveUp } from 'lucide-react'
+import { ArrowDownIcon, ArrowUpIcon } from '@/components/ui/icons'
 import { formDataAtom, formSetValueAtom } from '@/atoms/formData'
 import {
   movableSections,
@@ -52,7 +52,7 @@ export function MoveButton({
   disabled,
   onClick
 }: MoveButtonProps) {
-  const Icon = direction === 'up' ? MoveUp : MoveDown
+  const Icon = direction === 'up' ? ArrowUpIcon : ArrowDownIcon
   return (
     <button
       type="button"

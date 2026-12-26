@@ -5,7 +5,7 @@ import { useAtom, useAtomValue, useStore } from 'jotai'
 import { useQueryClient } from '@tanstack/react-query'
 import { useWatch } from 'react-hook-form'
 import type { PixelCrop } from 'react-image-crop'
-import { ImagePlus } from 'lucide-react'
+import { CameraIcon } from '@/components/ui/icons'
 import {
   Dialog,
   DialogContent,
@@ -110,7 +110,7 @@ export function PhotoField() {
           />
         ) : (
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-dashed border-app-controlBorder bg-app-control text-slate-400">
-            <ImagePlus className="h-5 w-5" aria-hidden />
+            <CameraIcon className="h-5 w-5" aria-hidden />
           </div>
         )}
         {resumeId ? (

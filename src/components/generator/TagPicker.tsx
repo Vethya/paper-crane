@@ -7,7 +7,7 @@ import { tagsQuery } from '@/lib/queries'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSearchParams } from 'next/navigation'
 import { useAtom } from 'jotai'
-import { FiCheck, FiEdit2, FiPlus, FiTag } from 'react-icons/fi'
+import { CheckIcon, EditIcon, PlusIcon, TagIcon } from '@/components/ui/icons'
 import { resumeTagsAtom } from '@/atoms/resumeTags'
 import { TagDialog, type TagItem } from './TagDialog'
 import { tagColorMap } from '@/lib/tagColors'
@@ -140,7 +140,7 @@ export function TagPicker() {
         }}
         className="flex max-w-[min(12rem,24vw)] sm:max-w-[12rem] items-center gap-1.5 rounded-app-button border border-app-controlBorder bg-app-control px-3 py-1.5 text-sm text-white transition-colors hover:bg-app-controlHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
-        <FiTag size={13} className="shrink-0" aria-hidden="true" />
+        <TagIcon size={13} className="shrink-0" aria-hidden="true" />
         {attachedTags.length > 0 ? (
           <span
             className="flex min-w-0 items-center gap-1 text-xs"
@@ -259,7 +259,7 @@ export function TagPicker() {
                       className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-[0.3rem] border transition-colors ${attached ? 'border-white bg-white' : 'border-white/20'}`}
                     >
                       {attached && (
-                        <FiCheck size={10} className="text-app-background" />
+                        <CheckIcon size={10} className="text-app-background" />
                       )}
                     </span>
                     <span
@@ -276,7 +276,7 @@ export function TagPicker() {
                     onClick={() => openEdit(tag)}
                     className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-app-button text-slate-400 transition hover:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white [@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100"
                   >
-                    <FiEdit2 size={12} />
+                    <EditIcon size={12} />
                   </button>
                 </div>
               )
@@ -295,7 +295,7 @@ export function TagPicker() {
                 onClick={() => openCreate(search.trim())}
                 className="flex min-h-[44px] w-full items-center gap-2 break-all rounded-app-button px-3 py-2 text-left text-sm text-white transition hover:bg-app-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               >
-                <FiPlus size={14} className="shrink-0" aria-hidden="true" />
+                <PlusIcon size={14} className="shrink-0" aria-hidden="true" />
                 Create &ldquo;{search.trim()}&rdquo;
               </button>
             ) : (
@@ -303,7 +303,7 @@ export function TagPicker() {
                 onClick={() => openCreate()}
                 className="flex min-h-[44px] w-full items-center gap-2 break-all rounded-app-button px-3 py-2 text-left text-sm text-white transition hover:bg-app-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               >
-                <FiPlus size={14} className="shrink-0" aria-hidden="true" />
+                <PlusIcon size={14} className="shrink-0" aria-hidden="true" />
                 New tag
               </button>
             )}

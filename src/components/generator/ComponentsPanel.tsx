@@ -8,7 +8,12 @@ import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAtomValue, useSetAtom } from 'jotai'
-import { ExternalLink, Plus, Search, X } from 'lucide-react'
+import {
+  CloseIcon,
+  ExternalLinkIcon,
+  PlusIcon,
+  SearchIcon
+} from '@/components/ui/icons'
 import { toast } from '@/components/ui/sonner'
 import { ComponentCard } from '@/components/resume-components/ComponentCard'
 import { ComponentDetailsDialog } from '@/components/resume-components/ComponentDetailsDialog'
@@ -195,7 +200,7 @@ export function ComponentsPanel({
           aria-label="Close components panel"
           className="flex h-8 w-8 items-center justify-center rounded-app-button border border-app-controlBorder bg-app-control text-slate-300 transition hover:bg-app-controlHover hover:text-white"
         >
-          <X className="h-4 w-4" />
+          <CloseIcon className="h-4 w-4" />
         </button>
       </div>
 
@@ -226,7 +231,7 @@ export function ComponentsPanel({
 
         <div className="flex gap-2">
           <label className="relative block min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -239,7 +244,7 @@ export function ComponentsPanel({
             onClick={() => setEditorOpen(true)}
             className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-app-button border border-white bg-white px-3 text-xs font-medium text-app-background transition hover:bg-app-primaryHover"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <PlusIcon className="h-3.5 w-3.5" />
             {componentMeta[activeType].newLabel.replace('New ', '')}
           </button>
         </div>
@@ -264,7 +269,7 @@ export function ComponentsPanel({
           className="inline-flex items-center gap-2 text-xs font-medium text-slate-300 transition hover:text-white"
         >
           Open full Components Library
-          <ExternalLink className="h-3.5 w-3.5" />
+          <ExternalLinkIcon className="h-3.5 w-3.5" />
         </Link>
       </div>
 
