@@ -1,7 +1,7 @@
 'use client'
 
 import { useAtom, useAtomValue } from 'jotai'
-import { Check, RotateCcw, Trash2 } from 'lucide-react'
+import { CheckIcon, TrashIcon, UndoIcon } from '@/components/ui/icons'
 import {
   agentPendingEditsAtom,
   type NewEntryEdit,
@@ -110,7 +110,7 @@ export function AgentEntryEditControls({ edit }: Props) {
             title="Keep this entry"
             className="flex h-7 items-center gap-1 rounded-app-button bg-app-control px-2.5 text-xs font-medium text-white transition-colors hover:bg-app-controlHover"
           >
-            <Check className="h-3 w-3" />
+            <CheckIcon className="h-3 w-3" />
             Keep
           </button>
           <button
@@ -119,7 +119,7 @@ export function AgentEntryEditControls({ edit }: Props) {
             title="Confirm removal of this entry"
             className="flex h-7 items-center gap-1 rounded-app-button px-2.5 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/10"
           >
-            <Trash2 className="h-3 w-3" />
+            <TrashIcon className="h-3 w-3" />
             Remove
           </button>
         </div>
@@ -137,7 +137,7 @@ export function AgentEntryEditControls({ edit }: Props) {
           title="Keep this entry"
           className="flex h-7 items-center gap-1 rounded-app-button bg-app-control px-2.5 text-xs font-medium text-white transition-colors hover:bg-app-controlHover"
         >
-          <Check className="h-3 w-3" />
+          <CheckIcon className="h-3 w-3" />
           Keep
         </button>
         <button
@@ -146,7 +146,7 @@ export function AgentEntryEditControls({ edit }: Props) {
           title="Remove this entry"
           className="flex h-7 items-center gap-1 rounded-app-button px-2.5 text-xs font-medium text-slate-400 transition-colors hover:bg-app-control hover:text-white"
         >
-          <RotateCcw className="h-3 w-3" />
+          <UndoIcon className="h-3 w-3" />
           Remove
         </button>
       </div>

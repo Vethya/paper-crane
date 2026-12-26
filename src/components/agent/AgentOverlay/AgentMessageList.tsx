@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { RotateCw } from 'lucide-react'
+import { RedoIcon } from '@/components/ui/icons'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { AgentMessage } from '../../../atoms/agentAtom'
@@ -131,7 +131,7 @@ export function AgentMessageList({
                       onClick={onRetry}
                       className="mt-2 inline-flex items-center gap-1.5 rounded-app-button bg-app-control px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-app-controlHover"
                     >
-                      <RotateCw className="h-3 w-3" />
+                      <RedoIcon className="h-3 w-3" />
                       Retry
                     </button>
                   )}

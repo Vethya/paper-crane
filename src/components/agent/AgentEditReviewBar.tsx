@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useAtom, useAtomValue } from 'jotai'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  RotateCcw,
-  Sparkles
-} from 'lucide-react'
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+  SparkleIcon,
+  UndoIcon
+} from '@/components/ui/icons'
 import {
   agentPendingEditsAtom,
   agentEditSummaryAtom,
@@ -353,13 +353,13 @@ export function AgentEditReviewBar() {
                   animate={{ rotate: locationsOpen ? 180 : 0 }}
                   transition={{ duration: 0.18, ease: 'easeOut' }}
                 >
-                  <ChevronUp className="h-4 w-4" />
+                  <ChevronUpIcon className="h-4 w-4" />
                 </motion.span>
               </button>
             </div>
             {/* Summary row */}
             <div className="flex items-center gap-3">
-              <Sparkles className="review-accent-icon h-4 w-4 shrink-0" />
+              <SparkleIcon className="review-accent-icon h-4 w-4 shrink-0" />
               <p className="flex-1 text-sm text-slate-200 truncate">
                 <span className="review-accent-text font-medium">
                   {pendingCount} change{pendingCount !== 1 ? 's' : ''} to review
@@ -378,7 +378,7 @@ export function AgentEditReviewBar() {
                   className="rounded-app-small p-1 text-slate-300 transition-colors hover:bg-app-control hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Previous change"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeftIcon className="h-4 w-4" />
                 </button>
                 <span className="min-w-[3rem] text-center text-xs tabular-nums text-slate-400">
                   {displayIdx + 1} / {pendingCount}
@@ -390,7 +390,7 @@ export function AgentEditReviewBar() {
                   className="rounded-app-small p-1 text-slate-300 transition-colors hover:bg-app-control hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Next change"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRightIcon className="h-4 w-4" />
                 </button>
               </div>
 
@@ -400,7 +400,7 @@ export function AgentEditReviewBar() {
                   onClick={rejectAll}
                   className="flex h-8 items-center gap-1.5 rounded-app-button px-3 text-xs font-medium text-slate-400 transition-colors hover:bg-app-control hover:text-white"
                 >
-                  <RotateCcw className="h-3 w-3" />
+                  <UndoIcon className="h-3 w-3" />
                   Restore all
                 </button>
                 <button
@@ -408,7 +408,7 @@ export function AgentEditReviewBar() {
                   onClick={approveAll}
                   className="flex h-8 items-center gap-1.5 rounded-app-button bg-white px-3 text-xs font-semibold text-app-background transition-colors hover:bg-app-primaryHover"
                 >
-                  <Check className="h-3 w-3" />
+                  <CheckIcon className="h-3 w-3" />
                   Keep all
                 </button>
               </div>

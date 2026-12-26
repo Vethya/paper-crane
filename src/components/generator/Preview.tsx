@@ -18,7 +18,15 @@ import {
 } from '@/components/ui/dropdown-menu'
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import { LoaderCircle } from 'lucide-react'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DownloadIcon,
+  PrintIcon,
+  SpinnerIcon,
+  ZoomInIcon,
+  ZoomOutIcon
+} from '@/components/ui/icons'
 import {
   resumeAtom,
   resumePhotoAtom,
@@ -60,114 +68,6 @@ interface PreviewProps {
 }
 
 const ZOOM_STEPS = [1.0, 1.25, 1.5, 2.0]
-
-// Inline SVG icons
-function IconDownload() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M8 2v8M5 7l3 3 3-3" />
-      <path d="M2 12h12" />
-    </svg>
-  )
-}
-
-function IconArrowLeft() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M10 3L5 8l5 5" />
-    </svg>
-  )
-}
-
-function IconArrowRight() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M6 3l5 5-5 5" />
-    </svg>
-  )
-}
-
-function IconZoomOut() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="7" cy="7" r="4.5" />
-      <path d="M5 7h4M11 11l2.5 2.5" />
-    </svg>
-  )
-}
-
-function IconZoomIn() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="7" cy="7" r="4.5" />
-      <path d="M5 7h4M7 5v4M11 11l2.5 2.5" />
-    </svg>
-  )
-}
-
-function IconPrinter() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="3" y="6" width="10" height="6" rx="1" />
-      <path d="M5 6V3h6v3" />
-      <rect x="5" y="9" width="6" height="3" />
-    </svg>
-  )
-}
 
 function triggerDownload(url: string, filename: string) {
   const a = document.createElement('a')
@@ -375,7 +275,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
       <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-1 border-b border-app-border py-2 pl-4 pr-2">
         <span className="text-sm font-medium text-white">Preview</span>
         {indicator === 'spinner' && (
-          <LoaderCircle
+          <SpinnerIcon
             className="ml-1 h-3 w-3 animate-spin text-slate-400"
             role="status"
             aria-label="Rendering"
@@ -391,7 +291,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
               disabled={pageNumber <= 1}
               title="Previous page"
             >
-              <IconArrowLeft />
+              <ChevronLeftIcon size={16} />
             </button>
             <span className="px-1 text-xs tabular-nums text-slate-400">
               {pageNumber} / {numPages}
@@ -402,7 +302,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
               disabled={pageNumber >= numPages}
               title="Next page"
             >
-              <IconArrowRight />
+              <ChevronRightIcon size={16} />
             </button>
           </div>
         )}
@@ -412,7 +312,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
           disabled={zoomIdx <= 0}
           title="Zoom out"
         >
-          <IconZoomOut />
+          <ZoomOutIcon size={16} />
         </button>
         <button
           className={toolButton}
@@ -420,7 +320,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
           disabled={zoomIdx >= ZOOM_STEPS.length - 1}
           title="Zoom in"
         >
-          <IconZoomIn />
+          <ZoomInIcon size={16} />
         </button>
         <button
           className={toolButton}
@@ -428,7 +328,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
           disabled={!hasPdf || isBuilding}
           title="Print"
         >
-          <IconPrinter />
+          <PrintIcon size={16} />
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -436,7 +336,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
               className="ml-1 flex h-8 items-center gap-1.5 rounded-app-button border border-app-border px-2.5 text-xs font-medium text-white transition-colors hover:bg-app-control"
               title="Download"
             >
-              <IconDownload />
+              <DownloadIcon size={16} />
               {!isNarrow && 'Download'}
             </button>
           </DropdownMenuTrigger>
