@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback } from 'react'
+import { useCallback, useRef } from 'react'
 import { useAtomValue } from 'jotai'
 import { ArrowDownIcon, ArrowUpIcon } from '@/components/ui/icons'
 import { formDataAtom, formSetValueAtom } from '@/atoms/formData'
@@ -76,10 +76,15 @@ export function SectionOrderDialog({
   onOpenChange
 }: SectionOrderDialogProps) {
   const { sections, move, canReorder } = useSectionOrder()
+  const opener = useRef<Element | null>(null)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xs">
+      <DialogContent
+        className="max-w-xs"
+        onOpenAutoFocus={() => (opener.current = document.activeElement)}
+        onCloseAutoFocus={() => (opener.current as HTMLElement)?.focus()}
+      >
         <DialogHeader>
           <DialogTitle>Section order</DialogTitle>
           <DialogDescription>
