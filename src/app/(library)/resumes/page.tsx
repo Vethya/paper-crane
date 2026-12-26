@@ -48,7 +48,7 @@ export default function ResumesPage() {
     <>
       {account && <ResumeFileDrop onFile={setDroppedFile} />}
       <div className="has-[[data-corner-card]]:pb-96">
-        <div className="mb-[18px] flex items-center justify-between gap-2.5">
+        <div className="mb-[18px] flex flex-wrap items-center justify-between gap-2.5">
           <h1
             ref={headingRef}
             tabIndex={-1}
