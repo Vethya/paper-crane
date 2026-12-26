@@ -158,7 +158,7 @@ export default function ResumesPage() {
         {!loading && !error && visibleResumes.length > 0 && (
           <div
             className={cn(
-              'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3',
+              'grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4',
               ready ? 'stagger-children' : 'duration-300 animate-in fade-in-0'
             )}
           >

@@ -1,5 +1,4 @@
 import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
 
 // Same boxes as a one-line ResumeCard, so the page does not move when the
 // resumes load.
@@ -31,10 +30,7 @@ export function CardSkeletons({
       role="status"
       aria-label={label}
       aria-busy="true"
-      className={cn(
-        'grid grid-cols-1 gap-4 sm:grid-cols-2',
-        preview ? 'xl:grid-cols-3' : 'lg:grid-cols-3'
-      )}
+      className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4"
     >
       {Array.from({ length: count }, (_, index) =>
         preview ? (

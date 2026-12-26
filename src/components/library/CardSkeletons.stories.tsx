@@ -64,7 +64,7 @@ export const Resumes: Story = {
       <CardSkeletons {...args} />
       <div
         data-testid="cards"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4"
       >
         {CARDS.map(({ title, sections }) => (
           <ResumeCard
