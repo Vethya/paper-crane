@@ -359,9 +359,9 @@ export function AgentEditReviewBar() {
               </button>
             </div>
             {/* Summary row */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
               <SparkleIcon className="review-accent-icon h-4 w-4 shrink-0" />
-              <p className="flex-1 text-sm text-slate-200 truncate">
+              <p className="min-w-0 flex-1 truncate text-sm text-slate-200">
                 <span className="review-accent-text font-medium">
                   {pendingCount} change{pendingCount !== 1 ? 's' : ''} to review
                 </span>
@@ -395,7 +395,7 @@ export function AgentEditReviewBar() {
                 </button>
               </div>
 
-              <div className="flex shrink-0 gap-2">
+              <div className="flex w-full shrink-0 gap-2 max-sm:[&>*]:flex-1 sm:w-auto">
                 <Button
                   type="button"
                   onClick={rejectAll}
