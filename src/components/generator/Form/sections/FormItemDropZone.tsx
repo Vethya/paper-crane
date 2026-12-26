@@ -66,12 +66,13 @@ export function FormItemDropZone({
   )
 }
 
-// The gap that opens where the component will land.
+// The gap that opens where the component will land. Drags pass through it: as
+// their target it would end the hover that opened it.
 function DropSlot({ active }: { active: boolean }) {
   return (
     <div
       className={clsx(
-        'grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-smooth motion-reduce:transition-none',
+        'pointer-events-none grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-smooth motion-reduce:transition-none',
         active ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
       )}
     >
