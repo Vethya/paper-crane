@@ -16,7 +16,7 @@ export function ResumeThumbnail({ preview }: { preview?: ResumePreview }) {
       className="h-[8.625rem] overflow-hidden border-b border-app-border px-[11px] pt-[11px]"
     >
       {/* Taller than the section, so no gap shows below it when it lifts. */}
-      <div className="h-[calc(100%+0.5rem)] overflow-hidden rounded-t-app-inner bg-[#fff] px-5 pt-4 font-serif transition-transform duration-[600ms] ease-spring motion-safe:group-hover/card:-translate-y-[7px]">
+      <div className="h-[calc(100%+0.5rem)] overflow-hidden rounded-t-app-inner bg-[#fff] px-5 pt-4 font-serif transition-transform [transition-duration:600ms] ease-spring motion-safe:group-hover/card:-translate-y-[7px]">
         <div className="flex flex-col items-center gap-1 pb-1.5">
           {preview?.name ? (
             <p className="max-w-full truncate text-[13px] leading-none text-zinc-800">
