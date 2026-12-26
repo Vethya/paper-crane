@@ -19,8 +19,7 @@ interface ConfirmDialogProps {
   description: ReactNode
   confirmLabel: string
   onConfirm: () => void
-  // While the action runs, the dialog stays open and cannot be dismissed.
-  busy?: boolean
+  busy?: boolean // Keeps the dialog open while the action runs.
   onCloseAutoFocus?: ComponentProps<typeof DialogContent>['onCloseAutoFocus']
 }
 

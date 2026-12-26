@@ -24,6 +24,7 @@ import { LoadingLabel } from '@/components/ui/loading-label'
 import { toast } from '@/components/ui/sonner'
 import { errorMessage } from '@/lib/errorMessage'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 interface ComponentEditorDialogProps {
   component?: ResumeComponent | null
@@ -41,6 +42,7 @@ export function ComponentEditorDialog({
   onSave
 }: ComponentEditorDialogProps) {
   const [saving, setSaving] = useState(false)
+  const [discardOpen, setDiscardOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [invalidField, setInvalidField] = useState<string | null>(null)
   const defaultValues = useMemo(
@@ -83,11 +85,9 @@ export function ComponentEditorDialog({
   }
 
   function handleOpenChange(nextOpen: boolean) {
-    if (!nextOpen && form.formState.isDirty) {
-      const shouldClose = window.confirm('Discard unsaved changes?')
-      if (!shouldClose) return
-    }
-    onOpenChange(nextOpen)
+    if (saving) return
+    if (!nextOpen && form.formState.isDirty) setDiscardOpen(true)
+    else onOpenChange(nextOpen)
   }
 
   return (
@@ -144,6 +144,17 @@ export function ComponentEditorDialog({
             <LoadingLabel loading={saving}>Save</LoadingLabel>
           </Button>
         </DialogFooter>
+        <ConfirmDialog
+          open={discardOpen}
+          onOpenChange={setDiscardOpen}
+          title="Discard your changes?"
+          description="What you typed here will be lost."
+          confirmLabel="Discard"
+          onConfirm={() => {
+            setDiscardOpen(false)
+            onOpenChange(false)
+          }}
+        />
       </DialogContent>
     </Dialog>
   )

@@ -57,3 +57,17 @@ export const Error: Story = {
   },
   parameters: { save: true, error: 'Service unavailable' }
 }
+
+export const AsksBeforeDiscarding: Story = {
+  play: async ({ args, userEvent }) => {
+    const page = within(document.body)
+    await userEvent.type(page.getByPlaceholderText('Netflix'), 'Northwind')
+    await userEvent.click(page.getByRole('button', { name: 'Cancel' }))
+    const ask = await page.findByRole('dialog', {
+      name: 'Discard your changes?'
+    })
+    await expect(args.onOpenChange).not.toHaveBeenCalled()
+    await userEvent.click(within(ask).getByRole('button', { name: 'Discard' }))
+    await expect(args.onOpenChange).toHaveBeenCalledWith(false)
+  }
+}
