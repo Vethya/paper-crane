@@ -28,9 +28,6 @@ export const SignedOut: Story = {
 export const Loading: Story = {
   parameters: { session: { data: null, isPending: true } }
 }
-export const Library: Story = {
-  parameters: { nextjs: { navigation: { pathname: '/resumes' } } }
-}
 
 function RenameHarness() {
   useHydrateAtoms([

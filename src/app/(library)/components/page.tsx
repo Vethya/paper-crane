@@ -4,17 +4,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { componentsQuery, queryKeys } from '@/lib/queries'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  CardSkeletons,
-  LibrarySkeleton
-} from '@/components/library/LibrarySkeleton'
+import { CardSkeletons } from '@/components/library/CardSkeletons'
 
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { PlusIcon, SearchIcon } from '@/components/ui/icons'
 import { toast } from '@/components/ui/sonner'
-import { authClient } from '@/db/auth-client'
-import { Header } from '@/components/generator/Header'
 import { ComponentCard } from '@/components/resume-components/ComponentCard'
 import { ComponentDetailsDialog } from '@/components/resume-components/ComponentDetailsDialog'
 import { ComponentEditorDialog } from '@/components/resume-components/ComponentEditorDialog'
@@ -36,14 +31,13 @@ const DEFAULT_TYPE: ResumeComponentType = 'work'
 
 export default function ComponentsPage() {
   return (
-    <Suspense fallback={<LibrarySkeleton title="Components" />}>
+    <Suspense fallback={<CardSkeletons label="Loading components" count={6} />}>
       <ComponentsContent />
     </Suspense>
   )
 }
 
 function ComponentsContent() {
-  const { data: session, isPending } = authClient.useSession()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -62,12 +56,6 @@ function ComponentsContent() {
   const [details, setDetails] = useState<ResumeComponent | null>(null)
   const [deleting, setDeleting] = useState<ResumeComponent | null>(null)
   const [removing, setRemoving] = useState(false)
-
-  useEffect(() => {
-    if (!isPending && !session) {
-      router.replace('/login')
-    }
-  }, [session, isPending, router])
 
   useEffect(() => {
     if (searchParams.get('type') === activeType) return
@@ -156,17 +144,9 @@ function ComponentsContent() {
     toast.success('Component deleted.')
   }
 
-  if (isPending) return <LibrarySkeleton title="Components" />
-  if (!session) return null
-
   return (
-    <div className="min-h-screen bg-app-background text-slate-100">
-      <Header
-        showTags={false}
-        className="relative z-10 border-b border-app-border bg-app-background/90 backdrop-blur"
-      />
-
-      <main className="relative z-10 mx-auto max-w-5xl px-6 py-12">
+    <>
+      <div>
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-semibold text-white">Components</h1>
@@ -305,7 +285,7 @@ function ComponentsContent() {
             ))}
           </div>
         )}
-      </main>
+      </div>
 
       <ComponentEditorDialog
         open={editorOpen}
@@ -339,6 +319,6 @@ function ComponentsContent() {
         onConfirm={confirmDelete}
         busy={removing}
       />
-    </div>
+    </>
   )
 }

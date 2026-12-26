@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { expect } from 'storybook/test'
 import { ResumeCard } from '@/components/resumes/ResumeCard'
-import { CardSkeletons } from './LibrarySkeleton'
+import { CardSkeletons } from './CardSkeletons'
 
 const meta = {
   title: 'Library/CardSkeletons',

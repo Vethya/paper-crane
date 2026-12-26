@@ -25,6 +25,8 @@ const noFrameHeaders = [
 
 const NextConfig = {
   reactStrictMode: true,
+  // The default corner covers the account menu.
+  devIndicators: { position: 'bottom-right' },
   // The source ZIP route reads template files from public/, which serverless
   // hosts don't bundle into functions by default.
   outputFileTracingIncludes: {
