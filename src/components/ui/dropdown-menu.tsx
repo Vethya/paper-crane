@@ -10,7 +10,7 @@ const itemClasses =
   'flex h-11 cursor-pointer select-none items-center gap-2.5 whitespace-nowrap rounded-app-inner px-[11px] text-[0.9375rem] font-medium outline-none transition-colors focus:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-45 sm:h-[2.1875rem] sm:text-sm'
 
 const iconClasses =
-  '[&>svg]:size-[17px] [&>svg]:shrink-0 [&>svg]:text-slate-400 [&>svg]:transition-colors focus:[&>svg]:text-white'
+  '[&>svg]:size-[17px] [&>svg]:shrink-0 [&>svg]:text-slate-400 [&>svg]:transition-colors [&:focus>svg]:text-white'
 
 const DropdownMenu = DropdownMenuPrimitive.Root
 
