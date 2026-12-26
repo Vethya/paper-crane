@@ -20,6 +20,39 @@ interface KeywordProps {
   className?: string
 }
 
+// Runs something at once, or after the click in progress. A blur comes with the
+// press, and a layout that changes before the release loses the click.
+function useAfterClick() {
+  const pressed = useRef(false)
+
+  useEffect(() => {
+    const track = (event: MouseEvent) => {
+      pressed.current = event.type === 'mousedown'
+    }
+    document.addEventListener('mousedown', track, true)
+    document.addEventListener('mouseup', track, true)
+    return () => {
+      document.removeEventListener('mousedown', track, true)
+      document.removeEventListener('mouseup', track, true)
+    }
+  }, [])
+
+  return (run: () => void) => {
+    if (!pressed.current) return run()
+    const finish = new AbortController()
+    const runOnce = () => {
+      if (finish.signal.aborted) return
+      finish.abort()
+      run()
+    }
+    // Before the clicked button's own handler, which may save the form.
+    const options = { capture: true, signal: finish.signal }
+    document.addEventListener('click', runOnce, options)
+    // A press released elsewhere has no click.
+    document.addEventListener('mouseup', () => setTimeout(runOnce), options)
+  }
+}
+
 export default function Keywords({
   name,
   label,
@@ -36,6 +69,7 @@ export default function Keywords({
   const inputId = useId()
   const appliedEditId = useRef<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const afterClick = useAfterClick()
   // update() gives the edited chip a new key, so the list restores its focus.
   const refocusIndex = useRef<number | null>(null)
 
@@ -122,7 +156,7 @@ export default function Keywords({
           enterKeyHint="done"
           onChange={(event) => setDraft(event.target.value)}
           // Leaving the field keeps what was typed.
-          onBlur={addDraft}
+          onBlur={() => afterClick(addDraft)}
           onKeyDown={(event) => {
             // Enter also confirms a word in some languages' keyboards.
             if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
