@@ -4,24 +4,22 @@ import clsx from 'clsx'
 // Whether something is being dragged anywhere on the page. The drop zone
 // overlaps the item above it, so it only takes pointer events during a drag;
 // otherwise it would block clicks on that item's bottom edge.
+// It always listens, since a drag can start before any drop zone is on screen.
 let dragging = false
-function subscribeToDrag(onChange: () => void) {
-  const start = () => {
-    dragging = true
-    onChange()
+const listeners = new Set<() => void>()
+
+if (typeof document !== 'undefined') {
+  for (const type of ['dragstart', 'dragend', 'drop']) {
+    document.addEventListener(type, () => {
+      dragging = type === 'dragstart'
+      listeners.forEach((listener) => listener())
+    })
   }
-  const end = () => {
-    dragging = false
-    onChange()
-  }
-  document.addEventListener('dragstart', start)
-  document.addEventListener('dragend', end)
-  document.addEventListener('drop', end)
-  return () => {
-    document.removeEventListener('dragstart', start)
-    document.removeEventListener('dragend', end)
-    document.removeEventListener('drop', end)
-  }
+}
+
+function subscribeToDrag(listener: () => void) {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
 }
 function useIsDragging() {
   return useSyncExternalStore(
