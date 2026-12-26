@@ -174,8 +174,10 @@ export function TagPicker() {
           id={dropdownId}
           role="dialog"
           aria-label="Resume tags"
+          // Safari does not focus clicked buttons. This keeps Escape working.
+          tabIndex={-1}
           onKeyDown={handleEscape}
-          className="absolute right-2.5 top-[3.375rem] z-50 w-[calc(100%-1.25rem)] max-w-[22.375rem] origin-top-right rounded-app-panel bg-popover p-[13px] shadow-app-pop duration-200 ease-smooth animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none sm:right-0 sm:top-[2.375rem] sm:w-[17.8125rem]"
+          className="outline-none absolute right-2.5 top-[3.375rem] z-50 w-[calc(100%-1.25rem)] max-w-[22.375rem] origin-top-right rounded-app-panel bg-popover p-[13px] shadow-app-pop duration-200 ease-smooth animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none sm:right-0 sm:top-[2.375rem] sm:w-[17.8125rem]"
         >
           {editor ? (
             <TagEditor
