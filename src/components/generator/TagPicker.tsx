@@ -4,15 +4,21 @@ import { useCallback, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { tagsQuery, type TagItem } from '@/lib/queries'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSearchParams } from 'next/navigation'
 import { useAtom } from 'jotai'
-import { CheckIcon, EditIcon, PlusIcon, TagIcon } from '@/components/ui/icons'
+import { PlusIcon, TagIcon } from '@/components/ui/icons'
 import { resumeTagsAtom } from '@/atoms/resumeTags'
 import { TagEditor } from './TagEditor'
+import { TagOption } from './TagOption'
 import { tagColorMap } from '@/lib/tagColors'
 import { useOnClickOutside } from '@/hooks/useOnClickOutside'
 import { usePatchResume, useResumeSaver } from '@/hooks/useResumeSaver'
+
+const MAX_DOTS = 5
+const COLUMNS = 4
 
 export function TagPicker() {
   const patchResume = usePatchResume()
@@ -42,7 +48,7 @@ export function TagPicker() {
   const [locked, setLocked] = useState(false)
 
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const rowRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [activeTagId, setActiveTagId] = useState<string | null>(null)
   const dropdownId = useId()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -72,10 +78,10 @@ export function TagPicker() {
     filtered.findIndex((tag) => tag._id === activeTagId)
   )
 
-  function focusRow(index: number) {
+  function focusTag(index: number) {
     if (!filtered[index]) return
     setActiveTagId(filtered[index]._id)
-    rowRefs.current[index]?.focus()
+    optionRefs.current[index]?.focus()
   }
 
   function toggleTag(tagName: string) {
@@ -125,7 +131,8 @@ export function TagPicker() {
   const attachedTags = allTags.filter((t) => resumeTags.includes(t.name))
 
   return (
-    <div ref={containerRef} className="relative min-w-0">
+    // On phones the popup is as wide as the header, so it hangs from that.
+    <div ref={containerRef} className="sm:relative">
       <button
         disabled={!account}
         ref={triggerRef}
@@ -145,189 +152,139 @@ export function TagPicker() {
           setSearch('')
           setActiveTagId(null)
         }}
-        className="flex max-w-[min(12rem,24vw)] sm:max-w-[12rem] items-center gap-1.5 rounded-app-button border border-app-controlBorder bg-app-control px-3 py-1.5 text-sm text-white transition-colors hover:bg-app-controlHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="flex h-10 items-center gap-[7px] rounded-full px-2.5 text-slate-400 transition-colors duration-200 hover:bg-app-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-app-control sm:h-8"
       >
-        <TagIcon size={13} className="shrink-0" aria-hidden="true" />
-        {attachedTags.length > 0 ? (
+        {attachedTags.length === 0 && <TagIcon size={17} />}
+        {attachedTags.slice(0, MAX_DOTS).map((tag) => (
           <span
-            className="flex min-w-0 items-center gap-1 text-xs"
-            aria-hidden="true"
-          >
-            {attachedTags.slice(0, 2).map((tag) => (
-              <span key={tag._id} className="min-w-0 truncate" title={tag.name}>
-                {tag.name}
-              </span>
-            ))}
-            {attachedTags.length > 2 && (
-              <span className="shrink-0">+{attachedTags.length - 2}</span>
-            )}
+            key={tag._id}
+            className="size-2.5 shrink-0 rounded-full duration-200 ease-smooth animate-in zoom-in-0 motion-reduce:animate-none"
+            style={{ backgroundColor: tagColorMap[tag.color].hex }}
+          />
+        ))}
+        {attachedTags.length > MAX_DOTS && (
+          <span className="text-xs font-semibold">
+            +{attachedTags.length - MAX_DOTS}
           </span>
-        ) : (
-          <span className="text-xs">Tags</span>
         )}
       </button>
 
-      {open && editor && (
+      {open && (
         <div
           id={dropdownId}
           role="dialog"
           aria-label="Resume tags"
           onKeyDown={handleEscape}
-          className="absolute right-0 top-10 z-50 w-[17.8125rem] max-w-[calc(100vw-2rem)] rounded-app-panel bg-popover p-[13px] shadow-app-pop"
+          className="absolute right-2.5 top-[3.375rem] z-50 w-[calc(100%-1.25rem)] max-w-[22.375rem] origin-top-right rounded-app-panel bg-popover p-[13px] shadow-app-pop duration-200 ease-smooth animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none sm:right-0 sm:top-[2.375rem] sm:w-[17.8125rem]"
         >
-          <TagEditor
-            tag={editor.tag}
-            initialName={editor.name}
-            onBack={() => setEditor(null)}
-            onLockChange={setLocked}
-            onCreated={handleTagCreated}
-            onUpdated={handleTagUpdated}
-            onDeleted={handleTagDeleted}
-          />
-        </div>
-      )}
-
-      {open && !editor && (
-        <div
-          id={dropdownId}
-          role="dialog"
-          aria-label="Resume tags"
-          onKeyDown={handleEscape}
-          className="absolute right-0 top-10 z-50 w-64 max-w-[calc(100vw-2rem)] rounded-app-card border border-app-controlBorder bg-app-surface shadow-xl"
-        >
-          <div className="border-b border-white/5 p-2">
-            <input
-              autoFocus
-              value={search}
-              aria-label="Search or create tags"
-              onChange={(e) => {
-                setSearch(e.target.value)
-                setActiveTagId(null)
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'ArrowDown' && filtered.length) {
-                  event.preventDefault()
-                  focusRow(0)
-                }
-              }}
-              placeholder="Search or create…"
-              className="w-full rounded-app-button border border-app-controlBorder bg-app-control px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-white"
+          {editor ? (
+            <TagEditor
+              tag={editor.tag}
+              initialName={editor.name}
+              onBack={() => setEditor(null)}
+              onLockChange={setLocked}
+              onCreated={handleTagCreated}
+              onUpdated={handleTagUpdated}
+              onDeleted={handleTagDeleted}
             />
-          </div>
+          ) : (
+            <>
+              <Input
+                autoFocus
+                value={search}
+                aria-label="Search or create"
+                placeholder="Search or create"
+                onChange={(e) => {
+                  setSearch(e.target.value)
+                  setActiveTagId(null)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowDown' && filtered.length) {
+                    event.preventDefault()
+                    focusTag(0)
+                  }
+                }}
+              />
 
-          <div className="max-h-52 overflow-y-auto py-1">
-            {tagRequest.isPending && (
-              <div
-                role="status"
-                aria-label="Loading tags"
-                aria-busy="true"
-                className="space-y-2 p-3"
-              >
-                {[0, 1, 2].map((index) => (
-                  <Skeleton key={index} className="h-6 w-full" />
-                ))}
-              </div>
-            )}
-            {tagRequest.isError && (
-              <p role="alert" className="px-3 py-2 text-xs text-red-400">
-                Unable to refresh tags.{' '}
-                <button
-                  className="underline"
-                  onClick={() => void tagRequest.refetch()}
-                >
-                  Retry
-                </button>
-              </p>
-            )}
-            {filtered.map((tag, index) => {
-              const attached = resumeTags.includes(tag.name)
-              const { badgeBg, badgeText } = tagColorMap[tag.color]
-              return (
-                <div
-                  key={tag._id}
-                  className="group mx-1 flex items-center rounded-app-button hover:bg-app-control"
-                >
+              {tagRequest.isError && (
+                <p role="alert" className="pt-2.5 text-xs text-red-400">
+                  Unable to refresh tags.{' '}
                   <button
                     type="button"
-                    role="checkbox"
-                    aria-checked={attached}
-                    ref={(node) => {
-                      rowRefs.current[index] = node
-                    }}
+                    className="underline"
+                    onClick={() => void tagRequest.refetch()}
+                  >
+                    Retry
+                  </button>
+                </p>
+              )}
+
+              <div className="-mr-[5px] my-2.5 grid max-h-[12.875rem] grid-cols-4 gap-x-0.5 gap-y-[5px] overflow-y-auto py-[3px] pr-[5px] [scrollbar-width:thin] sm:max-h-[11.375rem]">
+                {tagRequest.isPending && (
+                  <div
+                    role="status"
+                    aria-label="Loading tags"
+                    aria-busy="true"
+                    className="contents"
+                  >
+                    {[0, 1, 2, 3].map((index) => (
+                      <Skeleton
+                        key={index}
+                        className="mx-auto my-[7px] size-[2.3125rem] rounded-full"
+                      />
+                    ))}
+                  </div>
+                )}
+                {filtered.map((tag, index) => (
+                  <TagOption
+                    key={tag._id}
+                    tag={tag}
+                    attached={resumeTags.includes(tag.name)}
                     tabIndex={index === activeIndex ? 0 : -1}
+                    buttonRef={(node) => {
+                      optionRefs.current[index] = node
+                    }}
                     onFocus={() => setActiveTagId(tag._id)}
-                    onClick={() => toggleTag(tag.name)}
+                    onToggle={() => toggleTag(tag.name)}
+                    onEdit={() => setEditor({ tag })}
                     onKeyDown={(event) => {
-                      const target =
-                        event.key === 'ArrowDown'
-                          ? (index + 1) % filtered.length
-                          : event.key === 'ArrowUp'
-                            ? (index - 1 + filtered.length) % filtered.length
-                            : event.key === 'Home'
-                              ? 0
-                              : event.key === 'End'
-                                ? filtered.length - 1
-                                : null
-                      if (target !== null) {
-                        event.preventDefault()
-                        focusRow(target)
-                      }
+                      const target = {
+                        ArrowRight: index + 1,
+                        ArrowLeft: index - 1,
+                        ArrowDown: index + COLUMNS,
+                        ArrowUp: index - COLUMNS,
+                        Home: 0,
+                        End: filtered.length - 1
+                      }[event.key]
+                      if (target === undefined) return
+                      event.preventDefault()
+                      focusTag(target)
                     }}
-                    className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-app-button px-2 py-1.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-                  >
-                    <span
-                      className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-[0.3rem] border transition-colors ${attached ? 'border-white bg-white' : 'border-white/20'}`}
-                    >
-                      {attached && (
-                        <CheckIcon size={10} className="text-app-background" />
-                      )}
-                    </span>
-                    <span
-                      className="truncate rounded-full px-2 py-0.5 text-xs"
-                      style={{ backgroundColor: badgeBg, color: badgeText }}
-                    >
-                      {tag.name}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Edit tag ${tag.name}`}
-                    tabIndex={index === activeIndex ? 0 : -1}
-                    onClick={() => setEditor({ tag })}
-                    className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-app-button text-slate-400 transition hover:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white [@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100"
-                  >
-                    <EditIcon size={12} />
-                  </button>
-                </div>
-              )
-            })}
+                  />
+                ))}
+                {tagRequest.isSuccess && filtered.length === 0 && (
+                  <p className="col-span-full break-words py-[26px] text-center text-[0.8125rem] text-slate-400">
+                    {showCreate
+                      ? `No tag called “${search.trim()}” yet`
+                      : 'No tags yet'}
+                  </p>
+                )}
+              </div>
 
-            {tagRequest.isSuccess && filtered.length === 0 && !showCreate && (
-              <p className="px-3 py-3 text-center text-xs text-slate-400">
-                No tags yet
-              </p>
-            )}
-          </div>
-
-          <div className="border-t border-white/5 p-1">
-            {showCreate ? (
-              <button
-                onClick={() => setEditor({ name: search.trim() })}
-                className="flex min-h-[44px] w-full items-center gap-2 break-all rounded-app-button px-3 py-2 text-left text-sm text-white transition hover:bg-app-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              <Button
+                type="button"
+                className="w-full"
+                onClick={() =>
+                  setEditor(showCreate ? { name: search.trim() } : {})
+                }
               >
-                <PlusIcon size={14} className="shrink-0" aria-hidden="true" />
-                Create &ldquo;{search.trim()}&rdquo;
-              </button>
-            ) : (
-              <button
-                onClick={() => setEditor({})}
-                className="flex min-h-[44px] w-full items-center gap-2 break-all rounded-app-button px-3 py-2 text-left text-sm text-white transition hover:bg-app-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-              >
-                <PlusIcon size={14} className="shrink-0" aria-hidden="true" />
-                New tag
-              </button>
-            )}
-          </div>
+                <PlusIcon weight="bold" />
+                <span className="truncate">
+                  {showCreate ? `Create “${search.trim()}”` : 'New tag'}
+                </span>
+              </Button>
+            </>
+          )}
         </div>
       )}
     </div>
