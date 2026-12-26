@@ -29,9 +29,25 @@ const EMPTY_COMPONENTS: ResumeComponent[] = []
 
 const DEFAULT_TYPE: ResumeComponentType = 'work'
 
+const heading = (
+  <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-white sm:text-2xl">
+    Components
+  </h1>
+)
+
 export default function ComponentsPage() {
   return (
-    <Suspense fallback={<CardSkeletons label="Loading components" count={6} />}>
+    <Suspense
+      fallback={
+        <>
+          {/* As tall as the real header, search and tabs. */}
+          <div className="h-[11.5rem] pt-[3px] sm:h-[10.0625rem]">
+            {heading}
+          </div>
+          <CardSkeletons label="Loading components" count={6} />
+        </>
+      }
+    >
       <ComponentsContent />
     </Suspense>
   )
@@ -139,9 +155,7 @@ function ComponentsContent() {
     <>
       <div>
         <div className="mb-[18px] flex items-center justify-between gap-2.5">
-          <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-white sm:text-2xl">
-            Components
-          </h1>
+          {heading}
           <Button
             type="button"
             aria-label={componentMeta[activeType].newLabel}
