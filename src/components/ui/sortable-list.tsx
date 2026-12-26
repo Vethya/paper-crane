@@ -84,6 +84,10 @@ export function SortableLift({
   )
 }
 
+// On a Mac, Ctrl and a click open the context menu.
+const isMainPress = (event: PointerEvent) =>
+  event.button === 0 && !event.ctrlKey
+
 type Point = { x: number; y: number }
 
 // How a SortableGroup hears about its items' drags.
@@ -285,9 +289,9 @@ export function SortableItem({
       dragTransition={{ bounceStiffness: 650, bounceDamping: 51 }}
       onPointerDown={(event: PointerEvent) => {
         dragged.current = false
-        // A finger scrolls the list instead.
-        if (!dragAnywhere || disabled || event.pointerType === 'touch') return
-        if (event.button === 0) controls.start(event, DRAG_START)
+        // A finger or a pen scrolls the list instead.
+        if (!dragAnywhere || disabled || event.pointerType !== 'mouse') return
+        if (isMainPress(event)) controls.start(event, DRAG_START)
       }}
       onClickCapture={(event: MouseEvent) => {
         // Letting go after a drag also fires a click.
@@ -384,7 +388,7 @@ export function SortableHandle({
             aria-label={label}
             disabled={disabled}
             onPointerDown={(event) => {
-              if (event.button !== 0) return
+              if (!isMainPress(event)) return
               // Also keeps the menu from opening before the click.
               event.preventDefault()
               controls.start(event, DRAG_START)
