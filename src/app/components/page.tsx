@@ -27,15 +27,8 @@ import {
   type ResumeComponentContent,
   type ResumeComponentType
 } from '@/lib/resumeComponents'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 const EMPTY_COMPONENTS: ResumeComponent[] = []
 
@@ -68,6 +61,7 @@ function ComponentsContent() {
   const [editing, setEditing] = useState<ResumeComponent | null>(null)
   const [details, setDetails] = useState<ResumeComponent | null>(null)
   const [deleting, setDeleting] = useState<ResumeComponent | null>(null)
+  const [removing, setRemoving] = useState(false)
 
   useEffect(() => {
     if (!isPending && !session) {
@@ -134,10 +128,12 @@ function ComponentsContent() {
 
   async function deleteComponent() {
     if (!deleting) return
+    setRemoving(true)
     const res = await fetch(`/api/components/${deleting._id}`, {
       method: 'DELETE'
-    })
-    if (!res.ok) {
+    }).catch(() => null)
+    setRemoving(false)
+    if (!res?.ok) {
       toast.error('Unable to delete component.')
       return
     }
@@ -330,35 +326,15 @@ function ComponentsContent() {
         onDelete={(item) => setDeleting(item)}
       />
 
-      <Dialog
-        open={!!deleting}
+      <ConfirmDialog
+        open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-      >
-        <DialogContent showCloseButton={false} className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Delete this component?</DialogTitle>
-            <DialogDescription>
-              Existing resumes won&apos;t be changed.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <button
-              type="button"
-              onClick={() => setDeleting(null)}
-              className="rounded-app-button border border-app-controlBorder bg-app-control px-4 py-2 text-sm text-white transition hover:bg-app-controlHover"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={deleteComponent}
-              className="rounded-app-button bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-500"
-            >
-              Delete
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        title="Delete this component?"
+        description="Resumes that already use it won't change."
+        confirmLabel="Delete"
+        onConfirm={deleteComponent}
+        busy={removing}
+      />
     </div>
   )
 }

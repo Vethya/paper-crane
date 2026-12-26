@@ -9,22 +9,15 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { MoreIcon, TrashIcon } from '@/components/ui/icons'
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription
-} from '@/components/ui/dialog'
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { tagColorMap, type TagColor } from '@/lib/tagColors'
-import { LoadingLabel } from '@/components/ui/loading-label'
 import type { ResumePreview } from '@/lib/resumePreview'
 import { ResumeThumbnail } from './ResumeThumbnail'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 interface TagItem {
   _id: string
@@ -176,34 +169,20 @@ export function ResumeCard({
         )}
       </Link>
 
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent showCloseButton={false} className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Delete resume?</DialogTitle>
-            <DialogDescription>
-              &ldquo;{title}&rdquo; will be permanently deleted. This action
-              cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              onClick={() => setConfirmOpen(false)}
-              disabled={deleting}
-              className="rounded-app-button border border-app-controlBorder bg-app-control px-4 py-2 text-sm text-white transition hover:bg-app-controlHover disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleDelete}
-              disabled={deleting}
-              aria-busy={deleting}
-              className="rounded-app-button bg-red-600 px-4 py-2 text-sm font-medium text-[rgb(255_255_255)] transition hover:bg-red-500 hover:text-[rgb(255_255_255)] focus:text-[rgb(255_255_255)] disabled:text-[rgb(255_255_255)] disabled:opacity-50"
-            >
-              <LoadingLabel loading={deleting}>Delete</LoadingLabel>
-            </button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Delete resume?"
+        description={
+          <>
+            &ldquo;{title}&rdquo; will be permanently deleted. This action
+            cannot be undone.
+          </>
+        }
+        confirmLabel="Delete"
+        onConfirm={handleDelete}
+        busy={deleting}
+      />
     </>
   )
 }
