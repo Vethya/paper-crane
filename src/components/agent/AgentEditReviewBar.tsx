@@ -288,7 +288,7 @@ export function AgentEditReviewBar() {
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 12, opacity: 0 }}
                 transition={{ duration: 0.16 }}
-                className="fixed bottom-[8.5rem] sm:bottom-[7rem] left-4 right-4 z-50 mx-auto max-h-[min(60vh,24rem)] max-w-2xl overflow-hidden rounded-app-panel bg-popover shadow-app-pop"
+                className="absolute inset-x-2 bottom-full z-50 mx-auto mb-2 max-h-[min(60vh,24rem)] max-w-2xl overflow-hidden rounded-app-panel bg-popover shadow-app-pop"
               >
                 <div className="px-4 pb-1 pt-3.5">
                   <p className="text-sm font-semibold text-white">
