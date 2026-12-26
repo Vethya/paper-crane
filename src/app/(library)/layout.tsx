@@ -25,7 +25,7 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
   const logo = (
     <Link
       href="/resumes"
-      className="self-start rounded-app-small px-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="rounded-app-small px-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Logo scale={0.875} />
     </Link>
@@ -34,7 +34,7 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-app-background text-slate-100 md:grid md:h-dvh md:grid-cols-[13.625rem_minmax(0,1fr)]">
       <aside className="hidden min-h-0 flex-col p-[13px] pt-[21px] md:flex">
-        {logo}
+        <div>{logo}</div>
         <LibraryNav className="mt-[35px]" />
         <div className="mt-auto">
           <AccountMenu row />
@@ -42,7 +42,7 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="px-4 pb-1.5 pt-3.5 md:hidden">
-        <div className="-ml-[11px] mb-3.5 flex items-center justify-between">
+        <div className="-ml-[11px] mb-3.5 flex h-9 items-center justify-between">
           {logo}
           <AccountMenu />
         </div>
