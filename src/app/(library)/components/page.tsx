@@ -3,26 +3,26 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { componentsQuery, queryKeys } from '@/lib/queries'
-import { Skeleton } from '@/components/ui/skeleton'
 import { CardSkeletons } from '@/components/library/CardSkeletons'
 
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { PlusIcon, SearchIcon } from '@/components/ui/icons'
+import { PlusIcon } from '@/components/ui/icons'
 import { toast } from '@/components/ui/sonner'
 import { ComponentCard } from '@/components/resume-components/ComponentCard'
 import { ComponentDetailsDialog } from '@/components/resume-components/ComponentDetailsDialog'
 import { ComponentEditorDialog } from '@/components/resume-components/ComponentEditorDialog'
+import { ComponentTypeTabs } from '@/components/resume-components/ComponentTypeTabs'
 import {
   componentMatchesSearch,
   componentMeta,
-  componentTypes,
   isComponentType,
   type ResumeComponent,
   type ResumeComponentContent,
   type ResumeComponentType
 } from '@/lib/resumeComponents'
 import { Button } from '@/components/ui/button'
+import { SearchField } from '@/components/ui/search-field'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 const EMPTY_COMPONENTS: ResumeComponent[] = []
@@ -68,15 +68,6 @@ function ComponentsContent() {
     await client.cancelQueries({ queryKey: queryKeys.components(account) })
     await client.invalidateQueries({ queryKey: queryKeys.components(account) })
   }
-
-  const counts = useMemo(() => {
-    return Object.fromEntries(
-      componentTypes.map((type) => [
-        type,
-        components.filter((component) => component.type === type).length
-      ])
-    ) as Record<ResumeComponentType, number>
-  }, [components])
 
   const activeComponents = components
     .filter((component) => component.type === activeType)
@@ -147,60 +138,34 @@ function ComponentsContent() {
   return (
     <>
       <div>
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-white">Components</h1>
-            <p className="mt-1 text-sm text-slate-400">
-              Reusable resume entries you can copy into saved resumes.
-            </p>
-          </div>
+        <div className="mb-[18px] flex items-center justify-between gap-2.5">
+          <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-white sm:text-2xl">
+            Components
+          </h1>
           <Button
             type="button"
+            aria-label={componentMeta[activeType].newLabel}
             onClick={() => {
               setEditing(null)
               setEditorOpen(true)
             }}
           >
-            <PlusIcon size={16} />
-            {componentMeta[activeType].newLabel}
+            <PlusIcon />
+            New
           </Button>
         </div>
 
-        <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {componentTypes.map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => changeType(type)}
-                className={`shrink-0 rounded-app-button px-4 py-2 text-sm font-medium transition ${
-                  activeType === type
-                    ? 'bg-white text-app-background'
-                    : 'border border-app-controlBorder bg-app-control text-slate-300 hover:bg-app-controlHover hover:text-white'
-                }`}
-              >
-                {componentMeta[type].pluralLabel}
-                <span className="ml-2 text-xs opacity-70">
-                  {loading ? (
-                    <Skeleton inline className="inline-block h-3 w-4" />
-                  ) : (
-                    request.data && counts[type]
-                  )}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <label className="relative block md:w-72">
-            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search components"
-              className="h-10 w-full rounded-app-button border border-app-controlBorder bg-app-control py-2 pl-9 pr-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-app-borderStrong"
-            />
-          </label>
-        </div>
+        <SearchField
+          placeholder="Search components"
+          value={query}
+          onChange={setQuery}
+        />
+        <ComponentTypeTabs
+          components={request.data}
+          active={activeType}
+          onChange={changeType}
+          className="mb-[19px] mt-[13px]"
+        />
 
         {request.isError && request.data && (
           <p role="status" className="mb-4 text-sm text-slate-400">
@@ -219,7 +184,7 @@ function ComponentsContent() {
         {error && (
           <div
             role="alert"
-            className="rounded-app-card border border-red-500/20 bg-red-500/10 px-5 py-4 text-sm text-red-400"
+            className="rounded-app-card bg-red-500/10 px-5 py-4 text-sm text-red-400"
           >
             {error}{' '}
             <button
@@ -233,7 +198,7 @@ function ComponentsContent() {
         )}
 
         {!loading && !error && !hasAnyComponents && (
-          <div className="flex flex-col items-center justify-center rounded-app-card border border-dashed border-white/10 py-24 text-center">
+          <div className="flex flex-col items-center justify-center rounded-app-card bg-app-surfaceElevated px-4 py-24 text-center">
             <p className="mb-4 text-slate-400">
               You haven&apos;t saved any reusable components yet.
             </p>
@@ -242,7 +207,7 @@ function ComponentsContent() {
               onClick={() => setEditorOpen(true)}
               variant="secondary"
             >
-              <PlusIcon size={15} />
+              <PlusIcon />
               {componentMeta[activeType].newLabel}
             </Button>
           </div>
@@ -252,7 +217,7 @@ function ComponentsContent() {
           !error &&
           hasAnyComponents &&
           activeComponents.length === 0 && (
-            <div className="flex flex-col items-center justify-center rounded-app-card border border-dashed border-white/10 py-20 text-center">
+            <div className="flex flex-col items-center justify-center rounded-app-card bg-app-surfaceElevated px-4 py-24 text-center">
               <p className="mb-4 text-slate-400">
                 No {componentMeta[activeType].pluralLabel.toLowerCase()} match
                 this view.
@@ -262,14 +227,17 @@ function ComponentsContent() {
                 onClick={() => setEditorOpen(true)}
                 variant="secondary"
               >
-                <PlusIcon size={15} />
+                <PlusIcon />
                 {componentMeta[activeType].newLabel}
               </Button>
             </div>
           )}
 
         {!loading && !error && activeComponents.length > 0 && (
-          <div className="stagger-children grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            key={activeType}
+            className="stagger-children grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+          >
             {activeComponents.map((component) => (
               <ComponentCard
                 key={component._id}
