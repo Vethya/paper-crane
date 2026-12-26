@@ -24,6 +24,7 @@ import {
   type StoredTailoring
 } from '@/lib/agentTailoring'
 import { applyAgentEdits } from './applyAgentEdits'
+import { Button } from '@/components/ui/button'
 
 type Saved = {
   id: string
@@ -36,9 +37,6 @@ type Listed = {
   generatingSince?: string
   pendingEdits?: StoredTailoring
 }
-const button =
-  'rounded-app-button px-3 py-1.5 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-
 /**
  * Offers tailoring results that finished on the server after the user left
  * that chat or resume, so they can still be reviewed.
@@ -159,20 +157,18 @@ export function AgentSavedEdits() {
             edits?
           </p>
           <div className="flex justify-end gap-2">
-            <button
-              className={`${button} bg-app-control hover:bg-app-controlHover`}
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() =>
                 review(saved.edits.filter((e) => !conflicts.includes(e)))
               }
             >
               Skip
-            </button>
-            <button
-              className={`${button} bg-white text-app-background hover:bg-app-primaryHover`}
-              onClick={() => review(saved.edits)}
-            >
+            </Button>
+            <Button size="sm" onClick={() => review(saved.edits)}>
               Apply anyway
-            </button>
+            </Button>
           </div>
         </>
       ) : (
@@ -181,18 +177,12 @@ export function AgentSavedEdits() {
             Tailoring finished: {plural(count)} ready. {saved.summary}
           </p>
           <div className="flex justify-end gap-2">
-            <button
-              className={`${button} bg-app-control hover:bg-app-controlHover`}
-              onClick={dismiss}
-            >
+            <Button variant="secondary" size="sm" onClick={dismiss}>
               Dismiss
-            </button>
-            <button
-              className={`${button} bg-white text-app-background hover:bg-app-primaryHover`}
-              onClick={startReview}
-            >
+            </Button>
+            <Button size="sm" onClick={startReview}>
               Review
-            </button>
+            </Button>
           </div>
         </>
       )}

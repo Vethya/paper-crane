@@ -18,6 +18,7 @@ import {
   CardSkeletons,
   LibrarySkeleton
 } from '@/components/library/LibrarySkeleton'
+import { Button } from '@/components/ui/button'
 
 const EMPTY_RESUMES: ResumeListItem[] = []
 
@@ -98,10 +99,10 @@ export default function ResumesPage() {
             </div>
 
             <CreateResumeDialog>
-              <button className="flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-app-button bg-white px-4 text-sm font-medium text-app-background transition hover:bg-app-primaryHover sm:hidden">
+              <Button className="sm:hidden">
                 <PlusIcon size={16} />
                 New Resume
-              </button>
+              </Button>
             </CreateResumeDialog>
           </div>
 
@@ -110,16 +111,16 @@ export default function ResumesPage() {
               droppedFile={droppedFile}
               onDroppedFileHandled={clearDroppedFile}
             >
-              <button className="flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-app-button border border-app-border bg-app-surface px-4 text-sm font-medium text-white transition hover:bg-app-control">
+              <Button variant="secondary">
                 <UploadIcon size={15} />
                 Import
-              </button>
+              </Button>
             </ImportResumeDialog>
             <CreateResumeDialog>
-              <button className="hidden h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-app-button bg-white px-4 text-sm font-medium text-app-background transition hover:bg-app-primaryHover sm:flex">
+              <Button className="hidden sm:inline-flex">
                 <PlusIcon size={16} />
                 New Resume
-              </button>
+              </Button>
             </CreateResumeDialog>
           </div>
         </div>
@@ -215,10 +216,10 @@ export default function ResumesPage() {
               You haven&apos;t created any resumes yet.
             </p>
             <CreateResumeDialog>
-              <button className="flex h-9 cursor-pointer items-center gap-2 rounded-app-button bg-white px-4 text-sm font-medium text-app-background transition hover:bg-app-primaryHover">
+              <Button>
                 <PlusIcon size={15} />
                 Create your first resume
-              </button>
+              </Button>
             </CreateResumeDialog>
           </div>
         )}
@@ -231,16 +232,17 @@ export default function ResumesPage() {
               <p className="text-sm text-slate-400">
                 No resumes match your search.
               </p>
-              <button
+              <Button
                 type="button"
                 onClick={() => {
                   setQuery('')
                   setActiveTags([])
                 }}
-                className="h-8 rounded-app-button bg-app-control px-3 text-sm font-medium text-white transition hover:bg-app-controlHover"
+                variant="secondary"
+                size="sm"
               >
                 Clear filters
-              </button>
+              </Button>
             </div>
           )}
 

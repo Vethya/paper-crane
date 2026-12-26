@@ -23,6 +23,7 @@ import type { FormValues } from '@/types'
 import { LoadingLabel } from '@/components/ui/loading-label'
 import { toast } from '@/components/ui/sonner'
 import { errorMessage } from '@/lib/errorMessage'
+import { Button } from '@/components/ui/button'
 
 interface ComponentEditorDialogProps {
   component?: ResumeComponent | null
@@ -126,23 +127,22 @@ export function ComponentEditorDialog({
         </FormProvider>
 
         <DialogFooter className="gap-2 sm:space-x-0">
-          <button
+          <Button
             type="button"
             disabled={saving}
             onClick={() => handleOpenChange(false)}
-            className="rounded-app-button border border-app-controlBorder bg-app-control px-4 py-2 text-sm font-medium text-white transition hover:bg-app-controlHover disabled:opacity-50"
+            variant="secondary"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             form="component-editor-form"
             disabled={saving}
             aria-busy={saving}
-            className="rounded-app-button border border-white bg-white px-4 py-2 text-sm font-medium text-app-background transition hover:bg-app-primaryHover disabled:opacity-50"
           >
             <LoadingLabel loading={saving}>Save</LoadingLabel>
-          </button>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

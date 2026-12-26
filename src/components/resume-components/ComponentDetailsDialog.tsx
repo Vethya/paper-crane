@@ -18,6 +18,7 @@ import {
 } from '@/lib/resumeComponents'
 import type { Award, Education, Project, Skill, Work } from '@/types'
 import { splitBold } from '@/lib/templates/escape'
+import { Button } from '@/components/ui/button'
 
 interface ComponentDetailsDialogProps {
   component: ResumeComponent | null
@@ -57,30 +58,26 @@ export function ComponentDetailsDialog({
         <DialogFooter className="gap-2 sm:space-x-0">
           {mode === 'library' && (
             <>
-              <button
+              <Button
                 type="button"
                 onClick={() => onDelete?.(component)}
-                className="rounded-app-button border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/15"
+                variant="ghost-destructive"
               >
                 Delete
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => onEdit?.(component)}
-                className="rounded-app-button border border-app-controlBorder bg-app-control px-4 py-2 text-sm font-medium text-white transition hover:bg-app-controlHover"
+                variant="secondary"
               >
                 Edit
-              </button>
+              </Button>
             </>
           )}
           {mode === 'panel' && (
-            <button
-              type="button"
-              onClick={() => onAdd?.(component)}
-              className="rounded-app-button border border-white bg-white px-4 py-2 text-sm font-medium text-app-background transition hover:bg-app-primaryHover"
-            >
+            <Button type="button" onClick={() => onAdd?.(component)}>
               Add
-            </button>
+            </Button>
           )}
         </DialogFooter>
       </DialogContent>

@@ -18,6 +18,7 @@ import {
   type PendingEdit
 } from '../../atoms/agentEdits'
 import { formSetValueAtom, formDataAtom } from '../../atoms/formData'
+import { Button } from '@/components/ui/button'
 
 const SECTION_LABELS: Record<string, string> = {
   basics: 'Personal info',
@@ -395,22 +396,19 @@ export function AgentEditReviewBar() {
               </div>
 
               <div className="flex shrink-0 gap-2">
-                <button
+                <Button
                   type="button"
                   onClick={rejectAll}
-                  className="flex h-8 items-center gap-1.5 rounded-app-button px-3 text-xs font-medium text-slate-400 transition-colors hover:bg-app-control hover:text-white"
+                  variant="ghost"
+                  size="sm"
                 >
                   <UndoIcon className="h-3 w-3" />
                   Restore all
-                </button>
-                <button
-                  type="button"
-                  onClick={approveAll}
-                  className="flex h-8 items-center gap-1.5 rounded-app-button bg-white px-3 text-xs font-semibold text-app-background transition-colors hover:bg-app-primaryHover"
-                >
+                </Button>
+                <Button type="button" onClick={approveAll} size="sm">
                   <CheckIcon className="h-3 w-3" />
                   Keep all
-                </button>
+                </Button>
               </div>
             </div>
           </div>
