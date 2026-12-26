@@ -9,8 +9,7 @@ import { Header } from './Header'
 const meta = {
   component: Header,
   tags: ['autodocs'],
-  parameters: { layout: 'fullscreen' },
-  args: { showTags: false }
+  parameters: { layout: 'fullscreen' }
 } satisfies Meta<typeof Header>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -39,7 +38,7 @@ function RenameHarness() {
 
   return (
     <>
-      {showHeader && <Header showTags={false} />}
+      {showHeader && <Header />}
       <button
         onClick={() => {
           setShowHeader(false)

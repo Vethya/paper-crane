@@ -27,7 +27,7 @@ interface Props {
 
 /**
  * Invites users who have not connected Claude yet, until they close it. The
- * library layout reads data-corner-card to leave room for it below the resumes.
+ * Resumes page reads data-corner-card to leave room for it below the resumes.
  */
 export function AddToClaudeCard({ show, onHide }: Props) {
   const account = useQueryAccount()

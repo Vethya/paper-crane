@@ -24,10 +24,9 @@ import { twMerge } from 'tailwind-merge'
 
 interface HeaderProps {
   className?: string
-  showTags?: boolean
 }
 
-export function Header({ className, showTags = true }: HeaderProps) {
+export function Header({ className }: HeaderProps) {
   const { data: session } = authClient.useSession()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -62,7 +61,7 @@ export function Header({ className, showTags = true }: HeaderProps) {
       </div>
 
       <div className="flex items-center gap-3">
-        {resumeId && showTags && <TagPicker />}
+        {resumeId && <TagPicker />}
 
         {resumeId && <SaveStatus state={saveState} reviewing={reviewing} />}
 
