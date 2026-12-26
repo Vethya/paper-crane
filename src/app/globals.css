@@ -162,7 +162,7 @@
 
   html,
   body {
-    @apply w-full h-full overflow-x-hidden bg-app-background text-sm text-slate-100 antialiased;
+    @apply w-full h-full overflow-x-hidden bg-app-background text-slate-100 antialiased;
     font-family:
       var(--font-sans),
       -apple-system,
@@ -173,6 +173,11 @@
       'Helvetica Neue',
       Arial,
       sans-serif;
+  }
+
+  /* Not on html: its font size sets what 1rem is for every other size. */
+  body {
+    @apply text-sm;
   }
 
   html {
