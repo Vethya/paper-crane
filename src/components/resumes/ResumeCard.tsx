@@ -55,7 +55,7 @@ function timeAgo(dateStr: string): string {
 export function ResumeCard({
   id,
   title,
-  tags,
+  tags: savedTags = [],
   tagMap,
   updatedAt,
   preview,
@@ -89,6 +89,8 @@ export function ResumeCard({
     }
   }
 
+  // Renaming a tag can leave the same name on a resume twice.
+  const tags = [...new Set(savedTags)]
   const href = `/generator?id=${id}`
 
   return (
@@ -96,8 +98,8 @@ export function ResumeCard({
       <article className="group/card">
         {/* This box moves, not the article: a card that lifted off the pointer
             would lose the hover and drop again. */}
-        <div className="relative overflow-hidden rounded-app-card after:pointer-events-none after:absolute after:inset-0 after:z-[3] after:rounded-app-card after:ring-inset after:ring-ring has-[a:focus-visible]:after:ring-2 bg-app-surfaceElevated transition-[transform,box-shadow] duration-500 ease-spring motion-safe:group-hover/card:-translate-y-1 group-hover/card:shadow-[0_18px_32px_-18px_rgb(0_0_0/0.55)] motion-safe:active:scale-[0.98]">
-          {tags && tags.length > 0 && (
+        <div className="relative h-full overflow-hidden rounded-app-card after:pointer-events-none after:absolute after:inset-0 after:z-[3] after:rounded-app-card after:ring-inset after:ring-ring has-[a:focus-visible]:after:ring-2 bg-app-surfaceElevated transition-[transform,box-shadow] duration-500 ease-spring motion-safe:group-hover/card:-translate-y-1 group-hover/card:shadow-[0_18px_32px_-18px_rgb(0_0_0/0.55)] motion-safe:active:scale-[0.98]">
+          {tags.length > 0 && (
             <TagStrip
               href={href}
               tags={tags.map((name) => ({
@@ -117,7 +119,7 @@ export function ResumeCard({
                 className="line-clamp-2 text-lg font-semibold leading-[1.375rem] tracking-tight text-white [overflow-wrap:anywhere] after:absolute after:inset-0 after:z-[1] focus-visible:outline-none sm:text-base sm:leading-5"
               >
                 {title}
-                {tags && tags.length > 0 && (
+                {tags.length > 0 && (
                   <span className="sr-only">, tags: {tags.join(', ')}</span>
                 )}
               </Link>
