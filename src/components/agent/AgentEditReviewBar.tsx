@@ -278,8 +278,8 @@ export function AgentEditReviewBar() {
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-          className="fixed bottom-0 left-0 right-0 z-40 border-t border-app-border bg-app-surface/95 shadow-[0_-8px_24px_rgba(0,0,0,0.12)] backdrop-blur"
+          transition={{ duration: 0.36, ease: [0.32, 0.72, 0, 1] }}
+          className="fixed inset-x-2.5 bottom-2.5 z-40 mx-auto max-w-4xl rounded-app-panel bg-popover shadow-app-pop"
         >
           <AnimatePresence>
             {locationsOpen && (
@@ -288,10 +288,10 @@ export function AgentEditReviewBar() {
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 12, opacity: 0 }}
                 transition={{ duration: 0.16 }}
-                className="fixed bottom-[6rem] left-4 right-4 z-50 mx-auto max-h-[min(60vh,24rem)] max-w-2xl overflow-hidden rounded-app-panel border border-app-border bg-app-surfaceElevated shadow-2xl shadow-black/30"
+                className="fixed bottom-[8.5rem] sm:bottom-[7rem] left-4 right-4 z-50 mx-auto max-h-[min(60vh,24rem)] max-w-2xl overflow-hidden rounded-app-panel bg-popover shadow-app-pop"
               >
-                <div className="border-b border-app-border px-4 py-3">
-                  <p className="text-sm font-medium text-slate-100">
+                <div className="px-4 pb-1 pt-3.5">
+                  <p className="text-sm font-semibold text-white">
                     Review locations
                   </p>
                 </div>
@@ -314,7 +314,7 @@ export function AgentEditReviewBar() {
                             : 'text-slate-200 hover:bg-app-control'
                         }`}
                       >
-                        <span className="mt-0.5 min-w-[2rem] text-xs tabular-nums text-slate-500">
+                        <span className="mt-0.5 min-w-[2rem] text-xs tabular-nums text-slate-400">
                           {index + 1}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -332,7 +332,7 @@ export function AgentEditReviewBar() {
               </motion.div>
             )}
           </AnimatePresence>
-          <div className="mx-auto max-w-4xl px-4 pb-5 pt-2">
+          <div className="px-4 pb-3.5 pt-2">
             <div className="mb-2 flex justify-center">
               <button
                 type="button"
@@ -362,7 +362,7 @@ export function AgentEditReviewBar() {
             <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
               <SparkleIcon className="review-accent-icon h-4 w-4 shrink-0" />
               <p className="min-w-0 flex-1 truncate text-sm text-slate-200">
-                <span className="review-accent-text font-medium">
+                <span className="review-accent-text font-semibold">
                   {pendingCount} change{pendingCount !== 1 ? 's' : ''} to review
                 </span>
                 {summary && (
@@ -372,27 +372,29 @@ export function AgentEditReviewBar() {
 
               {/* Prev / counter / Next */}
               <div className="flex shrink-0 items-center gap-1">
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   type="button"
                   onClick={() => goTo(displayIdx - 1)}
                   disabled={displayIdx === 0}
-                  className="rounded-app-small p-1 text-slate-300 transition-colors hover:bg-app-control hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Previous change"
                 >
-                  <ChevronLeftIcon className="h-4 w-4" />
-                </button>
+                  <ChevronLeftIcon />
+                </Button>
                 <span className="min-w-[3rem] text-center text-xs tabular-nums text-slate-400">
                   {displayIdx + 1} / {pendingCount}
                 </span>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   type="button"
                   onClick={() => goTo(displayIdx + 1)}
                   disabled={displayIdx >= pendingCount - 1}
-                  className="rounded-app-small p-1 text-slate-300 transition-colors hover:bg-app-control hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Next change"
                 >
-                  <ChevronRightIcon className="h-4 w-4" />
-                </button>
+                  <ChevronRightIcon />
+                </Button>
               </div>
 
               <div className="flex w-full shrink-0 gap-2 max-sm:[&>*]:flex-1 sm:w-auto">

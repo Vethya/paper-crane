@@ -1,11 +1,12 @@
 'use client'
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import { CloseIcon, SearchIcon } from '@/components/ui/icons'
+import { motion } from 'framer-motion'
+import { CloseIcon } from '@/components/ui/icons'
 import { AgentHistoryItem, type SessionPreview } from './AgentHistoryItem'
+import { SearchField } from '@/components/ui/search-field'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 interface AgentHistoryDialogProps {
   resumeId: string
@@ -22,11 +23,6 @@ export function AgentHistoryDialog({
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   useEffect(() => {
     async function fetchSessions() {
@@ -80,16 +76,16 @@ export function AgentHistoryDialog({
         onClick={onClose}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 8 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 8 }}
-          transition={{ duration: 0.15 }}
-          className="flex h-[520px] w-full max-w-[460px] flex-col rounded-app-panel border border-app-controlBorder bg-app-surface shadow-2xl shadow-black/60"
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.96 }}
+          transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+          className="flex h-[520px] w-full max-w-[460px] flex-col rounded-app-panel bg-popover shadow-app-pop"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="flex h-14 shrink-0 items-center justify-between px-4">
-            <span className="text-sm font-medium text-slate-200">
+            <span className="text-base font-semibold tracking-tight text-white">
               Chat history
             </span>
             <Button
@@ -102,21 +98,14 @@ export function AgentHistoryDialog({
             </Button>
           </div>
 
-          <div className="mx-4 border-b border-app-border" />
-
           {/* Search */}
-          <div className="px-4 py-3">
-            <div className="flex items-center gap-2 rounded-app-button border border-app-controlBorder bg-app-control px-3 py-2">
-              <SearchIcon className="h-4 w-4 shrink-0 text-slate-500" />
-              <input
-                autoFocus
-                type="text"
-                placeholder="Search chats…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
-              />
-            </div>
+          <div className="px-4 pb-3">
+            <SearchField
+              autoFocus
+              placeholder="Search chats"
+              value={search}
+              onChange={setSearch}
+            />
           </div>
 
           {/* List */}
@@ -132,7 +121,7 @@ export function AgentHistoryDialog({
               </div>
             ) : filtered.length === 0 ? (
               <div className="flex h-24 items-center justify-center">
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-slate-400">
                   {search ? 'No chats match your search' : 'No saved chats yet'}
                 </p>
               </div>
@@ -152,55 +141,14 @@ export function AgentHistoryDialog({
         </motion.div>
       </motion.div>
 
-      {/* Delete confirmation dialog — portalled to body to escape framer-motion stacking context */}
-      {mounted &&
-        createPortal(
-          <AnimatePresence>
-            {deletingId && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.1 }}
-                className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-6"
-                onClick={() => setDeletingId(null)}
-              >
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.96, y: 8 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: 8 }}
-                  transition={{ duration: 0.1 }}
-                  className="flex w-full max-w-xs flex-col gap-4 rounded-app-panel border border-app-controlBorder bg-app-surface p-6 shadow-2xl shadow-black/60"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="flex flex-col gap-1">
-                    <span className="text-sm font-medium text-slate-100">
-                      Delete chat?
-                    </span>
-                    <span className="text-sm text-slate-500">
-                      This can&apos;t be undone.
-                    </span>
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <button
-                      onClick={() => setDeletingId(null)}
-                      className="rounded-app-button border border-app-controlBorder bg-app-control px-4 py-2 text-sm text-white transition hover:bg-app-controlHover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={handleConfirmDelete}
-                      className="rounded-app-button bg-red-600/90 px-4 py-2 text-sm font-medium text-[rgb(255_255_255)] transition hover:bg-red-600 hover:text-[rgb(255_255_255)] focus:text-[rgb(255_255_255)] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body
-        )}
+      <ConfirmDialog
+        open={deletingId !== null}
+        onOpenChange={(open) => !open && setDeletingId(null)}
+        title="Delete chat?"
+        description="This can't be undone."
+        confirmLabel="Delete"
+        onConfirm={handleConfirmDelete}
+      />
     </>
   )
 }
