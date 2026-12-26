@@ -117,6 +117,8 @@ interface NavButtonProps extends ComponentProps<'button'> {
   icon: AppIcon
   // The section now open. One at a time, so its background slides over.
   active?: boolean
+  // The id of that background. Each nav has its own.
+  pill?: string
   // For a button that turns something on and off.
   pressed?: boolean
 }
@@ -125,6 +127,7 @@ function NavButton({
   label,
   icon: Icon,
   active = false,
+  pill = 'resume-section',
   pressed,
   className,
   ...props
@@ -144,10 +147,7 @@ function NavButton({
       {...props}
     >
       {active && (
-        <SlidingPill
-          id="resume-section"
-          className="-z-10 rounded-[1.1875rem]"
-        />
+        <SlidingPill id={pill} className="-z-10 rounded-[1.1875rem]" />
       )}
       <span className="relative grid [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:transition-opacity [&>*]:duration-200">
         <Icon size={20} className={cn(on && 'opacity-0')} />
@@ -215,7 +215,7 @@ export function MobileNav({
   return (
     <nav
       aria-label="Resume sections"
-      className="relative shrink-0 overflow-hidden rounded-app-panel bg-app-surface"
+      className="relative isolate shrink-0 overflow-hidden rounded-app-panel bg-app-surface"
     >
       <div
         ref={scrollerRef}
@@ -227,6 +227,7 @@ export function MobileNav({
             key={section}
             {...SECTIONS[section]}
             active={activeSection === section}
+            pill="resume-tab"
             onClick={() => onSectionChange(section)}
             ref={(node) => {
               tabRefs.current[section] = node
