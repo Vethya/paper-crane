@@ -117,7 +117,7 @@ const generator: Generator = {
           dateRange = endDate
         }
 
-        if (highlights) {
+        if (highlights?.some(Boolean)) {
           highlightLines = source`
             \\begin{itemize}%
               ${highlights.map((highlight) => `\\item {} ${highlight}`)}

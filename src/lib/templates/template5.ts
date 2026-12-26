@@ -142,7 +142,7 @@ const generator: Omit<Generator, 'resumeHeader'> = {
           jobLine += `${location}\\\\`
         }
 
-        if (highlights) {
+        if (highlights?.some(Boolean)) {
           jobLine += source`
             \\begin{itemize} \\itemsep 3pt
             ${highlights.map((highlight) => `\\item {} ${highlight}`)}
