@@ -39,7 +39,7 @@ const REST = { boxShadow: '0 0 0 0 rgb(0 0 0 / 0)' }
 // shaky click still counts as a click.
 const DRAG_START = { distanceThreshold: 8 }
 
-// Set after the first drag. From then on the drag hint stays away.
+// Set after the first move. From then on the drag hint stays away.
 const DRAGGED_KEY = 'has-dragged'
 
 function stopHint() {
@@ -258,6 +258,10 @@ export function SortableItem({
 }) {
   const { ids = [], onMove, events } = useContext(ListContext) ?? {}
   const index = ids.indexOf(id)
+  const moveTo = (to: number) => () => {
+    stopHint()
+    onMove?.(index, to)
+  }
   const dragged = useRef(false)
   const controls = useDragControls()
   const reduceMotion = useReducedMotion()
@@ -313,11 +317,8 @@ export function SortableItem({
           controls,
           dragging,
           disabled,
-          moveUp: index > 0 ? () => onMove?.(index, index - 1) : undefined,
-          moveDown:
-            index < ids.length - 1
-              ? () => onMove?.(index, index + 1)
-              : undefined
+          moveUp: index > 0 ? moveTo(index - 1) : undefined,
+          moveDown: index < ids.length - 1 ? moveTo(index + 1) : undefined
         }}
       >
         {children}
@@ -348,7 +349,10 @@ export function DragHint({
 
   return (
     <Tooltip open={open} onOpenChange={change} delayDuration={450}>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      {/* Only for a mouse. Focus would show it to people who cannot drag. */}
+      <TooltipTrigger asChild onFocus={(event) => event.preventDefault()}>
+        {children}
+      </TooltipTrigger>
       <TooltipContent side={side}>Drag to rearrange</TooltipContent>
     </Tooltip>
   )
