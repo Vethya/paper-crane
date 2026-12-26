@@ -6,7 +6,7 @@
   * {
     @apply box-border;
     scrollbar-width: thin;
-    scrollbar-color: rgb(var(--app-control-hover)) transparent;
+    scrollbar-color: rgb(var(--app-text-muted) / 0.45) transparent;
   }
 
   :root {
