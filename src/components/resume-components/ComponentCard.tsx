@@ -83,6 +83,7 @@ export function ComponentCard({
       className={cn(
         'group/card relative flex cursor-pointer flex-col rounded-app-card bg-app-surfaceElevated transition-colors hover:bg-app-control',
         mode === 'panel' ? 'p-3.5' : 'min-h-[7.875rem] p-[18px] pb-4',
+        draggable && 'cursor-grab active:cursor-grabbing',
         highlighted && 'ring-2 ring-ring'
       )}
     >

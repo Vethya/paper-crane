@@ -47,43 +47,41 @@ export function FormItemDropZone({
 
   if (size === 'empty') {
     return (
-      <div
-        {...props}
-        className={clsx(
-          'my-3 flex min-h-24 items-center rounded-app-card border border-dashed transition',
-          active
-            ? 'border-white/70 bg-white/5'
-            : 'border-app-controlBorder bg-transparent'
-        )}
-      >
-        <DropIndicator active={active} />
+      <div {...props} className={clsx(isDragging && 'min-h-24')}>
+        <DropSlot active={active} />
       </div>
     )
   }
 
   return (
-    <div className="relative my-1 h-4">
+    <div className="relative min-h-2.5">
+      <DropSlot active={active} />
       <div
         {...props}
         className={clsx(
-          'absolute left-0 right-0 z-10 flex items-center',
+          'absolute inset-x-0 z-10',
           !isDragging && 'pointer-events-none',
-          size === 'spacious' ? '-top-10 -bottom-2' : '-top-6 -bottom-1'
+          size === 'spacious' ? '-bottom-6 -top-10' : '-bottom-5 -top-6'
         )}
-      >
-        <DropIndicator active={active} />
-      </div>
+      />
     </div>
   )
 }
 
-function DropIndicator({ active }: { active: boolean }) {
+// The gap that opens where the component will land.
+function DropSlot({ active }: { active: boolean }) {
   return (
     <div
       className={clsx(
-        'h-0.5 w-full rounded-full transition',
-        active ? 'bg-white/90' : 'bg-transparent'
+        'grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-smooth motion-reduce:transition-none',
+        active ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
       )}
-    />
+    >
+      <div className="min-h-0 overflow-hidden" aria-hidden={!active}>
+        <div className="my-2.5 flex h-[3.375rem] items-center justify-center rounded-app-card bg-app-control text-[0.8125rem] font-semibold text-slate-400">
+          Drop to add
+        </div>
+      </div>
+    </div>
   )
 }

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, fn } from 'storybook/test'
+import { expect, fn, waitFor } from 'storybook/test'
 import { workComponent } from '@/stories/fixtures/resume'
 import { ComponentsPanel } from './ComponentsPanel'
 
@@ -17,7 +17,8 @@ export const Error: Story = { parameters: { apiError: true } }
 export const Populated: Story = {
   parameters: { apiData: [workComponent], a11y: { test: 'todo' } },
   play: async ({ canvas }) => {
-    await expect(canvas.findByText('Northstar Labs')).resolves.toBeVisible()
+    const card = await canvas.findByText('Northstar Labs')
+    await waitFor(() => expect(card).toBeVisible())
   }
 }
 export const Sheet: Story = {
