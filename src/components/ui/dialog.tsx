@@ -53,6 +53,7 @@ const DialogContent = React.forwardRef<
         className
       )}
       {...props}
+      data-close-button={showCloseButton || undefined}
       onInteractOutside={(event) => {
         if (isToastEvent(event)) event.preventDefault()
         props.onInteractOutside?.(event)
@@ -75,7 +76,11 @@ const DialogHeader = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn('flex flex-col gap-[7px] text-left', className)}
+    className={cn(
+      // The room on the right keeps a long title off the close button.
+      'flex flex-col gap-[7px] text-left [[data-close-button]>&]:pr-9',
+      className
+    )}
     {...props}
   />
 )
