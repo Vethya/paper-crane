@@ -23,7 +23,7 @@ export function EditReviewActions({ reason, onKeep, onRestore }: Props) {
           variant="secondary"
           size="sm"
         >
-          <CheckIcon className="h-3 w-3" aria-hidden="true" />
+          <CheckIcon aria-hidden="true" />
           Keep
         </Button>
         <Button
@@ -33,7 +33,7 @@ export function EditReviewActions({ reason, onKeep, onRestore }: Props) {
           variant="ghost"
           size="sm"
         >
-          <UndoIcon className="h-3 w-3" aria-hidden="true" />
+          <UndoIcon aria-hidden="true" />
           Restore
         </Button>
       </div>

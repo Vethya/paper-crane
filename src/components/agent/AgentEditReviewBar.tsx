@@ -402,11 +402,11 @@ export function AgentEditReviewBar() {
                   variant="ghost"
                   size="sm"
                 >
-                  <UndoIcon className="h-3 w-3" />
+                  <UndoIcon />
                   Restore all
                 </Button>
                 <Button type="button" onClick={approveAll} size="sm">
-                  <CheckIcon className="h-3 w-3" />
+                  <CheckIcon />
                   Keep all
                 </Button>
               </div>

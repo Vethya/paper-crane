@@ -112,7 +112,7 @@ export function AgentEntryEditControls({ edit }: Props) {
             variant="secondary"
             size="sm"
           >
-            <CheckIcon className="h-3 w-3" />
+            <CheckIcon />
             Keep
           </Button>
           <Button
@@ -122,7 +122,7 @@ export function AgentEntryEditControls({ edit }: Props) {
             variant="ghost-destructive"
             size="sm"
           >
-            <TrashIcon className="h-3 w-3" />
+            <TrashIcon />
             Remove
           </Button>
         </div>
@@ -141,7 +141,7 @@ export function AgentEntryEditControls({ edit }: Props) {
           variant="secondary"
           size="sm"
         >
-          <CheckIcon className="h-3 w-3" />
+          <CheckIcon />
           Keep
         </Button>
         <Button
@@ -151,7 +151,7 @@ export function AgentEntryEditControls({ edit }: Props) {
           variant="ghost"
           size="sm"
         >
-          <UndoIcon className="h-3 w-3" />
+          <UndoIcon />
           Remove
         </Button>
       </div>

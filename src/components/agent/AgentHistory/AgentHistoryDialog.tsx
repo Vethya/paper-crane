@@ -98,7 +98,7 @@ export function AgentHistoryDialog({
               size="icon"
               aria-label="Close history"
             >
-              <CloseIcon className="h-5 w-5" />
+              <CloseIcon />
             </Button>
           </div>
 

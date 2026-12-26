@@ -134,7 +134,7 @@ export function AgentMessageList({
                       size="sm"
                       className="mt-2"
                     >
-                      <RedoIcon className="h-3 w-3" />
+                      <RedoIcon />
                       Retry
                     </Button>
                   )}
