@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef } from 'react'
 import {
   MoreIcon,
   EditIcon,
@@ -44,6 +45,7 @@ export function ComponentCard({
   onAdd,
   onDragStart
 }: ComponentCardProps) {
+  const pointer = useRef({ x: 0, y: 0 })
   const title = getComponentTitle(component.type, component.content)
   const { subtitle, detail, meta } = getComponentSummary(
     component.type,
@@ -53,9 +55,16 @@ export function ComponentCard({
   return (
     <article
       draggable={draggable}
+      onPointerDown={(event) => {
+        pointer.current = { x: event.clientX, y: event.clientY }
+      }}
       onClick={(event) => {
         // Selecting text on the card is not a click on it.
-        if (event.detail && window.getSelection()?.toString()) return
+        const moved = Math.hypot(
+          event.clientX - pointer.current.x,
+          event.clientY - pointer.current.y
+        )
+        if (event.detail && moved > 8) return
         onOpen(component)
       }}
       onDragStart={(event) => {
