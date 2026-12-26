@@ -71,32 +71,34 @@ export function Sidebar({
   return (
     <nav
       aria-label="Resume sections"
-      className="isolate flex min-h-0 min-w-0 flex-col gap-0.5 overflow-y-auto rounded-app-panel bg-app-surface p-[7px] [scrollbar-width:none]"
+      className="isolate flex min-h-0 min-w-0 flex-col gap-0.5 rounded-app-panel bg-app-surface p-[7px]"
     >
-      {PINNED.map((section) => (
-        <div key={section}>{sectionButton(section)}</div>
-      ))}
-      <SortableList
-        ids={sections}
-        disabled={!canReorder}
-        dragAnywhere
-        onMove={(from, to) => move(sections[from], to > from ? to + 1 : to)}
-        className="flex flex-col gap-0.5"
-        itemClassName="rounded-[1.1875rem] data-[dragging]:z-10 data-[dragging]:bg-app-controlHover [&[data-dragging]_button]:cursor-grabbing"
-      >
-        {(id) => (
-          <DragHint side="right">
-            {sectionButton(navSection(id as SectionId))}
-          </DragHint>
-        )}
-      </SortableList>
-      {/* For keyboards and touch screens. With a mouse, sections are dragged. */}
-      <NavButton
-        label="Reorder"
-        icon={ReorderIcon}
-        onClick={() => setOrderOpen(true)}
-        className="[@media(hover:hover)]:[&:not(:focus-visible)]:h-0 [@media(hover:hover)]:[&:not(:focus-visible)]:opacity-0 [&:not(:focus-visible)]:overflow-hidden"
-      />
+      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none]">
+        {PINNED.map((section) => (
+          <div key={section}>{sectionButton(section)}</div>
+        ))}
+        <SortableList
+          ids={sections}
+          disabled={!canReorder}
+          dragAnywhere
+          onMove={(from, to) => move(sections[from], to > from ? to + 1 : to)}
+          className="flex flex-col gap-0.5"
+          itemClassName="rounded-[1.1875rem] data-[dragging]:z-10 data-[dragging]:bg-app-controlHover [&[data-dragging]_button]:cursor-grabbing"
+        >
+          {(id) => (
+            <DragHint side="right">
+              {sectionButton(navSection(id as SectionId))}
+            </DragHint>
+          )}
+        </SortableList>
+        {/* For keyboards and touch screens. With a mouse, sections are dragged. */}
+        <NavButton
+          label="Reorder"
+          icon={ReorderIcon}
+          onClick={() => setOrderOpen(true)}
+          className="[@media(hover:hover)]:[&:not(:focus-visible)]:h-0 [@media(hover:hover)]:[&:not(:focus-visible)]:opacity-0 [&:not(:focus-visible)]:overflow-hidden"
+        />
+      </div>
       <SectionOrderDialog open={orderOpen} onOpenChange={setOrderOpen} />
       {showComponents && (
         <NavButton
@@ -104,7 +106,6 @@ export function Sidebar({
           icon={ComponentsIcon}
           pressed={componentsOpen}
           onClick={onComponentsToggle}
-          className="mt-auto"
         />
       )}
     </nav>
