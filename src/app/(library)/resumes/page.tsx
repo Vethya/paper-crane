@@ -75,7 +75,8 @@ export default function ResumesPage() {
           </div>
         </div>
 
-        {!loading && !error && resumes.length > 0 && (
+        {/* Shown while loading too, so the cards do not move down after. */}
+        {!error && (loading || resumes.length > 0) && (
           <SearchField
             placeholder="Search by name or tag"
             value={query}
