@@ -176,7 +176,7 @@ export const ContinueReplyOnModeChange: Story = {
         canvas.findByText('Original chat reply')
       ).resolves.toBeVisible()
       await userEvent.type(
-        canvas.getByRole('textbox'),
+        await canvas.findByRole('textbox'),
         'Second question{enter}'
       )
       await expect(canvas.findByText('Feedback reply')).resolves.toBeVisible()
@@ -288,7 +288,7 @@ export const IgnoreTailoringAfterResumeSwitch: Story = {
         await screen.findByRole('menuitem', { name: 'Tailoring' })
       )
       await userEvent.type(
-        canvas.getByRole('textbox'),
+        await canvas.findByRole('textbox'),
         'Tailor old resume{enter}'
       )
       await waitFor(() => expect(finish).toBeDefined())
