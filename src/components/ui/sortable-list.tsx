@@ -35,8 +35,20 @@ const SMOOTH = { duration: 0.28, ease: [0.32, 0.72, 0, 1] } as const
 const LIFT = { boxShadow: '0 18px 40px -12px rgb(0 0 0 / 0.5)' }
 const REST = { boxShadow: '0 0 0 0 rgb(0 0 0 / 0)' }
 
+// How far the pointer moves before a press becomes a drag, so that a slightly
+// shaky click still counts as a click.
+const DRAG_START = { distanceThreshold: 8 }
+
 // Set after the first drag. From then on the drag hint stays away.
 const DRAGGED_KEY = 'has-dragged'
+
+function stopHint() {
+  try {
+    localStorage.setItem(DRAGGED_KEY, '1')
+  } catch {
+    // Without storage the hint keeps showing.
+  }
+}
 
 interface SortableItemContext {
   controls: DragControls
@@ -271,24 +283,25 @@ export function SortableItem({
         dragged.current = false
         // A finger scrolls the list instead.
         if (!dragAnywhere || disabled || event.pointerType === 'touch') return
-        if (event.button === 0) controls.start(event)
+        if (event.button === 0) controls.start(event, DRAG_START)
       }}
       onClickCapture={(event: MouseEvent) => {
         // Letting go after a drag also fires a click.
         if (event.detail && dragged.current) event.stopPropagation()
       }}
       onDragStart={() => {
-        dragged.current = true
         setDragging(true)
-        try {
-          localStorage.setItem(DRAGGED_KEY, '1')
-        } catch {
-          // Without storage the hint keeps showing.
-        }
         navigator.vibrate?.(8)
         events?.start(id)
       }}
-      onDrag={(_, info) => events?.drag(id, viewportPoint(info))}
+      onDrag={(_, info) => {
+        // A sideways slip moves nothing, so its click still counts.
+        if (!dragged.current && Math.abs(info.offset.y) >= 8) {
+          dragged.current = true
+          stopHint()
+        }
+        events?.drag(id, viewportPoint(info))
+      }}
       onDragEnd={(_, info) => {
         setDragging(false)
         events?.end(id, viewportPoint(info))
@@ -370,7 +383,7 @@ export function SortableHandle({
               if (event.button !== 0) return
               // Also keeps the menu from opening before the click.
               event.preventDefault()
-              controls.start(event)
+              controls.start(event, DRAG_START)
             }}
             onClick={() => setMenuOpen(true)}
             onKeyDown={(event) => {
