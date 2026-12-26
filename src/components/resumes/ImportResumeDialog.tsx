@@ -6,7 +6,7 @@ import { queryKeys } from '@/lib/queries'
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { UploadIcon } from '@/components/ui/icons'
+import { CheckIcon, UploadIcon } from '@/components/ui/icons'
 import {
   Dialog,
   DialogContent,
@@ -14,6 +14,7 @@ import {
   DialogTitle,
   DialogFooter
 } from '@/components/ui/dialog'
+import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { LoadingLabel } from '@/components/ui/loading-label'
@@ -156,7 +157,7 @@ export function ImportResumeDialog({
             <DialogTitle>Import Resume</DialogTitle>
           </DialogHeader>
 
-          <div className="flex min-w-0 flex-col gap-4 py-2">
+          <div className="flex min-w-0 flex-col gap-4">
             {/* Drop zone */}
             <button
               type="button"
@@ -168,37 +169,30 @@ export function ImportResumeDialog({
               onDragLeave={() => setDragging(false)}
               onDrop={handleDrop}
               disabled={isBusy}
-              className={[
-                'flex w-full min-w-0 flex-col items-center justify-center gap-2 rounded-app-card border-2 border-dashed px-6 py-10 text-center transition',
-                isBusy ? 'cursor-wait opacity-70' : '',
-                dragging
-                  ? 'border-app-borderStrong bg-app-hover text-slate-200'
-                  : parsedContent
-                    ? 'border-green-500/50 bg-green-500/5 text-slate-300'
-                    : 'border-app-controlBorder bg-app-control text-slate-300 hover:border-app-borderStrong hover:bg-app-controlHover hover:text-white'
-              ].join(' ')}
+              className={cn(
+                'flex w-full min-w-0 flex-col items-center justify-center gap-2.5 rounded-app-card bg-app-control px-6 py-10 text-center text-sm text-slate-400 transition-[background-color,box-shadow] duration-200 hover:bg-app-controlHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                isBusy && 'cursor-wait opacity-70',
+                dragging && 'bg-app-controlHover ring-2 ring-ring'
+              )}
             >
-              <UploadIcon
-                size={22}
-                className={parsedContent ? 'text-green-400' : undefined}
-              />
               {parsedContent ? (
-                <span
-                  className="flex w-full min-w-0 justify-center text-sm"
-                  title={fileName ?? undefined}
-                >
-                  <span className="truncate font-medium text-green-400">
+                <>
+                  <CheckIcon size={22} className="text-white" />
+                  <span
+                    className="w-full truncate font-semibold text-white"
+                    title={fileName ?? undefined}
+                  >
                     {fileName}
                   </span>
-                  <span className="ml-1 shrink-0 text-slate-500">loaded</span>
-                </span>
+                </>
               ) : (
-                <span className="text-sm">
-                  Drop a{' '}
-                  <span className="font-medium text-slate-200">.json</span> file
-                  here, or{' '}
-                  <span className="font-medium text-white">browse</span>
-                </span>
+                <>
+                  <UploadIcon size={22} className="text-white" />
+                  <span>
+                    Drop a .json file here, or{' '}
+                    <span className="font-semibold text-white">browse</span>
+                  </span>
+                </>
               )}
             </button>
             <input
@@ -211,13 +205,8 @@ export function ImportResumeDialog({
 
             {/* Title field — only shown once a file is loaded */}
             {parsedContent && (
-              <div className="flex flex-col gap-2">
-                <Label
-                  htmlFor="import-title"
-                  className="text-slate-300 text-sm"
-                >
-                  Title
-                </Label>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="import-title">Title</Label>
                 <Input
                   id="import-title"
                   placeholder="e.g. Software Engineer – Google"
@@ -229,7 +218,6 @@ export function ImportResumeDialog({
                   onKeyDown={(e) => e.key === 'Enter' && handleImport()}
                   disabled={isBusy}
                   autoFocus
-                  className="border-app-controlBorder bg-app-control text-slate-100 placeholder:text-slate-500 focus-visible:border-app-borderStrong focus-visible:ring-ring/30"
                 />
               </div>
             )}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { CloseIcon } from '@/components/ui/icons'
 import { useQuery } from '@tanstack/react-query'
 import { ClaudeLogo } from '@/components/connect/ClaudeLogo'
@@ -56,34 +57,37 @@ export function AddToClaudeCard({ show, onHide }: Props) {
     >
       <Artwork />
       <div className="p-4">
-        <h2 id="add-to-claude" className="text-sm font-medium text-white">
+        <h2 id="add-to-claude" className="text-sm font-semibold text-white">
           Edit your resumes in Claude
         </h2>
         <p className="mt-1 text-sm text-slate-400">
           Ask Claude to write, update or tailor them. Changes save here.
         </p>
-        <a
-          href="/connect/claude"
-          target="_blank"
-          rel="noreferrer"
-          onClick={hide}
-          className="mt-3 flex h-9 items-center justify-center rounded-app-button bg-white px-4 text-sm font-medium text-app-background transition hover:bg-app-primaryHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-app-surfaceElevated"
-        >
-          Add to Claude
-        </a>
+        <Button asChild className="mt-3 w-full">
+          <a
+            href="/connect/claude"
+            target="_blank"
+            rel="noreferrer"
+            onClick={hide}
+          >
+            Add to Claude
+          </a>
+        </Button>
         <p className="mt-2.5 text-center text-xs text-slate-400">
           Also in your profile menu, under Connected apps
         </p>
       </div>
       {/* A solid background, because the artwork does not follow the theme. */}
-      <button
+      <Button
         type="button"
+        variant="secondary"
+        size="icon"
         aria-label="Dismiss"
         onClick={hide}
-        className="absolute right-2 top-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-app-button bg-app-surfaceElevated text-slate-300 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="absolute right-2 top-2 bg-app-surfaceElevated"
       >
-        <CloseIcon size={16} aria-hidden="true" />
-      </button>
+        <CloseIcon />
+      </Button>
     </section>
   )
 }

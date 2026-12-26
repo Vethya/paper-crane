@@ -215,10 +215,6 @@
     color: rgb(var(--review-accent-icon));
   }
 
-  .review-accent-border {
-    border-color: rgb(var(--review-border));
-  }
-
   /* A grey card in light mode: white fields stand out on it, grey ones do not. */
   :root:not(.dark) .light-fields {
     --app-control: 255 255 255;

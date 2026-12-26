@@ -82,10 +82,8 @@ export function CreateResumeDialog({ children }: CreateResumeDialogProps) {
             <DialogTitle>New Resume</DialogTitle>
           </DialogHeader>
 
-          <div className="flex flex-col gap-2 py-2">
-            <Label htmlFor="resume-title" className="text-slate-300 text-sm">
-              Title
-            </Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="resume-title">Title</Label>
             <Input
               id="resume-title"
               placeholder="e.g. Software Engineer – Google"
@@ -94,7 +92,6 @@ export function CreateResumeDialog({ children }: CreateResumeDialogProps) {
               onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
               disabled={loading}
               autoFocus
-              className="border-app-controlBorder bg-app-control text-slate-100 placeholder:text-slate-500 focus-visible:border-app-borderStrong focus-visible:ring-ring/30"
             />
             {error && <p className="text-xs text-red-400">{error}</p>}
           </div>

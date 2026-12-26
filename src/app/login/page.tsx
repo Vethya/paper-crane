@@ -76,7 +76,7 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <div className="rounded-app-panel border border-app-border bg-app-surface p-8">
+        <div className="rounded-app-panel bg-app-surface p-6">
           {googleButton}
         </div>
       </div>
