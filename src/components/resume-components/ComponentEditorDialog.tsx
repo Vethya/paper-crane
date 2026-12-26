@@ -50,6 +50,7 @@ export function ComponentEditorDialog({
     [component, type]
   )
   const form = useForm<FormValues>({ defaultValues })
+  const { isDirty } = form.formState // Tracked only when read in a render.
   const isEditing = !!component
 
   useEffect(() => {
@@ -86,7 +87,7 @@ export function ComponentEditorDialog({
 
   function handleOpenChange(nextOpen: boolean) {
     if (saving) return
-    if (!nextOpen && form.formState.isDirty) setDiscardOpen(true)
+    if (!nextOpen && isDirty) setDiscardOpen(true)
     else onOpenChange(nextOpen)
   }
 
