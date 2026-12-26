@@ -61,7 +61,16 @@ export const Error: Story = {
 export const AsksBeforeDiscarding: Story = {
   play: async ({ args, userEvent }) => {
     const page = within(document.body)
-    await userEvent.type(page.getByPlaceholderText('Netflix'), 'Northwind')
+    const company = page.getByPlaceholderText('Netflix')
+    await userEvent.type(company, 'Northwind')
+    // Changing your mind puts you back in the field.
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(
+      within(
+        await page.findByRole('dialog', { name: 'Discard your changes?' })
+      ).getByRole('button', { name: 'Cancel' })
+    )
+    await waitFor(() => expect(company).toHaveFocus())
     await userEvent.click(page.getByRole('button', { name: 'Cancel' }))
     const ask = await page.findByRole('dialog', {
       name: 'Discard your changes?'

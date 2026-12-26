@@ -1,6 +1,6 @@
 'use client'
 
-import type { ComponentProps, ReactNode } from 'react'
+import { useRef, type ComponentProps, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -33,11 +33,29 @@ export function ConfirmDialog({
   busy = false,
   onCloseAutoFocus
 }: ConfirmDialogProps) {
+  const opener = useRef<HTMLElement | null>(null)
+
+  // There is no trigger element for Radix to return to, so remember what had
+  // focus. A menu item is gone by then, so use the button that opened its menu.
+  function rememberOpener() {
+    const focused = document.activeElement as HTMLElement | null
+    const menu = focused?.closest('[role="menu"]')
+    opener.current = menu
+      ? document.getElementById(menu.getAttribute('aria-labelledby') ?? '')
+      : focused
+  }
+
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent
         showCloseButton={false}
-        onCloseAutoFocus={onCloseAutoFocus}
+        onOpenAutoFocus={rememberOpener}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          if (event.defaultPrevented || !opener.current?.isConnected) return
+          event.preventDefault()
+          opener.current.focus()
+        }}
         className="max-w-xs"
       >
         <DialogHeader>
