@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, waitFor, within } from 'storybook/test'
+import { expect, screen, waitFor, within } from 'storybook/test'
 import { createStore, Provider } from 'jotai'
 import { useState, type ReactNode } from 'react'
 import { resumeTagsAtom } from '@/atoms/resumeTags'
@@ -58,7 +58,7 @@ export const Populated: Story = { parameters: { apiData: tags } }
 
 export const Keyboard: Story = {
   parameters: { apiData: tags },
-  play: async ({ canvas, canvasElement, userEvent }) => {
+  play: async ({ canvas, userEvent }) => {
     await userEvent.tab()
     await userEvent.keyboard('{Enter}')
     await expect(canvas.getByRole('textbox')).toHaveFocus()
@@ -80,11 +80,11 @@ export const Keyboard: Story = {
     await expect(edit).toHaveFocus()
     await waitFor(() => expect(edit).toHaveStyle({ opacity: '1' }))
     await userEvent.keyboard('{Enter}')
-    const body = within(canvasElement.ownerDocument.body)
-    await waitFor(() =>
-      expect(body.getByRole('dialog', { name: 'Edit tag' })).toBeVisible()
+    await expect(canvas.getByRole('textbox', { name: 'Tag name' })).toHaveValue(
+      'Remote'
     )
-    await userEvent.keyboard('{Escape}')
+    await userEvent.click(canvas.getByRole('button', { name: 'Back to tags' }))
+    await expect(canvas.getByRole('checkbox', { name: 'Remote' })).toBeChecked()
   }
 }
 
@@ -117,7 +117,7 @@ export const AttachedTags: Story = {
 
 export const FilterAndCreate: Story = {
   parameters: { apiData: tags },
-  play: async ({ canvas, canvasElement, userEvent }) => {
+  play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Tags' }))
     await canvas.findByRole('checkbox', { name: 'Remote' })
     await userEvent.type(canvas.getByRole('textbox'), 'Front')
@@ -134,12 +134,30 @@ export const FilterAndCreate: Story = {
       canvas.getByRole('button', { name: 'Create “Front”' })
     ).toHaveFocus()
     await userEvent.keyboard('{Enter}')
-    const body = within(canvasElement.ownerDocument.body)
-    await waitFor(() =>
-      expect(body.getByRole('dialog', { name: 'Create tag' })).toBeVisible()
+    await expect(canvas.getByRole('textbox', { name: 'Tag name' })).toHaveValue(
+      'Front'
     )
-    await expect(body.getByPlaceholderText('Tag name')).toHaveValue('Front')
     await userEvent.keyboard('{Escape}')
+  }
+}
+
+export const DeleteFromPopup: Story = {
+  parameters: { apiData: tags },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Tags' }))
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Edit tag Remote' })
+    )
+    // Leaving the question, by key or by pressing outside, keeps the popup.
+    await userEvent.click(canvas.getByRole('button', { name: 'Delete' }))
+    await screen.findByRole('dialog', { name: /^Delete/ })
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: /^Delete/ })).toBeNull()
+    )
+    await expect(canvas.getByRole('textbox')).toHaveValue('Remote')
+    await userEvent.keyboard('{Escape}')
+    await expect(canvas.queryByRole('dialog')).toBeNull()
   }
 }
 

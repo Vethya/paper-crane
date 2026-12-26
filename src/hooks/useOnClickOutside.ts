@@ -5,15 +5,12 @@ export function useOnClickOutside<T extends HTMLElement>(
   handler: () => void
 ) {
   useEffect(() => {
-    function listener(e: MouseEvent | TouchEvent) {
+    function listener(e: PointerEvent) {
       if (!ref.current || ref.current.contains(e.target as Node)) return
       handler()
     }
-    document.addEventListener('mousedown', listener)
-    document.addEventListener('touchstart', listener)
-    return () => {
-      document.removeEventListener('mousedown', listener)
-      document.removeEventListener('touchstart', listener)
-    }
+    // Capture runs before a dialog on top reacts to the same press and closes.
+    document.addEventListener('pointerdown', listener, true)
+    return () => document.removeEventListener('pointerdown', listener, true)
   }, [ref, handler])
 }
