@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { FiPlus, FiSearch, FiUpload } from 'react-icons/fi'
+import { PlusIcon, SearchIcon, UploadIcon } from '@/components/ui/icons'
 import { authClient } from '@/db/auth-client'
 import { Header } from '@/components/generator/Header'
 import { AddToClaudeCard } from '@/components/resumes/AddToClaudeCard'
@@ -99,7 +99,7 @@ export default function ResumesPage() {
 
             <CreateResumeDialog>
               <button className="flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-app-button bg-white px-4 text-sm font-medium text-app-background transition hover:bg-app-primaryHover sm:hidden">
-                <FiPlus size={16} />
+                <PlusIcon size={16} />
                 New Resume
               </button>
             </CreateResumeDialog>
@@ -111,13 +111,13 @@ export default function ResumesPage() {
               onDroppedFileHandled={clearDroppedFile}
             >
               <button className="flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-app-button border border-app-border bg-app-surface px-4 text-sm font-medium text-white transition hover:bg-app-control">
-                <FiUpload size={15} />
+                <UploadIcon size={15} />
                 Import
               </button>
             </ImportResumeDialog>
             <CreateResumeDialog>
               <button className="hidden h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-app-button bg-white px-4 text-sm font-medium text-app-background transition hover:bg-app-primaryHover sm:flex">
-                <FiPlus size={16} />
+                <PlusIcon size={16} />
                 New Resume
               </button>
             </CreateResumeDialog>
@@ -127,7 +127,7 @@ export default function ResumesPage() {
         {!loading && !error && resumes.length > 0 && (
           <div className="mb-5 flex flex-wrap items-center gap-3">
             <label className="relative w-full sm:w-72">
-              <FiSearch
+              <SearchIcon
                 size={14}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
                 aria-hidden="true"
@@ -216,7 +216,7 @@ export default function ResumesPage() {
             </p>
             <CreateResumeDialog>
               <button className="flex h-9 cursor-pointer items-center gap-2 rounded-app-button bg-white px-4 text-sm font-medium text-app-background transition hover:bg-app-primaryHover">
-                <FiPlus size={15} />
+                <PlusIcon size={15} />
                 Create your first resume
               </button>
             </CreateResumeDialog>

@@ -3,7 +3,7 @@
 import { PointerEvent, useRef, useState } from 'react'
 import { useFieldArray } from 'react-hook-form'
 import { useAtom, useAtomValue } from 'jotai'
-import { MdClose, MdDragIndicator } from 'react-icons/md'
+import { CloseIcon, GripIcon } from '@/components/ui/icons'
 import { EditReviewActions } from '../../../core/EditReviewActions'
 import { Textarea } from '../../../core/Input'
 import { BoldHint } from '../../../core/BoldHint'
@@ -220,7 +220,7 @@ export default function Highlights({
                 onPointerCancel={finishDrag}
                 className="h-9 touch-none justify-center cursor-grab text-slate-500 opacity-60 transition-opacity hover:text-white group-hover/highlight:opacity-100 active:cursor-grabbing"
               >
-                <MdDragIndicator />
+                <GripIcon />
               </IconButton>
               <div
                 className="flex min-w-0 flex-col gap-1"
@@ -254,7 +254,7 @@ export default function Highlights({
                 onClick={() => remove(i)}
                 className="h-9 justify-center text-slate-500 opacity-0 transition-opacity hover:text-white focus:opacity-100 group-hover/highlight:opacity-100"
               >
-                <MdClose />
+                <CloseIcon />
               </IconButton>
             </div>
           )

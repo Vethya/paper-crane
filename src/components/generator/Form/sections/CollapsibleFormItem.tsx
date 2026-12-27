@@ -1,5 +1,11 @@
 import { ReactNode, useRef } from 'react'
-import { ChevronDown, ChevronUp, MoveDown, MoveUp, Trash2 } from 'lucide-react'
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  TrashIcon
+} from '@/components/ui/icons'
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import { SortableHandle, SortableLift } from '@/components/ui/sortable-list'
@@ -43,7 +49,7 @@ function FormItemCard({
   removeLabel = 'Remove item',
   summary
 }: CollapsibleFormItemProps) {
-  const Icon = isExpanded ? ChevronUp : ChevronDown
+  const Icon = isExpanded ? ChevronUpIcon : ChevronDownIcon
   const headerRef = useRef<HTMLDivElement>(null)
 
   return (
@@ -79,7 +85,7 @@ function FormItemCard({
             aria-label="Move item up"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-app-button text-slate-500 opacity-0 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/item:opacity-100"
           >
-            <MoveUp className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
         {onMoveDown && (
@@ -89,7 +95,7 @@ function FormItemCard({
             aria-label="Move item down"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-app-button text-slate-500 opacity-0 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/item:opacity-100"
           >
-            <MoveDown className="h-4 w-4" aria-hidden="true" />
+            <ArrowDownIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
         {onRemove && (
@@ -100,7 +106,7 @@ function FormItemCard({
             aria-label={removeLabel}
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-app-button text-slate-500 opacity-0 transition hover:bg-red-500/10 hover:text-red-400 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-red-400/60 group-hover/item:opacity-100 disabled:cursor-not-allowed disabled:opacity-30"
           >
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            <TrashIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
         <button

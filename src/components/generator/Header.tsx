@@ -3,8 +3,14 @@
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { FiChevronDown } from 'react-icons/fi'
-import { FileText, LayoutGrid, LogOut, Moon, Sun } from 'lucide-react'
+import {
+  ChevronDownIcon,
+  FileIcon,
+  LogOutIcon,
+  MoonIcon,
+  PlugIcon,
+  SunIcon
+} from '@/components/ui/icons'
 import { Logo } from '../core/Logo'
 import { ConnectedAppsDialog } from '../connect/ConnectedAppsDialog'
 import { UserAvatar } from '../core/UserAvatar'
@@ -140,7 +146,7 @@ export function Header({ className, showTags = true }: HeaderProps) {
                       <span className="hidden sm:inline text-slate-300">
                         {user.name ?? user.email}
                       </span>
-                      <FiChevronDown size={14} className="text-slate-400" />
+                      <ChevronDownIcon size={14} className="text-slate-400" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
@@ -152,9 +158,9 @@ export function Header({ className, showTags = true }: HeaderProps) {
                       className="px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
                     >
                       {theme === 'dark' ? (
-                        <Sun className="text-slate-400" />
+                        <SunIcon className="text-slate-400" />
                       ) : (
-                        <Moon className="text-slate-400" />
+                        <MoonIcon className="text-slate-400" />
                       )}
                       {theme === 'dark' ? 'Light mode' : 'Dark mode'}
                     </DropdownMenuItem>
@@ -163,7 +169,7 @@ export function Header({ className, showTags = true }: HeaderProps) {
                         href="/resumes"
                         className="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
                       >
-                        <FileText className="text-slate-400" />
+                        <FileIcon className="text-slate-400" />
                         My Resumes
                       </Link>
                     </DropdownMenuItem>
@@ -171,14 +177,14 @@ export function Header({ className, showTags = true }: HeaderProps) {
                       onClick={() => setAppsOpen(true)}
                       className="px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
                     >
-                      <LayoutGrid className="text-slate-400" />
+                      <PlugIcon className="text-slate-400" />
                       Connected apps
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => setLogoutConfirmOpen(true)}
                       className="px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
                     >
-                      <LogOut className="text-slate-400" />
+                      <LogOutIcon className="text-slate-400" />
                       Log out
                     </DropdownMenuItem>
                   </DropdownMenuContent>

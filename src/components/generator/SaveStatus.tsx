@@ -1,7 +1,7 @@
 'use client'
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Check, LoaderCircle } from 'lucide-react'
+import { CheckIcon, SpinnerIcon } from '@/components/ui/icons'
 import type { SaveState } from '@/atoms/saveState'
 import {
   Tooltip,
@@ -58,7 +58,7 @@ export function SaveStatus({
                 className="absolute"
                 {...fade(reduceMotion)}
               >
-                <LoaderCircle
+                <SpinnerIcon
                   aria-hidden="true"
                   className="h-3.5 w-3.5 animate-spin"
                 />
@@ -70,7 +70,7 @@ export function SaveStatus({
                 className="absolute"
                 {...fade(reduceMotion)}
               >
-                <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                <CheckIcon aria-hidden="true" className="h-3.5 w-3.5" />
                 <span className="sr-only">Saved</span>
               </motion.span>
             )}

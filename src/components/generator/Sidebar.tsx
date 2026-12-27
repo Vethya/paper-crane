@@ -3,7 +3,12 @@
 import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowUpDown, Blocks, ChevronLeft, ChevronRight } from 'lucide-react'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ComponentsIcon,
+  ReorderIcon
+} from '@/components/ui/icons'
 import {
   MoveButton,
   SectionOrderDialog,
@@ -135,7 +140,7 @@ export function Sidebar({
             )
           )}
         >
-          <Blocks className="h-4 w-4" />
+          <ComponentsIcon className="h-4 w-4" />
           Components
         </button>
       )}
@@ -237,7 +242,7 @@ export function MobileNav({ activeSection, onSectionChange }: MobileNavProps) {
           aria-label="Reorder sections"
           className="flex shrink-0 items-center gap-1.5 rounded-app-button px-3.5 py-2 text-sm font-medium text-slate-400 transition-colors hover:bg-app-hover hover:text-white"
         >
-          <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
+          <ReorderIcon className="h-4 w-4" aria-hidden="true" />
           Reorder
         </button>
       </div>
@@ -261,7 +266,7 @@ function ScrollArrow({
   onClick: () => void
 }) {
   const isLeft = direction === 'left'
-  const Icon = isLeft ? ChevronLeft : ChevronRight
+  const Icon = isLeft ? ChevronLeftIcon : ChevronRightIcon
 
   return (
     <div

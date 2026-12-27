@@ -8,6 +8,9 @@ export default defineConfig({
       {
         plugins: [storybookTest({ configDir: '.storybook' })],
         optimizeDeps: {
+          // Icons are plain ES modules. Bundling them on first use would reload
+          // the page in the middle of a test.
+          exclude: ['@phosphor-icons/react'],
           include: [
             'next/link',
             'next/navigation',

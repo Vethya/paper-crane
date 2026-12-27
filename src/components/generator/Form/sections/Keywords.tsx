@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useFieldArray, useFormContext } from 'react-hook-form'
 import { useAtom } from 'jotai'
-import { MdClose } from 'react-icons/md'
+import { CloseIcon } from '@/components/ui/icons'
 import { EditReviewActions } from '../../../core/EditReviewActions'
 import { IconButton } from '../../../core/Button'
 import { FormInput } from '../../../core/FormInput'
@@ -235,7 +235,7 @@ function KeywordChip({
         className="shrink-0 p-0.5 text-slate-400 hover:text-white"
         aria-label={`Remove ${value}`}
       >
-        <MdClose />
+        <CloseIcon />
       </IconButton>
     </div>
   )
