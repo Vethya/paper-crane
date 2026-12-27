@@ -8,7 +8,8 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useSyncExternalStore
+  useSyncExternalStore,
+  type ComponentProps
 } from 'react'
 import {
   DropdownMenu,
@@ -35,6 +36,7 @@ import {
 import { requestSourceZip } from '@/lib/sourceZipRequest'
 import { useRenderIndicator } from '@/hooks/useRenderIndicator'
 import { toast } from '@/components/ui/sonner'
+import { Button } from '@/components/ui/button'
 import { formDataAtom } from '../../atoms/formData'
 import { clampPdfPage, retainPdfUrl, releasePdfUrl } from '../../lib/pdfBuffer'
 import { getEngineDownload, subscribeEngineDownload } from '../../lib/latex'
@@ -107,8 +109,11 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
   const [containerWidth, setContainerWidth] = useState(0)
   const scrollRef = useRef<HTMLElement>(null)
   const swapScroll = useRef<{ top: number; left: number } | null>(null)
+  const isNarrow = containerWidth > 0 && containerWidth < 520
   const pageWidth =
-    containerWidth > 0 ? (containerWidth - 64) * zoom : undefined
+    containerWidth > 0
+      ? (containerWidth - (isNarrow ? 24 : 48)) * zoom
+      : undefined
   const target = useRef({ pageNumber, pageWidth, candidate })
   useLayoutEffect(() => {
     target.current = { pageNumber, pageWidth, candidate }
@@ -241,7 +246,6 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
     hasPdf,
     resume.isError
   )
-  const isNarrow = containerWidth > 0 && containerWidth < 520
   const download = useSyncExternalStore(
     subscribeEngineDownload,
     getEngineDownload,
@@ -259,84 +263,81 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
     return () => clearTimeout(timer)
   }, [downloading])
 
-  const toolButton =
-    'flex h-8 min-w-8 items-center justify-center rounded-app-button px-1.5 text-slate-400 transition-colors hover:bg-app-control hover:text-white disabled:pointer-events-none disabled:opacity-40'
-
   return (
     <output
       ref={containerRef}
       className={twMerge(
-        clsx('relative flex w-full flex-1 flex-col bg-app-surface', className)
+        clsx(
+          'relative flex w-full flex-1 flex-col bg-app-control dark:bg-app-surface',
+          className
+        )
       )}
     >
-      {/* Toolbar */}
-      <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-1 border-b border-app-border py-2 pl-4 pr-2">
-        <span className="text-sm font-medium text-white">Preview</span>
+      {/* Floats over the page. */}
+      <div
+        role="toolbar"
+        aria-label="Preview"
+        className="absolute left-1/2 top-[11px] z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-full bg-popover p-[5px] shadow-app-pop"
+      >
         {indicator === 'spinner' && (
           <SpinnerIcon
-            className="ml-1 h-3 w-3 animate-spin text-slate-400"
+            size={15}
+            className={clsx(
+              'absolute animate-spin text-slate-400',
+              isNarrow ? 'left-1/2 top-full -ml-2 mt-2.5' : 'right-full mr-2.5'
+            )}
             role="status"
             aria-label="Rendering"
           />
         )}
-        <div className="flex-1" />
-
         {numPages > 1 && (
-          <div className="mr-1 flex items-center">
-            <button
-              className={toolButton}
+          <>
+            <ToolButton
+              title="Previous page"
               onClick={handlePrevPage}
               disabled={pageNumber <= 1}
-              title="Previous page"
             >
-              <ChevronLeftIcon size={16} />
-            </button>
-            <span className="px-1 text-xs tabular-nums text-slate-400">
+              <ChevronLeftIcon />
+            </ToolButton>
+            <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-slate-400">
               {pageNumber} / {numPages}
             </span>
-            <button
-              className={toolButton}
+            <ToolButton
+              title="Next page"
               onClick={handleNextPage}
               disabled={pageNumber >= numPages}
-              title="Next page"
             >
-              <ChevronRightIcon size={16} />
-            </button>
-          </div>
+              <ChevronRightIcon />
+            </ToolButton>
+          </>
         )}
-        <button
-          className={toolButton}
+        <ToolButton
+          title="Zoom out"
           onClick={handleZoomOut}
           disabled={zoomIdx <= 0}
-          title="Zoom out"
         >
-          <ZoomOutIcon size={16} />
-        </button>
-        <button
-          className={toolButton}
+          <ZoomOutIcon />
+        </ToolButton>
+        <ToolButton
+          title="Zoom in"
           onClick={handleZoomIn}
           disabled={zoomIdx >= ZOOM_STEPS.length - 1}
-          title="Zoom in"
         >
-          <ZoomInIcon size={16} />
-        </button>
-        <button
-          className={toolButton}
+          <ZoomInIcon />
+        </ToolButton>
+        <ToolButton
+          title="Print"
           onClick={handlePrint}
           disabled={!hasPdf || isBuilding}
-          title="Print"
         >
-          <PrintIcon size={16} />
-        </button>
+          <PrintIcon />
+        </ToolButton>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button
-              className="ml-1 flex h-8 items-center gap-1.5 rounded-app-button border border-app-border px-2.5 text-xs font-medium text-white transition-colors hover:bg-app-control"
-              title="Download"
-            >
-              <DownloadIcon size={16} />
+            <Button size="sm" title="Download" className="ml-1">
+              <DownloadIcon weight="bold" />
               {!isNarrow && 'Download'}
-            </button>
+            </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-[180px]">
             <DropdownMenuItem
@@ -364,28 +365,28 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
         </DropdownMenu>
       </div>
 
+      {indicator === 'error' && (
+        <div
+          role="alert"
+          className="pointer-events-none absolute inset-x-0 top-[3.75rem] z-10 flex justify-center px-4"
+        >
+          <p className="pointer-events-auto rounded-full bg-popover px-4 py-2 text-[0.8125rem] font-medium text-red-400 shadow-app-pop">
+            {"Couldn't render"}{' '}
+            <button type="submit" form={formId} className="ml-2 underline">
+              Retry
+            </button>
+          </p>
+        </div>
+      )}
       {/* PDF viewer */}
       <article
         ref={scrollRef}
-        className="relative flex-1 overflow-y-auto bg-app-background"
+        className="relative flex-1 overflow-y-auto"
         style={{
           overflowX: zoom > 1 ? 'auto' : 'hidden',
           overflowAnchor: 'none'
         }}
       >
-        {indicator === 'error' && (
-          <div
-            role="alert"
-            className="sticky top-0 z-10 flex justify-center px-4 pt-4"
-          >
-            <p className="rounded-app-button border border-red-400/30 bg-app-surface px-3 py-2 text-xs text-red-400 shadow-lg">
-              {"Couldn't render"}{' '}
-              <button type="submit" form={formId} className="ml-2 underline">
-                Retry
-              </button>
-            </p>
-          </div>
-        )}
         {[displayed, candidate].map((pdf) =>
           pdf ? (
             <div
@@ -429,7 +430,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
                     renderTextLayer={false}
                     loading=""
                     error=""
-                    className="flex justify-center !bg-transparent py-8 [&>canvas]:rounded-app-small [&>canvas]:shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_8px_24px_rgba(0,0,0,0.18)]"
+                    className="flex justify-center !bg-transparent pb-[4.5rem] pt-[4.125rem] [&>canvas]:rounded-app-small [&>canvas]:shadow-[0_14px_36px_-14px_rgb(0_0_0/0.35)]"
                   />
                 )}
               </Document>
@@ -438,8 +439,8 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
         )}
         {!hasPdf && !candidate && !isBuilding && (
           <div className="flex h-full flex-col items-center justify-center gap-1 px-8 text-center">
-            <p className="text-sm font-medium text-white">No preview yet</p>
-            <p className="max-w-xs text-xs text-slate-400">
+            <p className="text-sm font-semibold text-white">No preview yet</p>
+            <p className="max-w-xs text-[0.8125rem] text-slate-400">
               Fill in your details to build your resume.
             </p>
           </div>
@@ -460,9 +461,9 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
           aria-live="polite"
           className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-xs rounded-app-card border border-app-border bg-app-surfaceElevated p-4 shadow-lg">
-            <p className="text-sm font-medium text-white">Hang tight!</p>
-            <p className="mt-1 text-xs text-slate-400">
+          <div className="w-full max-w-xs rounded-app-card bg-popover p-4 shadow-app-pop">
+            <p className="text-sm font-semibold text-white">Hang tight!</p>
+            <p className="mt-1 text-[0.8125rem] text-slate-400">
               We&apos;re downloading the preview engine. This only happens on
               your first visit.
             </p>
@@ -470,7 +471,7 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
               <div className="h-1 flex-1 overflow-hidden rounded-full bg-app-control">
                 <div
                   className={clsx(
-                    'h-full bg-slate-300 transition-[width]',
+                    'h-full rounded-full bg-white transition-[width]',
                     !download.total && 'animate-pulse'
                   )}
                   style={{ width: `${downloadPercent ?? 100}%` }}
@@ -486,5 +487,16 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
         </div>
       )}
     </output>
+  )
+}
+
+function ToolButton(props: ComponentProps<typeof Button>) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-9 sm:size-[1.875rem]"
+      {...props}
+    />
   )
 }

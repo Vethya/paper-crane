@@ -26,13 +26,13 @@ export function FormSkeleton() {
       role="status"
       aria-label="Loading resume"
       aria-busy="true"
-      className="space-y-6 p-6"
+      className="space-y-4 px-[1.375rem] py-6"
     >
-      <Skeleton className="h-6 w-36" />
+      <Skeleton className="h-7 w-36" />
       {Array.from({ length: 4 }, (_, index) => (
         <div key={index} className="space-y-2">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-11 w-full sm:h-[2.375rem]" />
         </div>
       ))}
       <span className="sr-only">Loading resume</span>
@@ -46,10 +46,9 @@ export function PreviewSkeleton() {
       role="status"
       aria-label="Loading preview"
       aria-busy="true"
-      className="flex w-full flex-col items-center gap-6 p-6"
+      className="flex w-full justify-center bg-app-control px-6 pt-[4.125rem] dark:bg-app-surface"
     >
-      <Skeleton className="h-5 w-24 self-start" />
-      <Skeleton className="aspect-[210/297] w-full max-w-sm" />
+      <Skeleton className="aspect-[8.5/11] w-full self-start rounded-app-small bg-app-surface dark:bg-app-control" />
       <span className="sr-only">Loading preview</span>
     </div>
   )
