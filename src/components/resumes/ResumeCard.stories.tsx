@@ -33,6 +33,31 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 export const Tagged: Story = { args: { tags: ['Frontend', 'Remote'] } }
+export const ManyTags: Story = {
+  args: {
+    tags: ['Frontend', 'Remote', 'Enterprise software', 'Senior', 'Startup'],
+    tagMap: {
+      Frontend: { _id: '1', name: 'Frontend', color: 'blue' },
+      Remote: { _id: '2', name: 'Remote', color: 'purple' },
+      Senior: { _id: '3', name: 'Senior', color: 'pink' }
+    }
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 280 }}>
+        <Story />
+      </div>
+    )
+  ],
+  play: async ({ canvas, userEvent }) => {
+    // The strip is decoration. The link itself names every tag.
+    await expect(
+      canvas.getByRole('link', { name: /Senior, Startup$/ })
+    ).toBeVisible()
+    await userEvent.hover(canvas.getByRole('article'))
+    await expect(canvas.getByText('+2')).toBeInTheDocument()
+  }
+}
 export const LongTitle: Story = {
   args: {
     title:
@@ -64,7 +89,7 @@ export const LongUnbrokenTitle: Story = {
     )
   ],
   play: async ({ canvas }) => {
-    const card = canvas.getByRole('link')
+    const card = canvas.getByRole('article')
     await expectInside(
       [
         canvas.getByText(UNBROKEN),
