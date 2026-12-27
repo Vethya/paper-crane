@@ -63,7 +63,7 @@ export function ApproveScreen({ clientId, redirectUri, scope }: Props) {
       description="It is asking for access to your account"
     >
       {user && (
-        <div className="mt-6 flex items-center gap-3 rounded-app-card border border-app-border px-3 py-2.5">
+        <div className="mt-6 flex items-center gap-3 rounded-app-button bg-app-surfaceElevated px-3 py-2.5">
           <UserAvatar user={user} />
           <div className="min-w-0 text-sm">
             <p className="truncate font-medium text-white">
@@ -93,7 +93,7 @@ export function ApproveScreen({ clientId, redirectUri, scope }: Props) {
       </ul>
 
       {!app && (
-        <p className="mt-5 rounded-app-card border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-xs text-white">
+        <p className="mt-5 rounded-app-button bg-amber-500/15 px-3 py-2.5 text-xs text-white">
           We do not know this app, and it chose its own name. Only allow it if
           you trust the address below.
         </p>

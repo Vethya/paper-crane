@@ -82,23 +82,15 @@ export function ResumeFileDrop({ onFile }: { onFile: (file: File) => void }) {
           transition={{ duration: 0.15 }}
         >
           <motion.div
-            className="flex h-full max-h-[32rem] w-full max-w-5xl flex-col items-center justify-center gap-3 rounded-app-panel border-2 border-dashed border-app-borderStrong bg-app-surface/80 px-6 text-center"
+            className="flex h-full max-h-[32rem] w-full max-w-5xl flex-col items-center justify-center gap-3 rounded-app-panel bg-popover px-6 shadow-app-pop ring-2 ring-inset ring-ring text-center"
             initial={reduceMotion ? false : { scale: 0.96, y: 8 }}
             animate={{ scale: 1, y: 0 }}
             exit={reduceMotion ? undefined : { scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+            transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           >
-            <motion.span
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-app-control text-white"
-              animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
-              transition={{
-                duration: 1.2,
-                repeat: Infinity,
-                ease: 'easeInOut'
-              }}
-            >
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-app-control text-white">
               <UploadIcon size={24} />
-            </motion.span>
+            </span>
             <p className="text-lg font-semibold text-white">
               Drop to import your resume
             </p>
