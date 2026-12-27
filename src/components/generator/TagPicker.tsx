@@ -5,11 +5,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { tagsQuery, type TagItem } from '@/lib/queries'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSearchParams } from 'next/navigation'
-import { useAtom } from 'jotai'
+import { useAtom, useAtomValue } from 'jotai'
 import { PlusIcon, TagIcon } from '@/components/ui/icons'
+import { loadedResumeIdAtom } from '@/atoms/resume'
 import { resumeTagsAtom } from '@/atoms/resumeTags'
 import { TagEditor } from './TagEditor'
 import { TagOption } from './TagOption'
@@ -35,6 +37,9 @@ export function TagPicker() {
   openResume.current = resumeId
 
   const [resumeTags, setResumeTags] = useAtom(resumeTagsAtom)
+  // Until the resume loads, resumeTags is empty or holds the tags of the resume
+  // opened before it. A save would replace the real tags with that list.
+  const loaded = useAtomValue(loadedResumeIdAtom) === resumeId
   const account = useQueryAccount()
   const tagRequest = useQuery(tagsQuery(account))
   const allTags = tagRequest.data ?? []
@@ -46,23 +51,40 @@ export function TagPicker() {
     name?: string
   } | null>(null)
   const [locked, setLocked] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  const [discardOpen, setDiscardOpen] = useState(false)
+  // Where to go once the user agrees to discard.
+  const destination = useRef<'list' | 'closed'>('closed')
+  const discarded = useRef(false)
 
   const triggerRef = useRef<HTMLButtonElement>(null)
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [activeTagId, setActiveTagId] = useState<string | null>(null)
   const dropdownId = useId()
   const containerRef = useRef<HTMLDivElement>(null)
-  const closeHandler = useCallback(() => {
-    if (!locked) setOpen(false)
-  }, [locked])
+  const go = useCallback((to: 'list' | 'closed') => {
+    if (to === 'list') setEditor(null)
+    else setOpen(false)
+  }, [])
+  // Every way out of the popup, except saving or deleting a tag.
+  const leave = useCallback(
+    (to: 'list' | 'closed') => {
+      if (locked || discardOpen) return
+      if (!dirty) return go(to)
+      destination.current = to
+      setDiscardOpen(true)
+    },
+    [locked, discardOpen, dirty, go]
+  )
+  const closeHandler = useCallback(() => leave('closed'), [leave])
   useOnClickOutside(containerRef, closeHandler)
 
-  // Tags change only through this picker, so every update is a real change.
-  // The empty baseline never matches a serialized tag list.
   const saverRef = useResumeSaver(resumeId, saveTags, '')
 
+  // Renaming or deleting a tag also changes the saved list on the server, so
+  // the saver cannot tell which list is already saved. Always send the latest.
   function scheduleSaveTags(tags: string[]) {
-    saverRef.current?.update(JSON.stringify(tags))
+    saverRef.current?.overwrite(JSON.stringify(tags))
   }
 
   const filtered = allTags.filter((t) =>
@@ -85,7 +107,7 @@ export function TagPicker() {
   }
 
   function toggleTag(tagName: string) {
-    if (!resumeId) return
+    if (!loaded) return
     const newTags = resumeTags.includes(tagName)
       ? resumeTags.filter((t) => t !== tagName)
       : [...resumeTags, tagName]
@@ -103,18 +125,15 @@ export function TagPicker() {
     setSearch('')
   }
 
-  function handleTagUpdated(tag: TagItem) {
-    const old = allTags.find((t) => t._id === tag._id)
-    if (old && old.name !== tag.name) {
-      setResumeTags((prev) => prev.map((n) => (n === old.name ? tag.name : n)))
-    }
-  }
-
-  function handleTagDeleted(tagId: string) {
-    const deleted = allTags.find((t) => t._id === tagId)
-    if (deleted) {
-      setResumeTags((prev) => prev.filter((n) => n !== deleted.name))
-    }
+  // An earlier save may still hold the old name, so send the new list after it.
+  function replaceTag(tagId: string, name?: string) {
+    const old = allTags.find((t) => t._id === tagId)?.name
+    if (!old || old === name) return
+    const replace = (names: string[]) =>
+      names.flatMap((n) => (n === old ? (name ?? []) : n))
+    setResumeTags(replace)
+    if (openResume.current === resumeId && resumeTags.includes(old))
+      scheduleSaveTags(replace(resumeTags))
   }
 
   function handleEscape(event: KeyboardEvent<HTMLElement>) {
@@ -123,18 +142,20 @@ export function TagPicker() {
     if (event.key === 'Escape' && inside && !locked) {
       event.preventDefault()
       event.stopPropagation()
-      setOpen(false)
-      triggerRef.current?.focus()
+      leave('closed')
+      if (!dirty) triggerRef.current?.focus()
     }
   }
 
-  const attachedTags = allTags.filter((t) => resumeTags.includes(t.name))
+  const attachedTags = loaded
+    ? allTags.filter((t) => resumeTags.includes(t.name))
+    : []
 
   return (
     // On phones the popup is as wide as the header, so it hangs from that.
     <div ref={containerRef} className="sm:relative">
       <button
-        disabled={!account}
+        disabled={!account || !loaded}
         ref={triggerRef}
         type="button"
         aria-haspopup="dialog"
@@ -146,13 +167,13 @@ export function TagPicker() {
             : 'Tags'
         }
         onClick={() => {
-          if (locked) return
-          setOpen((o) => !o)
+          if (open) return leave('closed')
+          setOpen(true)
           setEditor(null)
           setSearch('')
           setActiveTagId(null)
         }}
-        className="flex h-10 items-center gap-[7px] rounded-full px-2.5 text-slate-400 transition-colors duration-200 hover:bg-app-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-app-control sm:h-8"
+        className="flex h-10 items-center gap-[7px] rounded-full px-2.5 text-slate-400 transition-colors duration-200 hover:bg-app-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45 aria-expanded:bg-app-control sm:h-8"
       >
         {attachedTags.length === 0 && <TagIcon size={17} />}
         {attachedTags.slice(0, MAX_DOTS).map((tag) => (
@@ -183,11 +204,13 @@ export function TagPicker() {
             <TagEditor
               tag={editor.tag}
               initialName={editor.name}
-              onBack={() => setEditor(null)}
+              onBack={() => go('list')}
+              onCancel={() => leave('list')}
               onLockChange={setLocked}
+              onDirtyChange={setDirty}
               onCreated={handleTagCreated}
-              onUpdated={handleTagUpdated}
-              onDeleted={handleTagDeleted}
+              onUpdated={(tag) => replaceTag(tag._id, tag.name)}
+              onDeleted={(tagId) => replaceTag(tagId)}
             />
           ) : (
             <>
@@ -289,6 +312,25 @@ export function TagPicker() {
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title="Discard your changes?"
+        description="This tag’s new name or color will be lost."
+        confirmLabel="Discard"
+        onConfirm={() => {
+          discarded.current = true
+          setDiscardOpen(false)
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!discarded.current) return
+          discarded.current = false
+          event.preventDefault()
+          go(destination.current)
+          if (destination.current === 'closed') triggerRef.current?.focus()
+        }}
+      />
     </div>
   )
 }
