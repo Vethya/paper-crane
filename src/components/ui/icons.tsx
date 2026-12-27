@@ -21,9 +21,13 @@ import { Circle } from '@phosphor-icons/react/dist/csr/Circle'
 import { CircleNotch } from '@phosphor-icons/react/dist/csr/CircleNotch'
 import { ClipboardText } from '@phosphor-icons/react/dist/csr/ClipboardText'
 import { ClockCounterClockwise } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise'
+import { CloudCheck } from '@phosphor-icons/react/dist/csr/CloudCheck'
+import { Code } from '@phosphor-icons/react/dist/csr/Code'
+import { Cursor } from '@phosphor-icons/react/dist/csr/Cursor'
 import { DotsSixVertical } from '@phosphor-icons/react/dist/csr/DotsSixVertical'
 import { DotsThreeVertical } from '@phosphor-icons/react/dist/csr/DotsThreeVertical'
 import { DownloadSimple } from '@phosphor-icons/react/dist/csr/DownloadSimple'
+import { FileArrowDown } from '@phosphor-icons/react/dist/csr/FileArrowDown'
 import { FileText } from '@phosphor-icons/react/dist/csr/FileText'
 import { Folder } from '@phosphor-icons/react/dist/csr/Folder'
 import { GraduationCap } from '@phosphor-icons/react/dist/csr/GraduationCap'
@@ -72,11 +76,14 @@ export type AppIcon = ReturnType<typeof icon>
 
 export const CameraIcon = icon(Camera)
 export const ChatIcon = icon(ChatCircle)
+export const CloudCheckIcon = icon(CloudCheck)
+export const CodeIcon = icon(Code)
 export const ComponentsIcon = icon(SquaresFour)
 export const DownloadIcon = icon(DownloadSimple)
 export const EditIcon = icon(PencilSimple)
 export const ExternalLinkIcon = icon(ArrowSquareOut)
 export const FeedbackIcon = icon(ClipboardText)
+export const FileDownloadIcon = icon(FileArrowDown)
 export const FileIcon = icon(FileText)
 export const HistoryIcon = icon(ClockCounterClockwise)
 export const InfoIcon = icon(Info)
@@ -116,6 +123,7 @@ export const ChevronLeftIcon = icon(CaretLeft, 'bold')
 export const ChevronRightIcon = icon(CaretRight, 'bold')
 export const ChevronUpIcon = icon(CaretUp, 'bold')
 export const CloseIcon = icon(X, 'bold')
+export const CursorIcon = icon(Cursor, 'fill')
 export const DotIcon = icon(Circle, 'fill')
 export const GripIcon = icon(DotsSixVertical, 'bold')
 export const MoreIcon = icon(DotsThreeVertical, 'bold')

@@ -1,198 +1,86 @@
-'use client'
-
-import type { CSSProperties, ChangeEvent, MouseEvent, ReactNode } from 'react'
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import type { ReactNode } from 'react'
 import Image from 'next/image'
-import { ArrowRightIcon, StarIcon, UploadIcon } from '@/components/ui/icons'
-import { z } from 'zod'
+import Link from 'next/link'
 import { Logo } from '@/components/core/Logo'
-import { formatStarCount, GITHUB_REPO_URL } from '@/lib/github'
+import { Button } from '@/components/ui/button'
 import {
-  atsExtractedText,
-  navItems,
-  howItWorksSteps,
-  templatePreviews
-} from './landingData'
+  CloudCheckIcon,
+  CodeIcon,
+  FileDownloadIcon,
+  StarIcon,
+  type AppIcon
+} from '@/components/ui/icons'
+import { formatStarCount, GITHUB_REPO_URL } from '@/lib/github'
+import { cn } from '@/lib/utils'
+import { LazyComponentsDemo } from './LazyComponentsDemo'
+import { LandingNav } from './LandingNav'
+import { atsExtractedText, designs } from './landingData'
+import styles from './landing.module.css'
+import { StartActions } from './StartActions'
+import { ThemedImage } from './ThemedImage'
 
-const lightLandingVars = {
-  '--app-foreground': '24 24 27'
-} as CSSProperties
-
-const resumeImportSchema = z
-  .object({
-    basics: z.object({}).passthrough().optional(),
-    work: z.array(z.object({}).passthrough()).optional(),
-    education: z.array(z.object({}).passthrough()).optional(),
-    awards: z.array(z.object({}).passthrough()).optional(),
-    skills: z.array(z.object({}).passthrough()).optional(),
-    projects: z.array(z.object({}).passthrough()).optional(),
-    headings: z.record(z.string(), z.string()).optional(),
-    sections: z
-      .array(
-        z.enum(['profile', 'education', 'work', 'skills', 'projects', 'awards'])
-      )
-      .optional(),
-    selectedTemplate: z.number().optional()
-  })
-  .passthrough()
-  .refine(
-    (resume) =>
-      [
-        'basics',
-        'work',
-        'education',
-        'awards',
-        'skills',
-        'projects',
-        'headings',
-        'sections',
-        'selectedTemplate'
-      ].some((key) => key in resume),
-    'Resume JSON must include at least one supported resume field.'
-  )
-
-function handleLandingNavClick(
-  event: MouseEvent<HTMLAnchorElement>,
-  href: string
-) {
-  if (!href.startsWith('#')) {
-    return
-  }
-
-  const target = document.querySelector(href)
-  if (!(target instanceof HTMLElement)) {
-    return
-  }
-
-  event.preventDefault()
-
-  window.history.pushState(null, '', href)
-  target.scrollIntoView({
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'auto'
-      : 'smooth',
-    block: 'start'
-  })
-}
+const gutter = 'px-[max(1.25rem,4.4vw)]'
+const wrap = cn('mx-auto max-w-[97.5rem]', gutter)
+const band = 'py-[clamp(4.5rem,9vw,9.375rem)]'
+const card =
+  'flex min-w-0 flex-col overflow-hidden rounded-[clamp(1.5rem,2.4vw,2.25rem)] bg-app-surface'
+const cardGap = 'gap-[clamp(0.75rem,1.4vw,1.375rem)]'
+const focusRing =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring'
+const plainLink = cn(
+  'rounded-app-small text-slate-400 transition-colors hover:text-white',
+  focusRing
+)
 
 export function LandingPage({ githubStars }: { githubStars: number | null }) {
-  const router = useRouter()
-  const [hasSession, setHasSession] = useState(false)
-  const [importError, setImportError] = useState<string | null>(null)
-
-  useEffect(() => {
-    setHasSession(!!localStorage.getItem('jsonResume'))
-  }, [])
-
-  const startNewSession = () => {
-    window.localStorage.removeItem('jsonResume')
-    router.push('/generator')
-  }
-
-  const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) {
-      return
-    }
-
-    const reader = new FileReader()
-    reader.addEventListener('load', (event) => {
-      try {
-        const jsonResume = resumeImportSchema.parse(
-          JSON.parse(event.target?.result as string)
-        )
-        localStorage.setItem('jsonResume', JSON.stringify(jsonResume))
-        setImportError(null)
-        router.push('/generator')
-      } catch {
-        setImportError(
-          'Upload a valid JSON Resume file with resume fields such as basics, work, education, skills, projects, or awards.'
-        )
-      } finally {
-        e.target.value = ''
-      }
-    })
-    reader.addEventListener('error', () => {
-      setImportError('Unable to read that file. Please try another JSON file.')
-      e.target.value = ''
-    })
-
-    reader.readAsText(file)
-  }
-
   return (
-    <div
-      className="min-h-screen bg-[#fafaf8] text-[#18181b]"
-      style={lightLandingVars}
-    >
-      <LandingHeader
-        githubStars={githubStars}
-        onStartNewSession={startNewSession}
-      />
-
+    <div className="overflow-x-clip bg-app-background text-base text-white">
+      <div className={styles.hero}>
+        <LandingHeader githubStars={githubStars} />
+        <Hero />
+      </div>
       <main>
-        <HeroSection
-          hasSession={hasSession}
-          importError={importError}
-          onFileUpload={handleFileUpload}
-          onStartNewSession={startNewSession}
-        />
-        <HowItWorksSection />
-        <AtsSection />
-        <TemplatesSection />
-        <FinalCtaSection
-          importError={importError}
-          onFileUpload={handleFileUpload}
-          onStartNewSession={startNewSession}
-        />
+        <HowItWorks />
+        <AiEditing />
+        <Components />
+        <HiringFilters />
+        <Designs />
+        <OrderAndLibrary />
+        <Facts />
+        <section className={cn(wrap, 'pb-[clamp(4.5rem,9vw,9.375rem)]')}>
+          <h2 className="mb-[1.875rem] max-w-[11em] text-[clamp(2.5rem,5.7vw,5.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] [text-wrap:balance]">
+            Ready to make yours? It&apos;s free.
+          </h2>
+          <div className="flex flex-wrap gap-2.5">
+            <StartActions />
+          </div>
+        </section>
       </main>
-
       <LandingFooter />
     </div>
   )
 }
 
-function LandingHeader({
-  githubStars,
-  onStartNewSession
-}: {
-  githubStars: number | null
-  onStartNewSession: () => void
-}) {
+function LandingHeader({ githubStars }: { githubStars: number | null }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#e4e4e0] bg-[#fafaf8]/95 backdrop-blur">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
-        <Link href="/" aria-label="Paper Crane home" className="flex-none">
-          <Logo scale={0.85} />
+    <header className={cn(wrap, 'relative z-10')}>
+      <nav
+        aria-label="Main"
+        className="flex h-16 items-center gap-2 text-sm font-medium sm:gap-4 md:h-[4.5rem] lg:gap-[1.625rem]"
+      >
+        <Link
+          href="/"
+          aria-label="Paper Crane home"
+          className={cn('mr-auto rounded-app-small', focusRing)}
+        >
+          <Logo scale={0.875} className="max-sm:!text-lg" />
         </Link>
-
-        <div className="hidden items-center gap-7 text-sm text-[#71717a] lg:flex">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={(event) => handleLandingNavClick(event, item.href)}
-              className="whitespace-nowrap transition hover:text-[#18181b]"
-            >
-              {item.label}
-            </a>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <GithubBadge stars={githubStars} />
-          <Link
-            href="/login"
-            className="hidden whitespace-nowrap rounded-app-button px-3 py-2 text-sm font-medium text-[#52525b] transition hover:text-[#18181b] lg:inline-flex"
-          >
-            Sign in
-          </Link>
-          <LandingPrimaryButton onClick={onStartNewSession} compact>
-            Make my resume
-          </LandingPrimaryButton>
-        </div>
+        <LandingNav className={cn(plainLink, 'hidden lg:inline')} />
+        <GithubBadge stars={githubStars} />
+        <Link href="/login" className={cn(plainLink, 'hidden sm:inline')}>
+          Sign in
+        </Link>
+        <StartActions compact />
       </nav>
     </header>
   )
@@ -203,21 +91,22 @@ function GithubBadge({ stars }: { stars: number | null }) {
     stars === null ? '' : `, ${stars} ${stars === 1 ? 'star' : 'stars'}`
 
   return (
-    <a
-      href={GITHUB_REPO_URL}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={`Paper Crane on GitHub${starLabel}`}
-      className="inline-flex h-10 items-center gap-2 rounded-app-button border border-[#e4e4e0] px-3 text-sm font-medium text-[#18181b] transition hover:border-[#a1a1aa]"
-    >
-      <GithubMark />
-      {stars !== null && (
-        <span className="inline-flex items-center gap-1 tabular-nums">
-          <StarIcon size={13} aria-hidden="true" />
-          {formatStarCount(stars)}
-        </span>
-      )}
-    </a>
+    <Button asChild variant="secondary">
+      <a
+        href={GITHUB_REPO_URL}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Paper Crane on GitHub${starLabel}`}
+      >
+        <GithubMark />
+        {stars !== null && (
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <StarIcon className="!size-[0.8125rem]" />
+            {formatStarCount(stars)}
+          </span>
+        )}
+      </a>
+    </Button>
   )
 }
 
@@ -235,311 +124,459 @@ function GithubMark() {
   )
 }
 
-function HeroSection({
-  hasSession,
-  importError,
-  onFileUpload,
-  onStartNewSession
-}: {
-  hasSession: boolean
-  importError: string | null
-  onFileUpload: (e: ChangeEvent<HTMLInputElement>) => void
-  onStartNewSession: () => void
-}) {
-  return (
-    <section className="border-b border-[#e4e4e0]">
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-8 lg:pt-24">
-        <h1 className="max-w-4xl [text-wrap:balance] text-5xl font-medium leading-[1.04] tracking-[-0.03em] text-[#18181b] sm:text-6xl lg:text-7xl">
-          Beautiful resumes that get past the hiring filters.
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-[#71717a]">
-          Fill in your details, pick a design, and download a polished PDF. No
-          design skills needed.
-        </p>
-
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <LandingPrimaryButton onClick={onStartNewSession}>
-            Make my resume
-          </LandingPrimaryButton>
-          <ImportButton inputId="import-json" />
-          {hasSession && (
-            <SecondaryLink href="/generator">Continue session</SecondaryLink>
-          )}
-        </div>
-
-        <FileInput id="import-json" onChange={onFileUpload} />
-        {importError && <ImportErrorMessage>{importError}</ImportErrorMessage>}
-
-        <Screenshot
-          src="/landing/hero-builder.png"
-          alt="The Paper Crane builder with the form beside a rendered PDF preview"
-          width={1600}
-          height={1000}
-          className="mt-14"
-          priority
-        />
-      </div>
-    </section>
-  )
-}
-
-function HowItWorksSection() {
-  return (
-    <section
-      id="how-it-works"
-      className="scroll-mt-16 border-b border-[#e4e4e0]"
-    >
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-8">
-        <SectionTitle>How it works</SectionTitle>
-        <ol className="mt-10 grid gap-8 md:grid-cols-3">
-          {howItWorksSteps.map((step, index) => (
-            <li key={step.title} className="border-t border-[#18181b] pt-5">
-              <span className="text-sm font-medium tabular-nums text-[#71717a]">
-                {index + 1}
-              </span>
-              <h3 className="mt-3 text-xl font-medium text-[#18181b]">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-[#71717a]">
-                {step.description}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  )
-}
-
-function AtsSection() {
-  return (
-    <section id="ats" className="scroll-mt-16 border-b border-[#e4e4e0]">
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-8">
-        <SectionTitle>
-          Designed for recruiters. Readable by software.
-        </SectionTitle>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-[#71717a]">
-          Many companies use software to scan resumes before a person sees them.
-          Here&apos;s your resume as a recruiter sees it, and as that software
-          reads it.
-        </p>
-
-        <div className="mt-10 grid gap-6 lg:grid-cols-[0.75fr_1.25fr]">
-          <figure className="min-w-0">
-            <figcaption className="mb-3 text-sm font-medium text-[#18181b]">
-              What a recruiter sees
-            </figcaption>
-            <Image
-              src="/landing/ats-resume.png"
-              alt="A one-page resume for a fictional software engineer"
-              width={1241}
-              height={1754}
-              sizes="(min-width: 1024px) 408px, 100vw"
-              className="h-full w-full border border-[#e4e4e0] bg-[#ffffff] object-contain object-top"
-            />
-          </figure>
-          <figure className="min-w-0">
-            <figcaption className="mb-3 text-sm font-medium text-[#18181b]">
-              What the software reads
-            </figcaption>
-            <pre className="overflow-x-auto border border-[#e4e4e0] bg-[#f4f4f1] p-5 font-mono text-[11px] leading-5 text-[#27272a]">
-              {atsExtractedText}
-            </pre>
-            <p className="mt-4 text-sm leading-6 text-[#71717a]">
-              A real example from this resume. Every company&apos;s software is
-              different, so results can vary.
-            </p>
-          </figure>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function TemplatesSection() {
-  return (
-    <section id="templates" className="scroll-mt-16 border-b border-[#e4e4e0]">
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-8">
-        <SectionTitle>Fourteen professional designs</SectionTitle>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-[#71717a]">
-          Pick one you like. You can switch anytime without retyping anything.
-        </p>
-
-        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
-          {templatePreviews.map((template) => (
-            <Image
-              key={template.id}
-              src={template.src}
-              alt={`Resume design ${template.id}`}
-              width={1700}
-              height={2200}
-              sizes="(min-width: 1024px) 350px, 50vw"
-              className="h-full w-full border border-[#e4e4e0] bg-[#ffffff] object-contain object-top"
-            />
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function FinalCtaSection({
-  importError,
-  onFileUpload,
-  onStartNewSession
-}: {
-  importError: string | null
-  onFileUpload: (e: ChangeEvent<HTMLInputElement>) => void
-  onStartNewSession: () => void
-}) {
+function Hero() {
   return (
     <section>
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-8">
-        <h2 className="max-w-3xl text-4xl font-medium leading-[1.1] tracking-[-0.03em] text-[#18181b] sm:text-5xl">
-          Ready to make yours? It&apos;s free.
-        </h2>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <LandingPrimaryButton onClick={onStartNewSession}>
-            Make my resume
-          </LandingPrimaryButton>
-          <ImportButton inputId="import-json-bottom" />
-          <FileInput id="import-json-bottom" onChange={onFileUpload} />
+      <div
+        className={cn(wrap, 'relative z-[2] pt-[clamp(1.5rem,2.9vw,3.25rem)]')}
+      >
+        <h1 className="max-w-[12.6em] text-[clamp(2.625rem,5.7vw,5.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] [text-wrap:balance]">
+          Beautiful resumes that get past the hiring filters.
+        </h1>
+        <Lead className="mb-[1.125rem] mt-[1.375rem] md:mb-6">
+          Fill in your details or let AI help you write them. Pick a design and
+          download a polished PDF.
+        </Lead>
+        <div className="flex flex-wrap gap-2.5">
+          <StartActions />
         </div>
-        {importError && <ImportErrorMessage>{importError}</ImportErrorMessage>}
+      </div>
+      <div className={styles.stage} aria-hidden="true">
+        <div className={styles.plane}>
+          <ThemedImage
+            name="screen"
+            alt=""
+            width={4320}
+            height={2700}
+            sizes="(max-width: 767px) 215vw, 130vw"
+            priority
+          />
+          <ThemedImage
+            name="screen-blur"
+            alt=""
+            width={960}
+            height={600}
+            sizes="960px"
+            priority
+            className={styles.far}
+          />
+        </div>
       </div>
     </section>
+  )
+}
+
+function HowItWorks() {
+  return (
+    <section id="how-it-works" className={cn(wrap, band)}>
+      <SectionHead title="How it works" />
+      <ol className={cn('grid md:grid-cols-3', cardGap)}>
+        <Step
+          title="1. Fill in your details"
+          text="Add your work history, education, skills, and more. Your resume updates on screen while you type."
+        >
+          <ThemedImage
+            name="form"
+            alt="A job in the Paper Crane form"
+            width={1320}
+            height={1000}
+            sizes="(max-width: 767px) 100vw, 33vw"
+            className="w-full"
+          />
+        </Step>
+        <Step
+          title="2. Improve it with AI"
+          text="Ask AI to write, shorten, or tailor any part of it. You can skip this step."
+        >
+          <p className="mb-3.5 ml-auto mr-[7%] mt-[clamp(1.125rem,1.8vw,1.75rem)] w-fit max-w-[86%] rounded-[1.25rem] bg-white px-4 py-[0.6875rem] text-[0.9375rem] text-app-background">
+            Shorten my dashboard bullet.
+          </p>
+          <ThemedImage
+            name="bullet"
+            alt="The shorter bullet in the Paper Crane form"
+            width={1486}
+            height={430}
+            sizes="(max-width: 767px) 100vw, 33vw"
+            className="w-full px-[3%] max-md:pb-[1.375rem]"
+          />
+        </Step>
+        <Step title="3. Download it" text="Get a PDF that’s ready to send.">
+          <ThemedImage
+            name="preview"
+            alt="The Paper Crane preview, with zoom, print and download buttons above the resume"
+            width={1200}
+            height={912}
+            sizes="(max-width: 767px) 100vw, 33vw"
+            className="w-full"
+          />
+        </Step>
+      </ol>
+    </section>
+  )
+}
+
+function Step({
+  title,
+  text,
+  children
+}: {
+  title: string
+  text: string
+  children: ReactNode
+}) {
+  return (
+    <li className={card}>
+      <div className="p-[clamp(1.375rem,2.3vw,2.25rem)]">
+        <h3 className="mb-2 text-[clamp(1.3125rem,1.8vw,1.75rem)] font-semibold leading-tight tracking-[-0.02em]">
+          {title}
+        </h3>
+        <p className="text-slate-400">{text}</p>
+      </div>
+      <div className="mt-auto max-h-[clamp(14rem,58vw,27rem)] overflow-hidden bg-app-surfaceElevated md:h-[clamp(14.375rem,20vw,20rem)]">
+        {children}
+      </div>
+    </li>
+  )
+}
+
+function AiEditing() {
+  return (
+    <section
+      id="ai"
+      className={cn(
+        wrap,
+        'grid scroll-mt-20 items-center gap-x-[7vw] gap-y-[1.625rem] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]'
+      )}
+    >
+      <div>
+        <Title className="mb-[1.125rem]">Edit your resume by asking.</Title>
+        <Lead>
+          Tell AI what to change, and your resume updates. Changes save right
+          away, so read it over before you send it.
+        </Lead>
+        <p className="mt-[1.375rem] text-[0.9375rem] text-slate-400">
+          Works with Claude today. Sign in, then connect it from your profile
+          menu.
+        </p>
+      </div>
+      <figure className="grid gap-2.5">
+        <p className="ml-auto max-w-[88%] rounded-app-card bg-white px-[1.125rem] py-3.5 text-app-background">
+          Add PostgreSQL to my engineering skills and shorten my dashboard
+          bullet.
+        </p>
+        <p className="mr-auto max-w-[88%] rounded-app-card bg-app-surface px-[1.125rem] py-3.5">
+          Done. I added PostgreSQL and shortened the bullet to “Shipped a
+          dashboard used by 400 analysts.”
+        </p>
+        <div className="relative aspect-[350/230] overflow-hidden rounded-app-card ring-1 ring-app-border md:aspect-auto md:h-[clamp(16.25rem,24vw,23.75rem)]">
+          <div className="absolute left-[-10%] top-0 w-[132%] -translate-y-[16%] md:left-[-6%] md:w-[112%] md:-translate-y-[3%]">
+            <Image
+              src="/landing/resume-after-ai.webp"
+              alt="The resume after the change, with the new bullet and skill highlighted"
+              width={1654}
+              height={1286}
+              sizes="(max-width: 767px) 132vw, 55vw"
+              className="w-full"
+            />
+            <Highlight className="left-[13.5%] top-[48.9%] w-[32.4%]" />
+            <Highlight className="left-[39.1%] top-[57.1%] w-[9.5%]" />
+          </div>
+        </div>
+        <figcaption className="text-[0.8125rem] text-slate-400">
+          Example conversation with sample data
+        </figcaption>
+      </figure>
+    </section>
+  )
+}
+
+function Highlight({ className }: { className: string }) {
+  return (
+    <span
+      className={cn(
+        'absolute h-[3%] rounded-[0.375rem] bg-yellow-300/60 mix-blend-multiply',
+        className
+      )}
+    />
+  )
+}
+
+function Components() {
+  return (
+    <section id="components" className={cn(wrap, band, 'pb-0')}>
+      <SectionHead title="Save it once. Use it in any resume.">
+        Save a job, school, skill, project, or award as a component. Then add it
+        to any resume without typing it again. Changing it in one resume
+        doesn&apos;t change the others.
+      </SectionHead>
+      <LazyComponentsDemo />
+    </section>
+  )
+}
+
+function HiringFilters() {
+  const figure = cn(card, 'p-[clamp(1.125rem,2vw,2rem)]')
+  const caption = 'mb-4 text-[1.0625rem] font-semibold'
+
+  return (
+    <section id="ats" className={cn(wrap, band)}>
+      <SectionHead title="Designed for recruiters. Readable by software.">
+        Many companies use software to scan resumes before a person sees them.
+        Here&apos;s a resume as a recruiter sees it, and as that software reads
+        it.
+      </SectionHead>
+      <div
+        className={cn(
+          'grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)]',
+          cardGap
+        )}
+      >
+        <figure className={figure}>
+          <figcaption className={caption}>What a recruiter sees</figcaption>
+          <Image
+            src="/landing/resume.webp"
+            alt="A one-page resume for a fictional software engineer"
+            width={1240}
+            height={1753}
+            sizes="(max-width: 767px) 100vw, 33vw"
+            className="aspect-[1654/1640] w-full rounded-app-inner object-cover object-top ring-1 ring-app-border"
+          />
+        </figure>
+        <figure className={figure}>
+          <figcaption className={caption}>What the software reads</figcaption>
+          <pre
+            tabIndex={0}
+            role="region"
+            aria-label="What the software reads"
+            className="flex-1 overflow-x-auto rounded-app-inner bg-app-surfaceElevated p-5 font-mono text-[0.6875rem] leading-[1.75] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:text-[clamp(0.59375rem,0.78vw,0.78125rem)]"
+          >
+            {atsExtractedText}
+          </pre>
+        </figure>
+      </div>
+      <p className="mt-4 text-sm text-slate-400">
+        A real example, made with the first design. Results can vary with the
+        design you pick and the software a company uses.
+      </p>
+    </section>
+  )
+}
+
+function Designs() {
+  return (
+    <section
+      id="designs"
+      className="scroll-mt-20 pb-[clamp(3.125rem,6vw,6.25rem)]"
+    >
+      <div className={wrap}>
+        <SectionHead title={`${designs.length} professional designs`}>
+          Pick one you like. You can switch anytime without retyping anything.
+        </SectionHead>
+      </div>
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={`The same resume in all ${designs.length} designs`}
+        className={cn(
+          gutter,
+          'flex snap-x snap-proximity scroll-px-[max(1.25rem,4.4vw)] gap-[1.125rem] overflow-x-auto pb-[2.125rem] pt-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+        )}
+      >
+        {designs.map(({ id, ...image }) => (
+          <Image
+            key={id}
+            {...image}
+            alt={`Design ${id}`}
+            sizes="385px"
+            className="h-[clamp(20.3125rem,32.5vw,30.9375rem)] w-auto max-w-none shrink-0 snap-start rounded-app-inner shadow-[0_18px_34px_-22px_rgb(0_0_0/0.5)] ring-1 ring-app-border"
+          />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function OrderAndLibrary() {
+  const text = 'p-[clamp(1.5rem,2.8vw,2.875rem)]'
+  const title = 'mb-3 text-[clamp(1.75rem,2.7vw,2.625rem)] leading-[1.04]'
+  const picture = 'mt-auto h-[clamp(18.75rem,31vw,29.375rem)] overflow-hidden'
+
+  return (
+    <section
+      className={cn(
+        wrap,
+        'grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]',
+        cardGap
+      )}
+    >
+      <div className={card}>
+        <div className={text}>
+          <Title className={title}>Put it in your order.</Title>
+          <Lead>
+            Move sections and entries up or down, and rename the headings.
+          </Lead>
+        </div>
+        <div
+          className={cn(
+            picture,
+            'bg-app-surfaceElevated pt-[clamp(1.25rem,2.4vw,2.25rem)]'
+          )}
+        >
+          <ThemedImage
+            name="order"
+            alt="The Section order window, with Work Experience, Skills, Projects, Education and Awards"
+            width={960}
+            height={1194}
+            sizes="340px"
+            className="mx-auto mt-1.5 w-[min(74%,21.25rem)] rounded-[9.6%/7.7%] shadow-app-pop"
+          />
+        </div>
+      </div>
+      <div className={card}>
+        <div className={text}>
+          <Title className={title}>Save more than one.</Title>
+          <Lead>
+            Sign in to keep a different resume for each kind of job. Find them
+            quickly with search and tags.
+          </Lead>
+        </div>
+        <div className={picture}>
+          <ThemedImage
+            name="list"
+            alt="Six saved resumes in Paper Crane, some with colored tags"
+            width={1548}
+            height={921}
+            sizes="(max-width: 767px) 190vw, 70vw"
+            className="ml-[clamp(1.5rem,2.8vw,2.875rem)] w-[190%] max-w-none rounded-tl-[1.25rem] ring-1 ring-app-border md:w-[128%]"
+          />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Facts() {
+  return (
+    <section
+      className={cn(
+        wrap,
+        band,
+        'grid gap-x-[5vw] gap-y-[1.625rem] md:grid-cols-3'
+      )}
+    >
+      <Fact icon={CloudCheckIcon} title="Saved to your account">
+        Sign in and your resumes are there on any device.
+      </Fact>
+      <Fact icon={CodeIcon} title="Free and open source">
+        Everything is free, and the code is on GitHub.
+      </Fact>
+      <Fact icon={FileDownloadIcon} title="Take it anywhere">
+        Download a PDF, the LaTeX source, or a JSON file you can import again.
+      </Fact>
+    </section>
+  )
+}
+
+function Fact({
+  icon: Icon,
+  title,
+  children
+}: {
+  icon: AppIcon
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <div>
+      <span className="mb-5 grid size-[3.75rem] place-items-center rounded-[1.25rem] bg-app-control">
+        <Icon size={32} />
+      </span>
+      <h2 className="mb-2 text-xl font-semibold leading-tight tracking-[-0.02em]">
+        {title}
+      </h2>
+      <p className="text-[0.9375rem] text-slate-400">{children}</p>
+    </div>
   )
 }
 
 function LandingFooter() {
   return (
-    <footer className="border-t border-[#e4e4e0]">
-      <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 py-8 text-sm text-[#71717a] sm:flex-row sm:px-8">
-        <span>© {new Date().getFullYear()} Paper Crane</span>
-        <div className="flex flex-wrap gap-5">
-          <Link href="/generator" className="transition hover:text-[#18181b]">
-            Resume builder
-          </Link>
-          <Link href="/resumes" className="transition hover:text-[#18181b]">
-            Resume library
-          </Link>
-          <Link href="/login" className="transition hover:text-[#18181b]">
-            Sign in
-          </Link>
-        </div>
-      </div>
+    <footer
+      className={cn(
+        wrap,
+        'flex flex-wrap gap-x-[1.625rem] gap-y-2.5 py-7 text-sm text-slate-400'
+      )}
+    >
+      <span className="mr-auto">© {new Date().getFullYear()} Paper Crane</span>
+      <Link href="/generator" className={plainLink}>
+        Resume builder
+      </Link>
+      <Link href="/resumes" className={plainLink}>
+        Resume library
+      </Link>
+      <a
+        href={GITHUB_REPO_URL}
+        target="_blank"
+        rel="noreferrer"
+        className={plainLink}
+      >
+        GitHub
+      </a>
+      <Link href="/login" className={plainLink}>
+        Sign in
+      </Link>
     </footer>
   )
 }
 
-function SectionTitle({ children }: { children: ReactNode }) {
+function SectionHead({
+  title,
+  children
+}: {
+  title: string
+  children?: ReactNode
+}) {
   return (
-    <h2 className="max-w-2xl text-3xl font-medium leading-[1.15] tracking-[-0.02em] text-[#18181b] sm:text-4xl">
+    <div className="mb-[clamp(1.875rem,4vw,3.75rem)] grid items-end gap-x-[4vw] gap-y-[1.625rem] md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <Title>{title}</Title>
+      {children && <Lead>{children}</Lead>}
+    </div>
+  )
+}
+
+function Title({
+  className,
+  children
+}: {
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <h2
+      className={cn(
+        'text-[clamp(2rem,3.7vw,3.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] [text-wrap:balance]',
+        className
+      )}
+    >
       {children}
     </h2>
   )
 }
 
-function Screenshot({
-  alt,
-  className = '',
-  height,
-  priority = false,
-  src,
-  width
+function Lead({
+  className,
+  children
 }: {
-  alt: string
   className?: string
-  height: number
-  priority?: boolean
-  src: string
-  width: number
-}) {
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      width={width}
-      height={height}
-      priority={priority}
-      sizes="(min-width: 1152px) 1088px, 100vw"
-      className={`h-auto w-full rounded-app-button border border-[#e4e4e0] bg-[#ffffff] ${className}`}
-    />
-  )
-}
-
-function LandingPrimaryButton({
-  children,
-  compact = false,
-  onClick
-}: {
   children: ReactNode
-  compact?: boolean
-  onClick: () => void
 }) {
   return (
-    <button
-      onClick={onClick}
-      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-app-button bg-[#18181b] text-sm font-medium text-[#fafaf8] transition hover:bg-[#3f3f46] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a1a1aa] ${
-        compact ? 'h-10 px-3' : 'h-12 px-6'
-      }`}
+    <p
+      className={cn(
+        'max-w-[27em] text-[clamp(1.0625rem,1.35vw,1.25rem)] leading-normal text-slate-400',
+        className
+      )}
     >
-      {children}
-      {!compact && <ArrowRightIcon size={17} aria-hidden="true" />}
-    </button>
-  )
-}
-
-function ImportButton({ inputId }: { inputId: string }) {
-  return (
-    <label
-      htmlFor={inputId}
-      className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-app-button border border-[#d4d4d0] px-6 text-sm font-medium text-[#18181b] transition hover:border-[#a1a1aa]"
-    >
-      <UploadIcon size={17} aria-hidden="true" />
-      Import JSON
-    </label>
-  )
-}
-
-function SecondaryLink({
-  children,
-  href
-}: {
-  children: ReactNode
-  href: string
-}) {
-  return (
-    <Link
-      href={href}
-      className="inline-flex h-12 items-center justify-center rounded-app-button border border-[#d4d4d0] px-6 text-sm font-medium text-[#18181b] transition hover:border-[#a1a1aa]"
-    >
-      {children}
-    </Link>
-  )
-}
-
-function FileInput({
-  id,
-  onChange
-}: {
-  id: string
-  onChange: (e: ChangeEvent<HTMLInputElement>) => void
-}) {
-  return (
-    <input
-      id={id}
-      type="file"
-      accept="application/json"
-      onChange={onChange}
-      className="hidden"
-    />
-  )
-}
-
-function ImportErrorMessage({ children }: { children: ReactNode }) {
-  return (
-    <p role="alert" className="mt-3 max-w-2xl text-sm leading-6 text-red-600">
       {children}
     </p>
   )
