@@ -3,6 +3,7 @@ import './globals.css'
 import { Geist } from 'next/font/google'
 import { cn } from '@/lib/utils'
 import { ThemeProvider } from '@/components/theme/ThemeProvider'
+import { themeScript } from '@/components/theme/themeScript'
 import { QueryProvider } from '@/components/providers/QueryProvider'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -24,6 +25,9 @@ export default function RootLayout({
       className={cn('dark font-sans', geist.variable)}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <ThemeProvider>
           <QueryProvider>{children}</QueryProvider>
