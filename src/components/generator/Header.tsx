@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Logo } from '../core/Logo'
 import { AccountMenu } from '../account/AccountMenu'
 import { authClient } from '@/db/auth-client'
@@ -15,10 +15,11 @@ import {
 } from '@/atoms/resume'
 import { Skeleton } from '@/components/ui/skeleton'
 import { agentPendingEditsAtom } from '@/atoms/agentEdits'
+import { saveStateAtom } from '@/atoms/saveState'
 import { TagPicker } from './TagPicker'
 import { SaveStatus } from './SaveStatus'
 import { useAutoSave } from '@/hooks/useAutoSave'
-import { usePatchResume } from '@/hooks/useResumeSaver'
+import { usePatchResume, useResumeSaver } from '@/hooks/useResumeSaver'
 import { cn } from '@/lib/utils'
 import { ChevronLeftIcon } from '@/components/ui/icons'
 import { Button } from '@/components/ui/button'
@@ -32,7 +33,8 @@ export function Header({ className }: HeaderProps) {
   const searchParams = useSearchParams()
   const resumeId = searchParams.get('id')
   const formData = useAtomValue(formDataAtom)
-  const saveState = useAutoSave(resumeId, formData)
+  useAutoSave(resumeId, formData)
+  const saveState = useAtomValue(saveStateAtom)
   const reviewing = useAtomValue(agentPendingEditsAtom).some(
     (e) => e.status === 'pending'
   )
@@ -83,6 +85,10 @@ export function Header({ className }: HeaderProps) {
   )
 }
 
+// The newest rename sent for each resume. A failed rename keeps retrying after
+// its editor closes, so it must not replace a name chosen later.
+const latestRename = new Map<string, number>()
+
 function ResumeTitle({ resumeId }: { resumeId: string }) {
   const loadedId = useAtomValue(loadedResumeIdAtom)
   const loadError = useAtomValue(resumeLoadErrorAtom)
@@ -90,33 +96,31 @@ function ResumeTitle({ resumeId }: { resumeId: string }) {
   const [title, setTitle] = useAtom(resumeTitleAtom)
   const [draft, setDraft] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const renameVersion = useRef(0)
-
-  useEffect(() => {
-    // Invalidate requests when this resume changes or its header unmounts.
-    return () => {
-      renameVersion.current += 1
-    }
-  }, [resumeId])
+  const saveTitle = useCallback(
+    async (id: string, title: string, revision: number) => {
+      if (revision < (latestRename.get(id) ?? 0)) return
+      latestRename.set(id, revision)
+      await patchResume(id, JSON.stringify({ title }))
+    },
+    [patchResume]
+  )
+  // Every rename is a real change, so the empty baseline never matches one.
+  const saverRef = useResumeSaver('title', resumeId, saveTitle, '')
 
   useEffect(() => {
     if (draft !== null) inputRef.current?.select()
   }, [draft !== null]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function commit() {
+  function commit() {
     const next = draft?.trim()
+    const saver = saverRef.current
     setDraft(null)
-    if (!next || next === title) return
-    const previous = title
-    const version = ++renameVersion.current
+    if (!next || !saver) return
+    // Confirming a name that is not saved yet tries again.
+    if (next === title && !saver.hasUnsavedChanges()) return
     setTitle(next)
-    const accepted = await patchResume(
-      resumeId,
-      JSON.stringify({ title: next })
-    ).catch(() => false)
-    if (!accepted && renameVersion.current === version) {
-      setTitle((current) => (current === next ? previous : current))
-    }
+    saver.overwrite(next)
+    void saver.flush()
   }
 
   if (loadedId !== resumeId)
