@@ -527,7 +527,7 @@ export function Form({
                     <Button
                       type="button"
                       size="sm"
-                      disabled={external.loading}
+                      loading={external.loading}
                       onClick={() => void external.loadLatest()}
                     >
                       Load latest

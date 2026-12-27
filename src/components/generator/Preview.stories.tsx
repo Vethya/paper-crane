@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { useHydrateAtoms } from 'jotai/utils'
 import { expect, mocked, screen, spyOn, waitFor } from 'storybook/test'
 import { resumePhotoAtom } from '@/atoms/resume'
+import { Toaster } from '@/components/ui/sonner'
 import { getEngineDownload } from '@/lib/latex'
 import { resume } from '@/stories/fixtures/resume'
 import { seeded } from '@/stories/seed'
@@ -71,6 +72,38 @@ export const SourceZipWithPhoto: Story = {
       await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
     } finally {
       save.mockRestore()
+      request.mockRestore()
+    }
+  }
+}
+
+// The menu closes on click, so a toast shows the wait and then the result.
+export const SourceZipFails: Story = {
+  render: () => (
+    <>
+      <Preview />
+      <Toaster />
+    </>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    let fail = () => {}
+    const request = spyOn(globalThis, 'fetch').mockImplementation(
+      () => new Promise((_, reject) => (fail = () => reject(new Error())))
+    )
+    try {
+      await userEvent.click(canvas.getByTitle('Download'))
+      await userEvent.click(
+        await screen.findByRole('menuitem', { name: /LaTeX source/ })
+      )
+      await screen.findByText('Preparing your ZIP')
+      fail()
+      await screen.findByText('Unable to download the LaTeX source.')
+      await waitFor(() =>
+        expect(screen.queryByText('Preparing your ZIP')).toBeNull()
+      )
+      // The accessibility check needs the closed menu.
+      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    } finally {
       request.mockRestore()
     }
   }

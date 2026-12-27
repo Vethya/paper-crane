@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { GoogleLogo } from '@/components/connect/GoogleLogo'
@@ -9,12 +9,16 @@ import { Logo } from '@/components/core/Logo'
 import { Button } from '@/components/ui/button'
 import { findAiApp } from '@/components/connect/apps'
 import { ConnectCard, ExpiredLink } from '@/components/connect/ConnectCard'
+import { toast } from '@/components/ui/sonner'
+import { usePageRestore } from '@/hooks/usePageRestore'
 import { urlHost } from '@/lib/mcpAuth'
 
 export default function LoginPage() {
   const router = useRouter()
   const { data: session, isPending } = authClient.useSession()
   const [expired, setExpired] = useState(false)
+  const [signingIn, setSigningIn] = useState(false)
+  usePageRestore(useCallback(() => setSigningIn(false), []))
 
   useEffect(() => {
     // During an MCP sign-in (signed OAuth query in the URL), stay here so the
@@ -28,12 +32,21 @@ export default function LoginPage() {
   if (isPending) return null
 
   async function handleGoogle() {
-    const { error } = await authClient.signIn.social({
-      provider: 'google',
-      callbackURL: '/resumes'
-    })
-    if (error && 'error' in error && error.error === 'invalid_signature')
-      setExpired(true)
+    setSigningIn(true)
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: 'google',
+        callbackURL: '/resumes'
+      })
+      // The browser is on its way to Google, so keep the spinner.
+      if (!error) return
+      if ('error' in error && error.error === 'invalid_signature')
+        return setExpired(true)
+    } catch {
+      // The server cannot be reached.
+    }
+    setSigningIn(false)
+    toast.error('Unable to sign in. Please try again.')
   }
 
   if (expired) return <ExpiredLink />
@@ -43,6 +56,7 @@ export default function LoginPage() {
       type="button"
       variant="secondary"
       className="w-full"
+      loading={signingIn}
       onClick={handleGoogle}
     >
       <GoogleLogo />

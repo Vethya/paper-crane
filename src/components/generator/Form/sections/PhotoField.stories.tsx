@@ -150,6 +150,9 @@ export const StalledUpload: Story = {
     await pickPhoto(userEvent)
     await click(userEvent, 'Save photo')
     await expect(page.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    await expect(
+      page.getByRole('button', { name: /Save photo/ })
+    ).toHaveAttribute('aria-busy', 'true')
     // The crop is drawn first, so wait for the request to start.
     await waitFor(() => expect(timeout).toHaveBeenCalledWith(30_000))
     limit.abort()

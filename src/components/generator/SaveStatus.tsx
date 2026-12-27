@@ -81,7 +81,7 @@ export function SaveStatus({
         </span>
       </TooltipTrigger>
       <TooltipContent side="bottom">
-        {saving ? 'Saving…' : 'All changes saved'}
+        {saving ? 'Saving' : 'All changes saved'}
       </TooltipContent>
     </Tooltip>
   )
