@@ -1,13 +1,7 @@
-import { ReactNode, useRef } from 'react'
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-  TrashIcon
-} from '@/components/ui/icons'
-import clsx from 'clsx'
-import { twMerge } from 'tailwind-merge'
+import { ReactNode } from 'react'
+import { ChevronDownIcon, TrashIcon } from '@/components/ui/icons'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { SortableHandle, SortableLift } from '@/components/ui/sortable-list'
 
 interface CollapsibleFormItemProps {
@@ -19,8 +13,6 @@ interface CollapsibleFormItemProps {
   onRemove?: () => void
   // Shows a pointer drag grip. The item must sit in a SortableItem.
   sortable?: boolean
-  onMoveDown?: () => void
-  onMoveUp?: () => void
   removeDisabled?: boolean
   removeLabel?: string
   summary: ReactNode
@@ -29,7 +21,7 @@ interface CollapsibleFormItemProps {
 // Only the card lifts while dragged, not the drop zone above it.
 export function CollapsibleFormItem(props: CollapsibleFormItemProps) {
   return (
-    <SortableLift className="-mx-1.5 mb-2 rounded-app-card sm:-mx-3">
+    <SortableLift className="rounded-app-card">
       <FormItemCard {...props} />
     </SortableLift>
   )
@@ -42,97 +34,78 @@ function FormItemCard({
   isExpanded,
   onToggle,
   sortable = false,
-  onMoveDown,
-  onMoveUp,
   onRemove,
   removeDisabled = false,
   removeLabel = 'Remove item',
   summary
 }: CollapsibleFormItemProps) {
-  const Icon = isExpanded ? ChevronUpIcon : ChevronDownIcon
-  const headerRef = useRef<HTMLDivElement>(null)
-
   return (
     <div
-      className={twMerge(
-        clsx(
-          'group/item max-w-none overflow-hidden rounded-app-card border border-app-border bg-app-surface transition-[border-color,box-shadow] duration-200 hover:border-app-controlBorder',
-          className
-        )
+      className={cn(
+        'light-fields group/item overflow-hidden rounded-app-card bg-app-surfaceElevated',
+        className
       )}
     >
-      <div
-        ref={headerRef}
-        className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto_auto_auto] items-center gap-1 px-1.5 py-2.5 transition-colors hover:bg-app-hover sm:px-2"
-      >
-        {sortable ? (
-          <SortableHandle label="Drag to reorder" className="h-7 w-6" />
-        ) : (
-          <span className="hidden" />
-        )}
+      <div className="flex min-w-0 items-center gap-[5px] py-[11px] pl-2 pr-[11px]">
+        {sortable && <SortableHandle label="Drag to reorder" />}
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={isExpanded}
-          className="block w-full min-w-0 overflow-hidden text-left focus:outline-none"
+          className={cn(
+            'min-w-0 flex-1 rounded-app-small text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            !sortable && 'pl-1.5'
+          )}
         >
           {summary}
         </button>
-        {onMoveUp && (
-          <button
-            type="button"
-            onClick={onMoveUp}
-            aria-label="Move item up"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-app-button text-slate-500 opacity-0 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/item:opacity-100"
-          >
-            <ArrowUpIcon className="h-4 w-4" aria-hidden="true" />
-          </button>
-        )}
-        {onMoveDown && (
-          <button
-            type="button"
-            onClick={onMoveDown}
-            aria-label="Move item down"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-app-button text-slate-500 opacity-0 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/item:opacity-100"
-          >
-            <ArrowDownIcon className="h-4 w-4" aria-hidden="true" />
-          </button>
-        )}
         {onRemove && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={onRemove}
             disabled={removeDisabled}
             aria-label={removeLabel}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-app-button text-slate-500 opacity-0 transition hover:bg-red-500/10 hover:text-red-400 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-red-400/60 group-hover/item:opacity-100 disabled:cursor-not-allowed disabled:opacity-30"
+            className="hover:text-red-400 focus-visible:opacity-100 group-hover/item:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0"
           >
-            <TrashIcon className="h-4 w-4" aria-hidden="true" />
-          </button>
+            <TrashIcon />
+          </Button>
         )}
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={onToggle}
           aria-label={isExpanded ? 'Collapse item' : 'Expand item'}
           aria-expanded={isExpanded}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-app-button text-slate-400 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </button>
+          <ChevronDownIcon
+            className={cn(
+              'transition-transform duration-300 ease-smooth motion-reduce:transition-none',
+              isExpanded && 'rotate-180'
+            )}
+          />
+        </Button>
       </div>
       <div
-        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
-          isExpanded
-            ? 'grid-rows-[1fr] opacity-100'
-            : 'grid-rows-[0fr] opacity-0'
-        }`}
+        className={cn(
+          'grid transition-[grid-template-rows] duration-300 ease-smooth motion-reduce:transition-none',
+          isExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+        )}
       >
-        <div className="overflow-hidden">
-          <div className="min-w-0 border-t border-app-border px-1.5 pb-4 pt-4 sm:px-3">
-            {children}
-          </div>
+        {/* Hidden once closed, so Tab skips the fields. It shows at once on
+            opening, so a field can take the focus right away. */}
+        <div
+          className={cn(
+            'min-h-0 overflow-hidden',
+            !isExpanded && 'invisible transition-[visibility] duration-300'
+          )}
+        >
+          <div className="min-w-0 px-3.5 pb-4 pt-[7px]">{children}</div>
         </div>
       </div>
-      {footer && <div className="px-1.5 pb-3 sm:px-3">{footer}</div>}
+      {footer && <div className="px-3.5 pb-3.5">{footer}</div>}
     </div>
   )
 }
@@ -146,11 +119,11 @@ export function CollapsibleFormItemSummary({
 }) {
   return (
     <span className="block w-full min-w-0 overflow-hidden">
-      <span className="block w-full min-w-0 truncate text-sm font-medium text-white">
+      <span className="block w-full min-w-0 truncate text-base font-semibold tracking-tight text-white sm:text-[0.90625rem] sm:leading-5">
         {title}
       </span>
       {detail && (
-        <span className="mt-0.5 block w-full min-w-0 truncate text-xs text-slate-400">
+        <span className="block w-full min-w-0 truncate text-sm text-slate-400 sm:text-[0.8125rem] sm:leading-[1.125rem]">
           {detail}
         </span>
       )}

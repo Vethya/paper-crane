@@ -20,7 +20,7 @@ export function FormSection({
   return (
     <fieldset
       className={twMerge(
-        clsx('w-full px-4 pb-[5.5rem] pt-6 sm:px-[1.375rem]', className)
+        clsx('w-full min-w-0 px-4 pb-[5.5rem] pt-6 sm:px-[1.375rem]', className)
       )}
     >
       <h2 className="mb-[1.1875rem] text-2xl font-bold tracking-tight sm:text-xl">
