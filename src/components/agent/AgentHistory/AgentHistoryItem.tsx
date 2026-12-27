@@ -1,6 +1,7 @@
 'use client'
 
 import { TrashIcon } from '@/components/ui/icons'
+import { Button } from '@/components/ui/button'
 import type { AgentMode } from '../../../atoms/agentAtom'
 
 export type SessionPreview = {
@@ -45,15 +46,15 @@ export function AgentHistoryItem({
     <div className="group relative">
       <button
         onClick={() => onSelect(session._id)}
-        className="flex w-full flex-col gap-1.5 rounded-app-card border border-app-controlBorder bg-app-control px-4 py-3 text-left transition hover:border-app-borderStrong hover:bg-app-controlHover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex w-full flex-col gap-1.5 rounded-app-card bg-app-control px-4 py-3 text-left transition-colors hover:bg-app-controlHover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <div className="flex items-center justify-between gap-2 pr-6">
+        <div className="flex items-center justify-between gap-2 pr-8">
           <span
-            className={`rounded-app-button px-2 py-0.5 text-xs font-medium ${MODE_BADGE_STYLES[session.mode]}`}
+            className={`rounded-full px-2 py-0.5 text-xs font-medium ${MODE_BADGE_STYLES[session.mode]}`}
           >
             {session.mode}
           </span>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-slate-400">
             {formatDate(session.updatedAt)}
           </span>
         </div>
@@ -62,16 +63,16 @@ export function AgentHistoryItem({
         </p>
       </button>
 
-      <button
-        onClick={(e) => {
-          e.stopPropagation()
-          onDelete(session._id)
-        }}
-        className="absolute right-3 top-3 rounded-app-button border border-transparent p-1 text-slate-500 opacity-0 transition hover:border-app-controlBorder hover:bg-app-controlHover hover:text-red-400 group-hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        onClick={() => onDelete(session._id)}
+        className="absolute right-2 top-1.5 hover:bg-app-controlHover hover:text-red-400 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0"
         aria-label="Delete chat"
       >
-        <TrashIcon className="h-3.5 w-3.5" />
-      </button>
+        <TrashIcon />
+      </Button>
     </div>
   )
 }

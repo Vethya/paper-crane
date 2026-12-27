@@ -147,7 +147,7 @@ export function AgentSavedEdits() {
   return (
     <div
       role="status"
-      className="fixed bottom-20 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col gap-3 rounded-app-card border border-app-controlBorder bg-app-surfaceElevated p-4 text-sm text-white shadow-lg shadow-black/25"
+      className="fixed bottom-20 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col gap-3 rounded-app-card bg-popover p-4 text-sm text-white shadow-app-pop"
     >
       {conflicts ? (
         <>

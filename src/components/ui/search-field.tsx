@@ -7,6 +7,7 @@ interface SearchFieldProps {
   placeholder: string
   value: string
   onChange: (value: string) => void
+  autoFocus?: boolean
   className?: string
 }
 
@@ -14,6 +15,7 @@ export function SearchField({
   placeholder,
   value,
   onChange,
+  autoFocus,
   className
 }: SearchFieldProps) {
   return (
@@ -24,6 +26,7 @@ export function SearchField({
       />
       <input
         type="search"
+        autoFocus={autoFocus}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}

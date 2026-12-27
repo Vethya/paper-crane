@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useEffect, useCallback } from 'react'
+import { useRef, useEffect, useCallback } from 'react'
 import { useAtom, useAtomValue } from 'jotai'
 import { formDataAtom } from '../../../atoms/formData'
 import { agentMessagesAtom } from '../../../atoms/agentAtom'
@@ -22,6 +22,12 @@ import {
   type AgentMode
 } from '../../../atoms/agentAtom'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 
 const MODE_ICONS: Record<AgentMode, AppIcon> = {
   Chat: ChatIcon,
@@ -43,8 +49,6 @@ export function AgentComposer({ onSend }: AgentComposerProps) {
   const [mode, setMode] = useAtom(agentModeAtom)
   const isStreaming = useAtomValue(agentIsStreamingAtom)
   const [text, setText] = useAtom(agentDraftAtom)
-  const [dropdownOpen, setDropdownOpen] = useState(false)
-  const dropdownRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const ActiveIcon = MODE_ICONS[mode]
   const placeholder = MODE_PLACEHOLDERS[mode]
@@ -67,20 +71,6 @@ export function AgentComposer({ onSend }: AgentComposerProps) {
     el.style.height = 'auto'
     el.style.height = `${el.scrollHeight}px`
   }, [text])
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
-        setDropdownOpen(false)
-      }
-    }
-    if (dropdownOpen) document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [dropdownOpen])
 
   // Shift+Tab to cycle modes
   const handleKeyDown = useCallback(
@@ -114,11 +104,6 @@ export function AgentComposer({ onSend }: AgentComposerProps) {
     }
   }
 
-  function selectMode(m: AgentMode) {
-    setMode(m)
-    setDropdownOpen(false)
-  }
-
   return (
     <div className="shrink-0 p-4">
       {warnings.length > 0 && (
@@ -133,7 +118,7 @@ export function AgentComposer({ onSend }: AgentComposerProps) {
           ))}
         </div>
       )}
-      <div className="flex flex-col gap-3 rounded-app-card border border-app-border bg-app-surface px-4 pb-3 pt-3.5 transition-colors focus-within:border-app-borderStrong">
+      <div className="flex flex-col gap-3 rounded-app-card bg-app-control px-4 pb-3 pt-3.5 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-ring">
         <textarea
           ref={textareaRef}
           rows={1}
@@ -145,47 +130,37 @@ export function AgentComposer({ onSend }: AgentComposerProps) {
           aria-invalid={blocked}
           placeholder={placeholder}
           disabled={isStreaming}
-          className="w-full resize-none bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none disabled:opacity-50"
+          className="w-full resize-none bg-transparent text-base text-white placeholder:text-slate-400 focus:outline-none disabled:opacity-50 sm:text-sm"
           style={{ maxHeight: '12rem' }}
         />
 
         <div className="flex items-center justify-between">
           {/* Mode dropdown */}
-          <div ref={dropdownRef} className="relative">
-            <button
-              onClick={() => setDropdownOpen((v) => !v)}
-              className="-ml-2 flex items-center gap-1.5 rounded-app-button px-2 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <ActiveIcon className="h-3.5 w-3.5" />
-              {mode}
-              <ChevronDownIcon
-                className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${dropdownOpen ? 'rotate-180' : ''}`}
-              />
-            </button>
-
-            {dropdownOpen && (
-              <div className="absolute bottom-full left-0 mb-2 w-36 overflow-hidden rounded-app-card border border-app-controlBorder bg-app-surfaceElevated shadow-xl">
-                {AGENT_MODES.map((m) => {
-                  const Icon = MODE_ICONS[m]
-                  return (
-                    <button
-                      key={m}
-                      onClick={() => selectMode(m)}
-                      className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs font-medium text-slate-300 transition hover:bg-app-control hover:text-white"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Icon className="h-3.5 w-3.5 text-slate-400" />
-                        {m}
-                      </span>
-                      {m === mode && (
-                        <CheckIcon className="h-3.5 w-3.5 text-white" />
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="group -ml-2 hover:bg-app-controlHover"
+              >
+                <ActiveIcon />
+                {mode}
+                <ChevronDownIcon className="transition-transform duration-200 ease-smooth group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="start">
+              {AGENT_MODES.map((m) => {
+                const Icon = MODE_ICONS[m]
+                return (
+                  <DropdownMenuItem key={m} onClick={() => setMode(m)}>
+                    <Icon />
+                    {m}
+                    {m === mode && <CheckIcon className="ml-auto" />}
+                  </DropdownMenuItem>
+                )
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           {/* Send button */}
           <Button
@@ -194,7 +169,7 @@ export function AgentComposer({ onSend }: AgentComposerProps) {
             disabled={!canSend}
             size="icon"
           >
-            <ArrowUpIcon className="h-4 w-4" />
+            <ArrowUpIcon weight="bold" />
           </Button>
         </div>
       </div>

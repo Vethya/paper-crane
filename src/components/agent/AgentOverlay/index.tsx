@@ -39,6 +39,7 @@ import {
 import { AgentOverlayHeader } from './AgentOverlayHeader'
 import { AgentMessageList } from './AgentMessageList'
 import { AgentComposer } from './AgentComposer'
+import { Button } from '@/components/ui/button'
 import { AgentHistoryDialog } from '../AgentHistory/AgentHistoryDialog'
 import { AgentRequest } from '../../../lib/agentRequest'
 import { applyAgentEdits } from '../applyAgentEdits'
@@ -580,7 +581,6 @@ export function AgentOverlay() {
               onHistoryClick={() => setHistoryOpen(true)}
               onNewChat={handleNewChat}
             />
-            <div className="mx-4 border-b border-app-border" />
 
             {!session ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
@@ -591,12 +591,9 @@ export function AgentOverlay() {
                 <p className="text-sm text-slate-400">
                   The AI agent is available to authenticated users only.
                 </p>
-                <a
-                  href="/login"
-                  className="mt-2 rounded-app-button border border-white/90 bg-white px-6 py-2 text-sm font-medium text-app-background transition hover:bg-app-primaryHover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  Sign in
-                </a>
+                <Button asChild className="mt-2">
+                  <a href="/login">Sign in</a>
+                </Button>
               </div>
             ) : isLoadingSession ? (
               <div className="flex flex-1 flex-col gap-3 px-4 py-6">
@@ -615,7 +612,6 @@ export function AgentOverlay() {
               />
             )}
 
-            <div className="mx-4 border-t border-app-border" />
             {session && <AgentComposer onSend={handleSend} />}
 
             <AnimatePresence>

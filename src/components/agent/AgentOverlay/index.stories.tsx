@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, waitFor } from 'storybook/test'
+import { expect, screen, waitFor } from 'storybook/test'
 import { seeded } from '@/stories/seed'
 import { AgentTriggerButton } from '../AgentTriggerButton'
 import { useSetAtom } from 'jotai'
@@ -168,13 +168,15 @@ export const ContinueReplyOnModeChange: Story = {
       await userEvent.type(canvas.getByRole('textbox'), 'First question{enter}')
       await waitFor(() => expect(finish).toBeDefined())
       await userEvent.click(canvas.getByRole('button', { name: /Chat/ }))
-      await userEvent.click(canvas.getByRole('button', { name: 'Feedback' }))
+      await userEvent.click(
+        await screen.findByRole('menuitem', { name: 'Feedback' })
+      )
       finish!(new Response('Original chat reply'))
       await expect(
         canvas.findByText('Original chat reply')
       ).resolves.toBeVisible()
       await userEvent.type(
-        canvas.getByRole('textbox'),
+        await canvas.findByRole('textbox'),
         'Second question{enter}'
       )
       await expect(canvas.findByText('Feedback reply')).resolves.toBeVisible()
@@ -282,9 +284,11 @@ export const IgnoreTailoringAfterResumeSwitch: Story = {
     }
     try {
       await userEvent.click(canvas.getByRole('button', { name: /Chat/ }))
-      await userEvent.click(canvas.getByRole('button', { name: 'Tailoring' }))
+      await userEvent.click(
+        await screen.findByRole('menuitem', { name: 'Tailoring' })
+      )
       await userEvent.type(
-        canvas.getByRole('textbox'),
+        await canvas.findByRole('textbox'),
         'Tailor old resume{enter}'
       )
       await waitFor(() => expect(finish).toBeDefined())
