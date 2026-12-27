@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { expect, fn, within } from 'storybook/test'
+import { TEMPLATES } from '@/lib/templates/constants'
 import { ResumeCard } from './ResumeCard'
 
 const meta = {
@@ -11,11 +12,16 @@ const meta = {
     title: 'Senior Frontend Engineer',
     updatedAt: '2025-06-12T12:00:00Z',
     preview: {
+      template: 1,
       name: 'Jordan Diaz',
       contact: 'jordan@example.com · Seattle, WA',
       sections: [
-        { heading: 'Projects', text: 'Trail Map · Recipe Box' },
-        { heading: 'Skills', text: 'React, Next.js, TypeScript, Tailwind CSS' }
+        { id: 'projects', heading: 'Projects', text: 'Trail Map · Recipe Box' },
+        {
+          id: 'skills',
+          heading: 'Skills',
+          text: 'React, Next.js, TypeScript, Tailwind CSS'
+        }
       ]
     },
     onDelete: fn()
@@ -136,8 +142,52 @@ export const WithPreview: Story = {
 
 // A new resume with no name or sections still shows a blank page.
 export const EmptyPreview: Story = {
-  args: { preview: { sections: [] } },
+  args: { preview: { template: 1, sections: [] } },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText('Jordan Diaz')).toBeNull()
+  }
+}
+
+// Each card has the look of its template. The text is long enough to fill every
+// line, and no line may be cut by the bottom edge of the page.
+export const AllTemplates: Story = {
+  render: (args) => (
+    <div className="grid grid-cols-[repeat(3,20rem)] gap-4">
+      {TEMPLATES.map((template) => (
+        <ResumeCard
+          {...args}
+          key={template}
+          id={String(template)}
+          title={`Template ${template}`}
+          preview={{
+            template,
+            name: 'Dara Sovann',
+            contact: 'dara.sovann@example.com · Phnom Penh',
+            sections: [
+              {
+                id: 'projects',
+                heading: 'Projects',
+                text: 'Hotel Booking Platform · Inventory Tracker · Realtime Chat Server · Expense Splitter · Personal Portfolio Website'
+              },
+              {
+                id: 'skills',
+                heading: 'Skills',
+                text: 'TypeScript, React, Next.js, Node.js, PostgreSQL, MongoDB, Docker, AWS, Tailwind CSS, GraphQL, Python, FastAPI'
+              }
+            ]
+          }}
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const card of canvas.getAllByRole('article')) {
+      const paper = card.querySelector('[aria-hidden="true"]')!
+      const bottom = paper.getBoundingClientRect().bottom
+      for (const text of paper.querySelectorAll('p'))
+        await expect(text.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+          bottom
+        )
+    }
   }
 }

@@ -20,7 +20,8 @@ describe('resumes', () => {
         title: 'A',
         content: {
           basics: { name: 'Ada', email: 'ada@example.com' },
-          projects: [{ name: 'Engine', description: 'built the engine' }]
+          projects: [{ name: 'Engine', description: 'built the engine' }],
+          selectedTemplate: 12
         }
       }
     ])
@@ -28,15 +29,17 @@ describe('resumes', () => {
       {
         title: 'A',
         preview: {
+          template: 12,
           name: 'Ada',
           contact: 'ada@example.com',
-          sections: [{ heading: 'Projects', text: 'Engine' }]
+          sections: [{ id: 'projects', heading: 'Projects', text: 'Engine' }]
         }
       }
     ])
     assert.equal(Resume.calls[0].projection.content, undefined)
     assert.equal(Resume.calls[0].projection['content.basics.name'], 1)
     assert.equal(Resume.calls[0].projection['content.projects.name'], 1)
+    assert.equal(Resume.calls[0].projection['content.selectedTemplate'], 1)
     assert.equal(
       Resume.calls[0].projection['content.work.highlights'],
       undefined
