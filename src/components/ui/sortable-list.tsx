@@ -5,6 +5,7 @@ import {
   useContext,
   useRef,
   useState,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode
 } from 'react'
@@ -16,37 +17,46 @@ import {
   type DragControls,
   type PanInfo
 } from 'framer-motion'
-import { GripIcon } from '@/components/ui/icons'
+import { ArrowDownIcon, ArrowUpIcon, GripIcon } from '@/components/ui/icons'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 
-// The other items glide out of the way with a little overshoot.
-const SLIDE = {
-  type: 'spring',
-  stiffness: 550,
-  damping: 32,
-  mass: 0.9
-} as const
-// --app-foreground is white in the dark theme and navy in the light theme, so
-// the ring and glow stay visible in both.
-const LIFT = {
-  scale: 1.035,
-  rotate: -0.6,
-  boxShadow:
-    '0 28px 60px -18px rgba(0,0,0,0.75), 0 0 0 1px rgb(var(--app-foreground) / 0.55), 0 0 28px -6px rgb(var(--app-foreground) / 0.35)'
-}
-const REST = {
-  scale: 1,
-  rotate: 0,
-  boxShadow:
-    '0 0 0 0 rgba(0,0,0,0), 0 0 0 0 rgb(var(--app-foreground) / 0), 0 0 0 0 rgb(var(--app-foreground) / 0)'
-}
+const SMOOTH = { duration: 0.28, ease: [0.32, 0.72, 0, 1] } as const
+const LIFT = { boxShadow: '0 18px 40px -12px rgb(0 0 0 / 0.5)' }
+const REST = { boxShadow: '0 0 0 0 rgb(0 0 0 / 0)' }
 
-const LIFT_SPRING = { type: 'spring', stiffness: 420, damping: 26 } as const
+// How far the pointer moves before a press becomes a drag, so that a slightly
+// shaky click still counts as a click.
+const DRAG_START = { distanceThreshold: 8 }
+
+// Set after the first move. From then on the drag hint stays away.
+const DRAGGED_KEY = 'has-dragged'
+
+function stopHint() {
+  try {
+    localStorage.setItem(DRAGGED_KEY, '1')
+  } catch {
+    // Without storage the hint keeps showing.
+  }
+}
 
 interface SortableItemContext {
   controls: DragControls
   dragging: boolean
   disabled: boolean
+  // Moves the item by one place. Missing at that end of the list.
+  moveUp?: () => void
+  moveDown?: () => void
 }
 
 const ItemContext = createContext<SortableItemContext | null>(null)
@@ -61,19 +71,22 @@ export function SortableLift({
   children: ReactNode
 }) {
   const dragging = useContext(ItemContext)?.dragging ?? false
-  const reduceMotion = useReducedMotion()
 
   return (
     <motion.div
       className={className}
       initial={false}
-      animate={dragging && !reduceMotion ? LIFT : REST}
-      transition={LIFT_SPRING}
+      animate={dragging ? LIFT : REST}
+      transition={SMOOTH}
     >
       {children}
     </motion.div>
   )
 }
+
+// On a Mac, Ctrl and a click open the context menu.
+const isMainPress = (event: PointerEvent) =>
+  event.button === 0 && !event.ctrlKey
 
 type Point = { x: number; y: number }
 
@@ -84,7 +97,11 @@ interface DragEvents {
   end: (id: string, point: Point) => void
 }
 
-const DragEventsContext = createContext<DragEvents | null>(null)
+const ListContext = createContext<{
+  ids: string[]
+  onMove: (from: number, to: number) => void
+  events?: DragEvents
+} | null>(null)
 
 // framer-motion gives page coordinates; hit tests need viewport ones.
 const viewportPoint = (info: PanInfo) => ({
@@ -101,6 +118,8 @@ interface SortableListProps {
   className?: string
   itemClassName?: string
   disabled?: boolean
+  // Drag from any point of an item, for items without a SortableHandle.
+  dragAnywhere?: boolean
 }
 
 // A vertical list the user reorders by dragging an item's SortableHandle.
@@ -113,7 +132,8 @@ export function SortableList({
   as = 'div',
   className,
   itemClassName,
-  disabled = false
+  disabled = false,
+  dragAnywhere = false
 }: SortableListProps) {
   const [order, setOrder] = useState<string[] | null>(null)
   // An item added or removed mid-drag makes the local order stale.
@@ -139,18 +159,21 @@ export function SortableList({
       onReorder={setOrder}
       className={className}
     >
-      {values.map((id) => (
-        <SortableItem
-          key={id}
-          id={id}
-          as={as === 'div' ? 'div' : 'li'}
-          className={itemClassName}
-          disabled={disabled}
-          onDrop={() => drop(id)}
-        >
-          {children(id, ids.indexOf(id))}
-        </SortableItem>
-      ))}
+      <ListContext.Provider value={{ ids, onMove }}>
+        {values.map((id) => (
+          <SortableItem
+            key={id}
+            id={id}
+            as={as === 'div' ? 'div' : 'li'}
+            className={itemClassName}
+            disabled={disabled}
+            dragAnywhere={dragAnywhere}
+            onDrop={() => drop(id)}
+          >
+            {children(id, ids.indexOf(id))}
+          </SortableItem>
+        ))}
+      </ListContext.Provider>
     </Reorder.Group>
   )
 }
@@ -191,23 +214,27 @@ export function SortableGroup({
         if (from !== -1 && to !== -1 && from !== to) onMove(from, to)
       }}
     >
-      <DragEventsContext.Provider
+      <ListContext.Provider
         value={{
-          start: (id) => {
-            drag.current = { id, start: ids.indexOf(id) }
-          },
-          drag: (id, point) => onDragAt?.(id, point),
-          end: (id, point) => {
-            const start = drag.current?.start ?? -1
-            drag.current = null
-            const now = ids.indexOf(id)
-            if (onDropAt?.(id, point) && start !== -1 && now !== start)
-              onMove(now, start)
+          ids,
+          onMove,
+          events: {
+            start: (id) => {
+              drag.current = { id, start: ids.indexOf(id) }
+            },
+            drag: (id, point) => onDragAt?.(id, point),
+            end: (id, point) => {
+              const start = drag.current?.start ?? -1
+              drag.current = null
+              const now = ids.indexOf(id)
+              if (onDropAt?.(id, point) && start !== -1 && now !== start)
+                onMove(now, start)
+            }
           }
         }}
       >
         {children}
-      </DragEventsContext.Provider>
+      </ListContext.Provider>
     </Reorder.Group>
   )
 }
@@ -220,6 +247,7 @@ export function SortableItem({
   className,
   disabled = false,
   plain = false,
+  dragAnywhere = false,
   onDrop,
   children
 }: {
@@ -228,10 +256,17 @@ export function SortableItem({
   className?: string
   disabled?: boolean
   plain?: boolean
+  dragAnywhere?: boolean
   onDrop?: () => void
   children: ReactNode
 }) {
-  const events = useContext(DragEventsContext)
+  const { ids = [], onMove, events } = useContext(ListContext) ?? {}
+  const index = ids.indexOf(id)
+  const moveTo = (to: number) => () => {
+    stopHint()
+    onMove?.(index, to)
+  }
+  const dragged = useRef(false)
   const controls = useDragControls()
   const reduceMotion = useReducedMotion()
   const [dragging, setDragging] = useState(false)
@@ -246,34 +281,90 @@ export function SortableItem({
       data-dragging={dragging || undefined}
       className={cn('relative', className)}
       initial={false}
-      animate={plain ? undefined : dragging && !reduceMotion ? LIFT : REST}
+      animate={plain ? undefined : dragging ? LIFT : REST}
       transition={{
-        layout: reduceMotion ? { duration: 0 } : SLIDE,
-        default: LIFT_SPRING
+        layout: reduceMotion ? { duration: 0 } : SMOOTH,
+        default: SMOOTH
       }}
-      dragTransition={{ bounceStiffness: 650, bounceDamping: 30 }}
+      dragTransition={{ bounceStiffness: 650, bounceDamping: 51 }}
+      onPointerDown={(event: PointerEvent) => {
+        dragged.current = false
+        // A finger or a pen scrolls the list instead.
+        if (!dragAnywhere || disabled || event.pointerType !== 'mouse') return
+        if (isMainPress(event)) controls.start(event, DRAG_START)
+      }}
+      onClickCapture={(event: MouseEvent) => {
+        // Letting go after a drag also fires a click.
+        if (event.detail && dragged.current) event.stopPropagation()
+      }}
       onDragStart={() => {
         setDragging(true)
         navigator.vibrate?.(8)
         events?.start(id)
       }}
-      onDrag={(_, info) => events?.drag(id, viewportPoint(info))}
+      onDrag={(_, info) => {
+        // A sideways slip moves nothing, so its click still counts.
+        if (!dragged.current && Math.abs(info.offset.y) >= 8) {
+          dragged.current = true
+          stopHint()
+        }
+        events?.drag(id, viewportPoint(info))
+      }}
       onDragEnd={(_, info) => {
         setDragging(false)
         events?.end(id, viewportPoint(info))
         onDrop?.()
       }}
     >
-      <ItemContext.Provider value={{ controls, dragging, disabled }}>
+      <ItemContext.Provider
+        value={{
+          controls,
+          dragging,
+          disabled,
+          moveUp: index > 0 ? moveTo(index - 1) : undefined,
+          moveDown: index < ids.length - 1 ? moveTo(index + 1) : undefined
+        }}
+      >
         {children}
       </ItemContext.Provider>
     </Reorder.Item>
   )
 }
 
-// The grip that starts a drag. touch-action: none keeps a finger on it from
-// scrolling the page instead. Keyboard users move items with the list's own
-// move buttons, so Tab skips the grip.
+// Says that its child can be dragged, until the user has dragged something.
+export function DragHint({
+  side,
+  children
+}: {
+  side?: 'top' | 'right'
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+
+  function change(next: boolean) {
+    let known = false
+    try {
+      known = !!localStorage.getItem(DRAGGED_KEY)
+    } catch {
+      // Show the hint.
+    }
+    setOpen(next && !known)
+  }
+
+  return (
+    <Tooltip open={open} onOpenChange={change} delayDuration={450}>
+      {/* Only for a mouse. Focus would show it to people who cannot drag. */}
+      <TooltipTrigger asChild onFocus={(event) => event.preventDefault()}>
+        {children}
+      </TooltipTrigger>
+      <TooltipContent side={side}>Drag to rearrange</TooltipContent>
+    </Tooltip>
+  )
+}
+
+// The grip that starts a drag. For people who cannot drag, a click opens a menu
+// that moves the item, and so do the arrow keys. touch-action: none keeps a
+// finger on it from scrolling the page instead.
 export function SortableHandle({
   label = 'Drag to reorder',
   className
@@ -282,27 +373,55 @@ export function SortableHandle({
   className?: string
 }) {
   const item = useContext(ItemContext)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
   if (!item) return null
-  const { controls, dragging, disabled } = item
+  const { controls, dragging, disabled, moveUp, moveDown } = item
 
   return (
-    <button
-      type="button"
-      tabIndex={-1}
-      aria-label={label}
-      disabled={disabled}
-      onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
-        if (disabled || event.button !== 0) return
-        event.preventDefault()
-        controls.start(event)
-      }}
-      className={cn(
-        'flex shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-app-button text-slate-500 transition hover:bg-app-control hover:text-white active:cursor-grabbing disabled:pointer-events-none disabled:opacity-30',
-        dragging && 'cursor-grabbing bg-white/15 text-white',
-        className
-      )}
-    >
-      <GripIcon className="h-4 w-4" aria-hidden="true" />
-    </button>
+    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+      <DragHint>
+        <DropdownMenuTrigger asChild>
+          <button
+            ref={button}
+            type="button"
+            aria-label={label}
+            disabled={disabled}
+            onPointerDown={(event) => {
+              if (!isMainPress(event)) return
+              // Also keeps the menu from opening before the click.
+              event.preventDefault()
+              controls.start(event, DRAG_START)
+            }}
+            onClick={() => setMenuOpen(true)}
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+              event.preventDefault()
+              const move = event.key === 'ArrowUp' ? moveUp : moveDown
+              move?.()
+              // Moving the item in the page takes the focus away.
+              requestAnimationFrame(() => button.current?.focus())
+            }}
+            className={cn(
+              'flex h-10 w-[30px] shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-app-small text-slate-400 transition-colors hover:bg-app-control hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:pointer-events-none disabled:opacity-30 data-[state=open]:text-white sm:h-[30px] sm:w-[22px]',
+              dragging && 'cursor-grabbing text-white',
+              className
+            )}
+          >
+            <GripIcon size={17} aria-hidden="true" />
+          </button>
+        </DropdownMenuTrigger>
+      </DragHint>
+      <DropdownMenuContent align="start">
+        <DropdownMenuItem disabled={!moveUp} onClick={moveUp}>
+          <ArrowUpIcon />
+          Move up
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={!moveDown} onClick={moveDown}>
+          <ArrowDownIcon />
+          Move down
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

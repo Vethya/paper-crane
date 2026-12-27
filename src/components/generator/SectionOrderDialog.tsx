@@ -59,9 +59,9 @@ export function MoveButton({
       disabled={disabled}
       onClick={onClick}
       aria-label={`Move ${label} ${direction}`}
-      className="flex h-6 w-6 items-center justify-center rounded-app-button text-slate-400 transition hover:bg-app-control hover:text-white disabled:pointer-events-none disabled:opacity-30"
+      className="flex size-10 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-app-controlHover hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-30 sm:size-[1.875rem]"
     >
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      <Icon size={14} aria-hidden="true" />
     </button>
   )
 }
@@ -91,18 +91,15 @@ export function SectionOrderDialog({
           ids={sections}
           disabled={!canReorder}
           onMove={(from, to) => move(sections[from], to > from ? to + 1 : to)}
-          className="flex flex-col gap-1"
-          itemClassName="flex items-center gap-1 rounded-app-card border border-app-border bg-app-surface py-1.5 pl-1 pr-3 text-sm text-slate-200"
+          className="flex flex-col gap-1.5"
+          itemClassName="flex h-[3.25rem] items-center gap-1.5 rounded-app-button bg-app-control px-1.5 text-sm font-semibold text-white data-[dragging]:z-10 data-[dragging]:bg-app-controlHover sm:h-[2.875rem]"
         >
           {(id, index) => {
             const section = id as SectionId
             const label = SECTION_LABELS[section]
             return (
               <>
-                <SortableHandle
-                  label={`Drag ${label} to reorder`}
-                  className="h-7 w-6"
-                />
+                <SortableHandle label={`Drag ${label} to reorder`} />
                 <span className="min-w-0 flex-1 truncate">{label}</span>
                 <span className="flex gap-0.5">
                   <MoveButton

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, fn, waitFor } from 'storybook/test'
+import { expect, fn, waitFor, within } from 'storybook/test'
 import { seeded } from '@/stories/seed'
 import { dragBy, LiveSections, sectionOrder } from '@/stories/sortableDrag'
 import { SectionOrderDialog } from './SectionOrderDialog'
@@ -43,5 +43,30 @@ export const DragToReorder: Story = {
       third,
       first
     ])
+  }
+}
+
+// The grip also works without dragging: arrow keys, or a click for a menu.
+export const MoveWithoutDragging: Story = {
+  play: async ({ userEvent }) => {
+    const dialog = await waitFor(() => document.querySelector('[role=dialog]')!)
+    const [first, second, third] = sectionOrder(dialog)
+    const grip = dialog.querySelector<HTMLElement>(
+      `[aria-label="Drag ${first} to reorder"]`
+    )!
+    grip.focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await waitFor(() =>
+      expect(sectionOrder(dialog).slice(0, 3)).toEqual([second, first, third])
+    )
+    await waitFor(() => expect(grip).toHaveFocus())
+
+    await userEvent.click(grip)
+    await userEvent.click(
+      await within(document.body).findByRole('menuitem', { name: 'Move up' })
+    )
+    await waitFor(() =>
+      expect(sectionOrder(dialog).slice(0, 3)).toEqual([first, second, third])
+    )
   }
 }
