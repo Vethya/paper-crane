@@ -43,7 +43,11 @@
     --app-border-strong: 12 12 20 / 0.2;
     --app-text-muted: 93 93 104;
     --app-foreground: 20 20 24;
+    --app-danger-text: 180 35 42;
     --app-primary-hover: 44 44 52;
+
+    --app-shadow-pop:
+      0 14px 40px -11px rgb(20 20 40 / 0.28), 0 0 0 1px rgb(12 12 20 / 0.06);
 
     --slate-50: 248 250 252;
     --slate-100: 20 20 24;
@@ -118,7 +122,11 @@
     --app-border-strong: 255 255 255 / 0.2;
     --app-text-muted: 163 163 173;
     --app-foreground: 245 245 247;
+    --app-danger-text: 255 143 143;
     --app-primary-hover: 255 255 255;
+
+    --app-shadow-pop:
+      0 14px 40px -10px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
 
     --slate-50: 248 250 252;
     --slate-100: 245 245 247;
@@ -192,6 +200,13 @@
 }
 
 @layer components {
+  /* Popups sit on a lighter shade in dark mode, so their controls go one shade
+     lighter too. Otherwise a grey button or field blends into the popup. */
+  .dark .app-popup {
+    --app-control: 50 50 56;
+    --app-control-hover: 61 61 68;
+  }
+
   .review-accent-text {
     color: rgb(var(--review-accent));
   }

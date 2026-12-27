@@ -94,15 +94,15 @@ export function ComponentEditorDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         onInteractOutside={(event) => event.preventDefault()}
-        className="max-h-[88vh] overflow-y-auto border border-app-border bg-app-surface text-slate-100"
+        className="max-h-[88vh] overflow-y-auto"
       >
         <DialogHeader>
-          <DialogTitle className="text-white">
+          <DialogTitle>
             {isEditing
               ? `Edit ${componentMeta[type].label}`
               : componentMeta[type].newLabel}
           </DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogDescription>
             Saved components are copied into resumes when you add them.
           </DialogDescription>
         </DialogHeader>
@@ -126,7 +126,7 @@ export function ComponentEditorDialog({
           </form>
         </FormProvider>
 
-        <DialogFooter className="gap-2 sm:space-x-0">
+        <DialogFooter>
           <Button
             type="button"
             disabled={saving}

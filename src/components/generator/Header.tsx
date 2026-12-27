@@ -149,42 +149,25 @@ export function Header({ className, showTags = true }: HeaderProps) {
                       <ChevronDownIcon size={14} className="text-slate-400" />
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    className="w-44 rounded-app-card border border-app-controlBorder bg-app-surfaceElevated py-1"
-                  >
-                    <DropdownMenuItem
-                      onClick={handleToggleTheme}
-                      className="px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
-                    >
-                      {theme === 'dark' ? (
-                        <SunIcon className="text-slate-400" />
-                      ) : (
-                        <MoonIcon className="text-slate-400" />
-                      )}
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem onClick={handleToggleTheme}>
+                      {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
                       {theme === 'dark' ? 'Light mode' : 'Dark mode'}
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link
-                        href="/resumes"
-                        className="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
-                      >
-                        <FileIcon className="text-slate-400" />
+                      <Link href="/resumes">
+                        <FileIcon />
                         My Resumes
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => setAppsOpen(true)}
-                      className="px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
-                    >
-                      <PlugIcon className="text-slate-400" />
+                    <DropdownMenuItem onClick={() => setAppsOpen(true)}>
+                      <PlugIcon />
                       Connected apps
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => setLogoutConfirmOpen(true)}
-                      className="px-4 py-2.5 text-sm text-slate-300 hover:bg-app-control focus:bg-app-control focus:text-white transition-colors cursor-pointer"
                     >
-                      <LogOutIcon className="text-slate-400" />
+                      <LogOutIcon />
                       Log out
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -199,13 +182,10 @@ export function Header({ className, showTags = true }: HeaderProps) {
                   open={logoutConfirmOpen}
                   onOpenChange={setLogoutConfirmOpen}
                 >
-                  <DialogContent
-                    showCloseButton={false}
-                    className="border border-app-border bg-app-surface text-slate-100 max-w-sm"
-                  >
+                  <DialogContent showCloseButton={false} className="max-w-sm">
                     <DialogHeader>
-                      <DialogTitle className="text-white">Log out?</DialogTitle>
-                      <DialogDescription className="text-slate-400">
+                      <DialogTitle>Log out?</DialogTitle>
+                      <DialogDescription>
                         You will need to sign in again to access your resumes.
                       </DialogDescription>
                     </DialogHeader>

@@ -111,10 +111,7 @@ export function TagDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        className="border border-app-border bg-app-surface text-slate-100 max-w-xs"
-      >
+      <DialogContent showCloseButton={false} className="max-w-xs">
         <DialogHeader>
           <DialogTitle className="text-white text-sm">
             {editTag ? 'Edit tag' : 'Create tag'}

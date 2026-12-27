@@ -44,10 +44,10 @@ export function ComponentDetailsDialog({
 
   return (
     <Dialog open={!!component} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto border border-app-border bg-app-surface text-slate-100">
+      <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-white">{title}</DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>
             {componentMeta[component.type].label}
             {preview ? ` · ${preview}` : ''}
           </DialogDescription>
@@ -55,7 +55,7 @@ export function ComponentDetailsDialog({
 
         <ComponentReadOnlyFields component={component} />
 
-        <DialogFooter className="gap-2 sm:space-x-0">
+        <DialogFooter>
           {mode === 'library' && (
             <>
               <Button

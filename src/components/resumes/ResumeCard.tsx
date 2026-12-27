@@ -144,11 +144,11 @@ export function ResumeCard({
                 e.preventDefault()
                 e.stopPropagation()
               }}
-              className="min-w-[130px] rounded-app-card border border-app-controlBorder bg-app-surface py-1 shadow-xl"
+              className="min-w-[130px]"
             >
               <DropdownMenuItem
                 onClick={() => setConfirmOpen(true)}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-red-400 transition hover:bg-app-control focus:bg-app-control focus:text-red-400 cursor-pointer"
+                destructive
               >
                 <TrashIcon size={13} />
                 Delete
@@ -177,13 +177,10 @@ export function ResumeCard({
       </Link>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent
-          showCloseButton={false}
-          className="border border-app-border bg-app-surface text-slate-100 max-w-sm"
-        >
+        <DialogContent showCloseButton={false} className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-white">Delete resume?</DialogTitle>
-            <DialogDescription className="text-slate-400 [overflow-wrap:anywhere]">
+            <DialogTitle>Delete resume?</DialogTitle>
+            <DialogDescription>
               &ldquo;{title}&rdquo; will be permanently deleted. This action
               cannot be undone.
             </DialogDescription>

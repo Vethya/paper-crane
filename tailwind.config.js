@@ -57,6 +57,12 @@ module.exports = {
           primaryHover: 'rgb(var(--app-primary-hover) / <alpha-value>)'
         },
         white: 'rgb(var(--app-foreground) / <alpha-value>)',
+        // Red for text. The stock shades are too pale on light surfaces.
+        red: {
+          200: 'rgb(var(--app-danger-text) / <alpha-value>)',
+          300: 'rgb(var(--app-danger-text) / <alpha-value>)',
+          400: 'rgb(var(--app-danger-text) / <alpha-value>)'
+        },
         slate: {
           50: 'rgb(var(--slate-50) / <alpha-value>)',
           100: 'rgb(var(--slate-100) / <alpha-value>)',
@@ -80,6 +86,9 @@ module.exports = {
         lightGray: 'rgb(var(--app-surface) / <alpha-value>)',
         gray: 'rgb(var(--app-surface-elevated) / <alpha-value>)',
         green: 'rgb(var(--app-foreground) / <alpha-value>)'
+      },
+      boxShadow: {
+        'app-pop': 'var(--app-shadow-pop)'
       },
       borderRadius: {
         // Each box is rounder than the box inside it, so nested corners stay

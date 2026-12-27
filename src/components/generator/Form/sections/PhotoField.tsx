@@ -188,11 +188,11 @@ export function PhotoField() {
           <DialogContent
             showCloseButton={false}
             onCloseAutoFocus={returnFocus}
-            className="max-w-sm border border-app-border bg-app-surface text-slate-100"
+            className="max-w-sm"
           >
             <DialogHeader>
-              <DialogTitle className="text-white">Remove photo?</DialogTitle>
-              <DialogDescription className="text-slate-400">
+              <DialogTitle>Remove photo?</DialogTitle>
+              <DialogDescription>
                 The photo will be deleted from this resume. This action cannot
                 be undone.
               </DialogDescription>
