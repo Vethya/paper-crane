@@ -5,7 +5,6 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from '../core/Logo'
 import { AccountMenu } from '../account/AccountMenu'
-import { LibraryNav } from '../library/LibraryNav'
 import { authClient } from '@/db/auth-client'
 import { useAtom, useAtomValue } from 'jotai'
 import { formDataAtom } from '@/atoms/formData'
@@ -25,10 +24,9 @@ import { twMerge } from 'tailwind-merge'
 
 interface HeaderProps {
   className?: string
-  showTags?: boolean
 }
 
-export function Header({ className, showTags = true }: HeaderProps) {
+export function Header({ className }: HeaderProps) {
   const { data: session } = authClient.useSession()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -38,8 +36,6 @@ export function Header({ className, showTags = true }: HeaderProps) {
   const reviewing = useAtomValue(agentPendingEditsAtom).some(
     (e) => e.status === 'pending'
   )
-
-  const showLibraryNav = pathname === '/resumes' || pathname === '/components'
 
   return (
     <header
@@ -64,16 +60,12 @@ export function Header({ className, showTags = true }: HeaderProps) {
         )}
       </div>
 
-      {showLibraryNav && (
-        <LibraryNav className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:flex" />
-      )}
-
       <div className="flex items-center gap-3">
-        {resumeId && showTags && <TagPicker />}
+        {resumeId && <TagPicker />}
 
         {resumeId && <SaveStatus state={saveState} reviewing={reviewing} />}
 
-        <AccountMenu showResumesLink={!showLibraryNav} />
+        <AccountMenu showResumesLink />
       </div>
     </header>
   )

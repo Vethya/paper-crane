@@ -14,7 +14,7 @@ export function UserAvatar({ user }: Props) {
         src={user.image}
         alt={user.name ?? ''}
         onError={() => setFailedImage(user.image ?? null)}
-        className="h-8 w-8 shrink-0 rounded-full object-cover"
+        className="size-9 shrink-0 rounded-full object-cover sm:size-[1.8125rem]"
       />
     )
 
@@ -27,7 +27,7 @@ export function UserAvatar({ user }: Props) {
         .slice(0, 2)
     : (user.email?.[0]?.toUpperCase() ?? '?')
   return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-app-background">
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[0.8125rem] font-bold text-app-background sm:size-[1.8125rem] sm:text-xs">
       {initials}
     </span>
   )

@@ -13,3 +13,4 @@ export const Resumes: Story = {}
 export const Components: Story = {
   parameters: { nextjs: { navigation: { pathname: '/components' } } }
 }
+export const Tabs: Story = { args: { tabs: true } }

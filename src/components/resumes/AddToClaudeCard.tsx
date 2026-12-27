@@ -26,9 +26,8 @@ interface Props {
 }
 
 /**
- * Invites users who have not connected Claude yet, until they close it. It sits
- * bottom left because toasts use the bottom right. The page reads
- * data-corner-card to leave room for it below the resumes.
+ * Invites users who have not connected Claude yet, until they close it. The
+ * Resumes page reads data-corner-card to leave room for it below the resumes.
  */
 export function AddToClaudeCard({ show, onHide }: Props) {
   const account = useQueryAccount()
@@ -53,7 +52,7 @@ export function AddToClaudeCard({ show, onHide }: Props) {
     <section
       aria-labelledby="add-to-claude"
       data-corner-card
-      className="fixed inset-x-4 bottom-4 z-30 overflow-hidden rounded-app-card border border-app-controlBorder bg-app-surfaceElevated shadow-lg shadow-black/25 motion-safe:animate-enter-up sm:right-auto sm:w-80"
+      className="fixed inset-x-4 bottom-4 z-30 overflow-hidden rounded-app-card bg-popover shadow-app-pop motion-safe:animate-enter-up sm:bottom-7 sm:left-auto sm:right-7 sm:w-72"
     >
       <Artwork />
       <div className="p-4">

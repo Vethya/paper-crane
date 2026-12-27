@@ -1,4 +1,3 @@
-import { Logo } from '@/components/core/Logo'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
@@ -56,29 +55,6 @@ export function CardSkeletons({
         )
       )}
       <span className="sr-only">{label}</span>
-    </div>
-  )
-}
-
-export function LibrarySkeleton({
-  title,
-  preview
-}: {
-  title: string
-  preview?: boolean
-}) {
-  return (
-    <div className="min-h-screen bg-app-background text-slate-100">
-      <div className="flex h-14 items-center border-b border-app-border px-3 sm:px-6">
-        <Logo />
-      </div>
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <h1 className="mb-6 text-2xl font-semibold">{title}</h1>
-        <CardSkeletons
-          label={`Loading ${title.toLowerCase()}`}
-          preview={preview}
-        />
-      </main>
     </div>
   )
 }

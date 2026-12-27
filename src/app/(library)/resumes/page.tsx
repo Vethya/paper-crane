@@ -1,10 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { PlusIcon, SearchIcon, UploadIcon } from '@/components/ui/icons'
-import { authClient } from '@/db/auth-client'
-import { Header } from '@/components/generator/Header'
 import { AddToClaudeCard } from '@/components/resumes/AddToClaudeCard'
 import { ResumeCard } from '@/components/resumes/ResumeCard'
 import { CreateResumeDialog } from '@/components/resumes/CreateResumeDialog'
@@ -14,17 +11,12 @@ import { tagColorMap } from '@/lib/tagColors'
 import { useQuery } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { resumesQuery, tagsQuery, type ResumeListItem } from '@/lib/queries'
-import {
-  CardSkeletons,
-  LibrarySkeleton
-} from '@/components/library/LibrarySkeleton'
+import { CardSkeletons } from '@/components/library/CardSkeletons'
 import { Button } from '@/components/ui/button'
 
 const EMPTY_RESUMES: ResumeListItem[] = []
 
 export default function ResumesPage() {
-  const { data: session, isPending } = authClient.useSession()
-  const router = useRouter()
   const account = useQueryAccount()
   const resumeRequest = useQuery(resumesQuery(account))
   const tagRequest = useQuery(tagsQuery(account))
@@ -61,24 +53,10 @@ export default function ResumesPage() {
     )
   }
 
-  useEffect(() => {
-    if (!isPending && !session) {
-      router.replace('/login')
-    }
-  }, [session, isPending, router])
-
-  if (isPending) return <LibrarySkeleton title="My Resumes" preview />
-  if (!session) return null
-
   return (
-    <div className="min-h-screen bg-app-background text-slate-100">
-      <ResumeFileDrop onFile={setDroppedFile} />
-      <Header
-        showTags={false}
-        className="relative z-10 border-b border-app-border bg-app-background/90 backdrop-blur"
-      />
-
-      <main className="relative z-10 mx-auto max-w-5xl px-6 py-10 has-[[data-corner-card]]:pb-96">
+    <>
+      {account && <ResumeFileDrop onFile={setDroppedFile} />}
+      <div className="has-[[data-corner-card]]:pb-96">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start justify-between gap-3 sm:block">
             <div className="min-w-0">
@@ -267,7 +245,7 @@ export default function ResumesPage() {
           // The card can be closed anywhere on the page, so do not jump up.
           onHide={() => headingRef.current?.focus({ preventScroll: true })}
         />
-      </main>
-    </div>
+      </div>
+    </>
   )
 }
