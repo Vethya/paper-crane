@@ -47,6 +47,7 @@ interface NavProps {
   onComponentsToggle?: () => void
   onSectionChange: (section: string) => void
   showComponents?: boolean
+  className?: string
 }
 
 // The column of sections beside the form.
@@ -55,7 +56,8 @@ export function Sidebar({
   componentsOpen = false,
   onComponentsToggle,
   onSectionChange,
-  showComponents = false
+  showComponents = false,
+  className
 }: NavProps) {
   const { sections, move, canReorder } = useSectionOrder()
   const [orderOpen, setOrderOpen] = useState(false)
@@ -71,7 +73,10 @@ export function Sidebar({
   return (
     <nav
       aria-label="Resume sections"
-      className="isolate flex min-h-0 min-w-0 flex-col gap-0.5 rounded-app-panel bg-app-surface p-[7px]"
+      className={cn(
+        'isolate flex min-h-0 min-w-0 flex-col gap-0.5 rounded-app-panel bg-app-surface p-[7px]',
+        className
+      )}
     >
       <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none]">
         {PINNED.map((section) => (
@@ -167,7 +172,8 @@ export function MobileNav({
   componentsOpen = false,
   onComponentsToggle,
   onSectionChange,
-  showComponents = false
+  showComponents = false,
+  className
 }: NavProps) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
@@ -183,20 +189,7 @@ export function MobileNav({
     setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1)
   }, [])
 
-  useEffect(() => {
-    const el = scrollerRef.current
-    if (!el) return
-    updateArrows()
-    const observer = new ResizeObserver(updateArrows)
-    observer.observe(el)
-    window.addEventListener('resize', updateArrows)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', updateArrows)
-    }
-  }, [updateArrows])
-
-  useEffect(() => {
+  const showActiveTab = useCallback(() => {
     const el = scrollerRef.current
     const tab = tabRefs.current[activeSection]
     if (!el || !tab) return
@@ -205,6 +198,28 @@ export function MobileNav({
     if (start < el.scrollLeft) el.scrollTo({ left: start, behavior: 'smooth' })
     else if (end > el.scrollLeft) el.scrollTo({ left: end, behavior: 'smooth' })
   }, [activeSection])
+
+  useEffect(showActiveTab, [showActiveTab])
+
+  // Shows the tab again when CSS brings the row back, such as after a tablet is
+  // turned. A hidden row cannot scroll, so it can miss a change of section.
+  useEffect(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    updateArrows()
+    let hidden = !el.clientWidth
+    const observer = new ResizeObserver(() => {
+      if (hidden && el.clientWidth) showActiveTab()
+      hidden = !el.clientWidth
+      updateArrows()
+    })
+    observer.observe(el)
+    window.addEventListener('resize', updateArrows)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', updateArrows)
+    }
+  }, [updateArrows, showActiveTab])
 
   const scrollByPage = (direction: -1 | 1) => {
     const el = scrollerRef.current
@@ -215,7 +230,10 @@ export function MobileNav({
   return (
     <nav
       aria-label="Resume sections"
-      className="relative isolate shrink-0 overflow-hidden rounded-app-panel bg-app-surface"
+      className={cn(
+        'relative isolate shrink-0 overflow-hidden rounded-app-panel bg-app-surface',
+        className
+      )}
     >
       <div
         ref={scrollerRef}
