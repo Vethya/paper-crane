@@ -5,49 +5,52 @@
 @layer base {
   * {
     @apply box-border;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--app-text-muted) / 0.45) transparent;
   }
 
   :root {
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
+    color-scheme: light;
+    --background: 0 0% 100%;
+    --foreground: 240 9% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 240 9% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 222 47% 11%;
-    --primary-foreground: 210 20% 98%;
-    --secondary: 214 32% 91%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 214 32% 91%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 94%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 84%;
-    --input: 214 32% 84%;
-    --ring: 222 47% 20%;
-    --radius: 0.5rem;
+    --popover-foreground: 240 9% 9%;
+    --primary: 240 9% 9%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 12% 90%;
+    --secondary-foreground: 240 9% 9%;
+    --muted: 240 12% 90%;
+    --muted-foreground: 240 6% 39%;
+    --accent: 240 12% 90%;
+    --accent-foreground: 240 9% 9%;
+    --destructive: 358 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 88%;
+    --input: 240 6% 88%;
+    --ring: 240 9% 20%;
+    --radius: 1rem;
 
-    --app-background: 244 244 245;
+    --app-background: 240 240 243;
     --app-surface: 255 255 255;
-    --app-surface-elevated: 250 250 250;
-    --app-hover: 24 24 27 / 0.04;
-    --app-control: 24 24 27 / 0.04;
-    --app-control-hover: 24 24 27 / 0.07;
-    --app-border: 24 24 27 / 0.08;
-    --app-control-border: 24 24 27 / 0.12;
-    --app-border-strong: 24 24 27 / 0.2;
-    --app-text-muted: 113 113 122;
-    --app-foreground: 15 23 42;
-    --app-primary-hover: 30 41 59;
+    --app-surface-elevated: 244 244 247;
+    --app-hover: 234 234 239;
+    --app-control: 227 227 233;
+    --app-control-hover: 217 217 225;
+    --app-border: 12 12 20 / 0.09;
+    --app-control-border: 12 12 20 / 0.12;
+    --app-border-strong: 12 12 20 / 0.2;
+    --app-text-muted: 93 93 104;
+    --app-foreground: 20 20 24;
+    --app-primary-hover: 44 44 52;
 
     --slate-50: 248 250 252;
-    --slate-100: 15 23 42;
-    --slate-200: 30 41 59;
-    --slate-300: 51 65 85;
-    --slate-400: 71 85 105;
-    --slate-500: 100 116 139;
+    --slate-100: 20 20 24;
+    --slate-200: 38 38 44;
+    --slate-300: 60 60 68;
+    --slate-400: 89 89 99;
+    --slate-500: 93 93 104;
     --slate-600: 71 85 105;
     --slate-700: 51 65 85;
     --slate-800: 30 41 59;
@@ -83,45 +86,46 @@
   }
 
   .dark {
-    --background: 0 0% 2%;
-    --foreground: 0 0% 96%;
-    --card: 240 12% 5%;
-    --card-foreground: 0 0% 96%;
-    --popover: 240 12% 5%;
-    --popover-foreground: 0 0% 96%;
-    --primary: 240 5% 96%;
-    --primary-foreground: 0 0% 2%;
-    --secondary: 240 8% 8%;
-    --secondary-foreground: 0 0% 96%;
-    --muted: 240 8% 8%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 8% 10%;
-    --accent-foreground: 0 0% 96%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 240 6% 16%;
-    --input: 240 6% 16%;
-    --ring: 240 5% 84%;
+    color-scheme: dark;
+    --background: 240 5% 14%;
+    --foreground: 240 11% 96%;
+    --card: 240 5% 12%;
+    --card-foreground: 240 11% 96%;
+    --popover: 240 5% 14%;
+    --popover-foreground: 240 11% 96%;
+    --primary: 240 11% 96%;
+    --primary-foreground: 240 8% 5%;
+    --secondary: 240 5% 17%;
+    --secondary-foreground: 240 11% 96%;
+    --muted: 240 5% 17%;
+    --muted-foreground: 240 6% 66%;
+    --accent: 240 6% 21%;
+    --accent-foreground: 240 11% 96%;
+    --destructive: 358 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 5% 20%;
+    --input: 240 5% 20%;
+    --ring: 0 0% 87%;
 
-    --app-background: 9 9 11;
-    --app-surface: 17 17 19;
-    --app-surface-elevated: 24 24 27;
-    --app-hover: 255 255 255 / 0.04;
-    --app-control: 255 255 255 / 0.05;
-    --app-control-hover: 255 255 255 / 0.08;
-    --app-border: 255 255 255 / 0.07;
-    --app-control-border: 255 255 255 / 0.11;
+    --app-background: 11 11 13;
+    --app-surface: 21 21 23;
+    --app-surface-elevated: 29 29 32;
+    --app-hover: 34 34 38;
+    --app-control: 41 41 46;
+    --app-control-hover: 50 50 56;
+    --app-border: 255 255 255 / 0.08;
+    --app-control-border: 255 255 255 / 0.1;
     --app-border-strong: 255 255 255 / 0.2;
-    --app-text-muted: 161 161 170;
-    --app-foreground: 255 255 255;
-    --app-primary-hover: 228 228 231;
+    --app-text-muted: 163 163 173;
+    --app-foreground: 245 245 247;
+    --app-primary-hover: 255 255 255;
 
     --slate-50: 248 250 252;
-    --slate-100: 241 245 249;
-    --slate-200: 226 232 240;
-    --slate-300: 203 213 225;
-    --slate-400: 148 163 184;
-    --slate-500: 100 116 139;
+    --slate-100: 245 245 247;
+    --slate-200: 228 228 233;
+    --slate-300: 205 205 213;
+    --slate-400: 163 163 173;
+    --slate-500: 154 154 164;
     --slate-600: 71 85 105;
     --slate-700: 51 65 85;
     --slate-800: 30 41 59;
@@ -169,7 +173,11 @@
       'Helvetica Neue',
       Arial,
       sans-serif;
-    font-size: 0.95rem;
+  }
+
+  /* Not on html: its font size sets what 1rem is for every other size. */
+  body {
+    @apply text-sm;
   }
 
   html {

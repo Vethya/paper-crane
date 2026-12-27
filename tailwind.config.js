@@ -47,9 +47,9 @@ module.exports = {
           background: 'rgb(var(--app-background) / <alpha-value>)',
           surface: 'rgb(var(--app-surface) / <alpha-value>)',
           surfaceElevated: 'rgb(var(--app-surface-elevated) / <alpha-value>)',
-          hover: 'rgb(var(--app-hover))',
-          control: 'rgb(var(--app-control))',
-          controlHover: 'rgb(var(--app-control-hover))',
+          hover: 'rgb(var(--app-hover) / <alpha-value>)',
+          control: 'rgb(var(--app-control) / <alpha-value>)',
+          controlHover: 'rgb(var(--app-control-hover) / <alpha-value>)',
           border: 'rgb(var(--app-border))',
           controlBorder: 'rgb(var(--app-control-border))',
           borderStrong: 'rgb(var(--app-border-strong))',
@@ -82,10 +82,13 @@ module.exports = {
         green: 'rgb(var(--app-foreground) / <alpha-value>)'
       },
       borderRadius: {
-        'app-button': '0.5rem',
-        'app-card': '0.75rem',
-        'app-panel': '0.875rem',
-        'app-small': '0.25rem',
+        // Each box is rounder than the box inside it, so nested corners stay
+        // parallel.
+        'app-button': '1rem',
+        'app-card': '1.375rem',
+        'app-panel': '1.625rem',
+        'app-inner': '0.8125rem',
+        'app-small': '0.625rem',
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'
@@ -103,12 +106,10 @@ module.exports = {
           'sans-serif'
         ]
       },
-      fontSize: {
-        base: '0.95rem'
-      },
-      // Fast start, long soft stop: the app's one motion curve.
+      // Quick start, long soft stop, no overshoot: the app's one motion curve.
       transitionTimingFunction: {
-        'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)'
+        DEFAULT: 'cubic-bezier(0.32, 0.72, 0, 1)',
+        smooth: 'cubic-bezier(0.32, 0.72, 0, 1)'
       },
       keyframes: {
         'enter-up': {
@@ -117,7 +118,7 @@ module.exports = {
         }
       },
       animation: {
-        'enter-up': 'enter-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both'
+        'enter-up': 'enter-up 420ms cubic-bezier(0.32, 0.72, 0, 1) both'
       }
     }
   },

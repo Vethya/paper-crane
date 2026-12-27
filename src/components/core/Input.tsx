@@ -6,7 +6,7 @@ import clsx from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
 const fieldClasses =
-  'w-full rounded-app-button border border-app-border bg-app-control px-3 py-2 text-sm text-white transition-[border-color,background-color,box-shadow] placeholder:text-app-textMuted/70 hover:border-app-controlBorder focus:border-app-borderStrong focus:bg-transparent focus:outline-none focus:ring-[3px] focus:ring-white/[0.06] disabled:opacity-50'
+  'w-full rounded-app-button border border-app-border bg-app-control px-3 py-2 text-sm text-white transition-[border-color,background-color,box-shadow] placeholder:text-app-textMuted hover:border-app-controlBorder focus:border-app-borderStrong focus:bg-transparent focus:outline-none focus:ring-[3px] focus:ring-white/[0.06] disabled:opacity-50'
 
 interface StyledInputProps extends InputHTMLAttributes<HTMLInputElement> {
   className?: string
