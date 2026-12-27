@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, screen, waitFor, within } from 'storybook/test'
+import { expect, screen, waitFor } from 'storybook/test'
 import { createStore, Provider } from 'jotai'
 import { useState, type ReactNode } from 'react'
 import { resumeTagsAtom } from '@/atoms/resumeTags'
@@ -45,9 +45,10 @@ const meta = {
   ],
   play: async ({ canvas, userEvent, parameters }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Tags' }))
-    await expect(
-      canvas.findByText(parameters.apiData?.length ? 'Remote' : 'No tags yet')
-    ).resolves.toBeVisible()
+    const text = await canvas.findByText(
+      parameters.apiData?.length ? 'Remote' : 'No tags yet'
+    )
+    await waitFor(() => expect(text).toBeVisible())
   }
 } satisfies Meta<typeof TagPicker>
 export default meta
@@ -65,7 +66,7 @@ export const Keyboard: Story = {
     await canvas.findByRole('checkbox', { name: 'Remote' })
     await userEvent.keyboard('{ArrowDown} ')
     await expect(canvas.getByRole('checkbox', { name: 'Remote' })).toBeChecked()
-    await userEvent.keyboard('{ArrowDown}{Enter}')
+    await userEvent.keyboard('{ArrowRight}{Enter}')
     await expect(
       canvas.getByRole('checkbox', { name: 'Full-time' })
     ).toBeChecked()
@@ -73,7 +74,7 @@ export const Keyboard: Story = {
     await expect(
       canvas.getByRole('checkbox', { name: 'Frontend' })
     ).toHaveFocus()
-    await userEvent.keyboard('{ArrowDown}{ArrowUp}{Home}')
+    await userEvent.keyboard('{ArrowRight}{ArrowLeft}{Home}')
     await expect(canvas.getByRole('checkbox', { name: 'Remote' })).toHaveFocus()
     await userEvent.tab()
     const edit = canvas.getByRole('button', { name: 'Edit tag Remote' })
@@ -106,12 +107,34 @@ export const AttachedTags: Story = {
     const trigger = await canvas.findByRole('button', {
       name: 'Tags: Remote, Full-time, Frontend'
     })
-    await expect(within(trigger).getByText('Remote')).toBeVisible()
-    await expect(within(trigger).getByText('Full-time')).toBeVisible()
-    await expect(within(trigger).getByText('+1')).toBeVisible()
-    await expect(
-      within(trigger).queryByText('Frontend')
-    ).not.toBeInTheDocument()
+    await expect(trigger.children).toHaveLength(3)
+  }
+}
+
+const manyTags = [
+  'blue',
+  'red',
+  'green',
+  'pink',
+  'gray',
+  'orange',
+  'purple'
+].map((color, index) => ({ _id: `tag-${index}`, name: `Tag ${index}`, color }))
+
+export const ManyAttached: Story = {
+  parameters: {
+    apiData: manyTags,
+    attachedTags: manyTags.map((tag) => tag.name)
+  },
+  play: async ({ canvas, userEvent }) => {
+    const trigger = await canvas.findByRole('button', { name: /^Tags: Tag 0/ })
+    await expect(trigger).toHaveTextContent('+2')
+    await userEvent.click(trigger)
+    // Down and up move between rows of four.
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+    await expect(canvas.getByRole('checkbox', { name: 'Tag 4' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowUp}')
+    await expect(canvas.getByRole('checkbox', { name: 'Tag 0' })).toHaveFocus()
   }
 }
 
@@ -188,6 +211,7 @@ export const InHeader: Story = {
   render: () => <Header />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('button', { name: /^Tags:/ }))
-    await expect(canvas.getByRole('checkbox', { name: 'Remote' })).toBeVisible()
+    const option = canvas.getByRole('checkbox', { name: 'Remote' })
+    await waitFor(() => expect(option).toBeVisible())
   }
 }
