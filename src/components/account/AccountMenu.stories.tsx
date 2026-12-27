@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, screen, spyOn, waitFor } from 'storybook/test'
-import { applyTheme, getStoredTheme } from '@/components/theme/ThemeProvider'
+import { expect, fireEvent, screen, spyOn, waitFor } from 'storybook/test'
+import {
+  applyTheme,
+  getStoredTheme,
+  isThemeFading
+} from '@/components/theme/ThemeProvider'
 import { AccountMenu } from './AccountMenu'
 
 const meta = {
@@ -54,7 +58,9 @@ export const AsksBeforeLoggingOut: Story = {
 export const FadesBetweenThemes: Story = {
   args: { row: true },
   globals: { theme: 'dark' },
-  beforeEach: () => {
+  beforeEach: async () => {
+    // A fade from the story before would swallow the first click.
+    await waitFor(() => expect(isThemeFading()).toBe(false))
     const theme = getStoredTheme()
     applyTheme('dark')
     return () => applyTheme(theme)
@@ -70,6 +76,10 @@ export const FadesBetweenThemes: Story = {
     )
     await expect(fade).toHaveBeenCalledOnce()
     await expect(getStoredTheme()).toBe('light')
+    await screen.findByRole('menuitem', { name: 'Dark mode' })
+    await expect(screen.getByRole('menu')).toHaveAttribute('data-state', 'open')
+
+    await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
   }
 }
@@ -90,6 +100,29 @@ export const SwitchesAtOnceWithReducedMotion: Story = {
     )
     await expect(document.documentElement).not.toHaveClass('dark')
     await expect(fade).not.toHaveBeenCalled()
+    await screen.findByRole('menuitem', { name: 'Dark mode' })
+    await expect(screen.getByRole('menu')).toHaveAttribute('data-state', 'open')
+
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+  }
+}
+
+export const StaysOpenWhenClickedDuringTheFade: Story = {
+  ...FadesBetweenThemes,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Jordan Diaz/ }))
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Light mode' })
+    )
+    // The browser sends clicks to the page while the fade covers it.
+    await expect(isThemeFading()).toBe(true)
+    await fireEvent.pointerDown(document.documentElement)
+    await waitFor(() => expect(isThemeFading()).toBe(false))
+    await screen.findByRole('menuitem', { name: 'Dark mode' })
+    await expect(screen.getByRole('menu')).toHaveAttribute('data-state', 'open')
+
+    await fireEvent.pointerDown(document.documentElement)
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
   }
 }
