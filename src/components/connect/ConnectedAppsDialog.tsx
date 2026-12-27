@@ -11,12 +11,12 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { LoadingLabel } from '@/components/ui/loading-label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { urlHost } from '@/lib/mcpAuth'
 import { consentsQuery, type Consent } from '@/lib/queries'
 import { AI_APPS, findAiApp } from './apps'
 import { AppTile } from './ConnectCard'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 type RemovableApp = { clientId: string; name: string }
 
@@ -67,29 +67,15 @@ export function ConnectedAppsDialog({ open, onOpenChange }: Props) {
           </DialogDescription>
         </DialogHeader>
         <AppList onRemove={(app) => setApp({ ...app, asking: true })} />
-        <Dialog open={app.asking} onOpenChange={() => !busy && stopAsking()}>
-          <DialogContent showCloseButton={false} className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Remove {app.name}?</DialogTitle>
-              <DialogDescription>
-                It will lose access to your resumes. You can add it back later.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex justify-end gap-2 pt-2">
-              <Button variant="secondary" disabled={busy} onClick={stopAsking}>
-                Cancel
-              </Button>
-              <button
-                disabled={busy}
-                aria-busy={busy}
-                onClick={remove}
-                className="h-9 rounded-app-button bg-red-600 px-4 text-sm font-medium text-[rgb(255_255_255)] transition hover:bg-red-500 disabled:opacity-50"
-              >
-                <LoadingLabel loading={busy}>Remove</LoadingLabel>
-              </button>
-            </div>
-          </DialogContent>
-        </Dialog>
+        <ConfirmDialog
+          open={app.asking}
+          onOpenChange={stopAsking}
+          title={`Remove ${app.name}?`}
+          description="It will lose access to your resumes. You can add it back later."
+          confirmLabel="Remove"
+          onConfirm={remove}
+          busy={busy}
+        />
       </DialogContent>
     </Dialog>
   )

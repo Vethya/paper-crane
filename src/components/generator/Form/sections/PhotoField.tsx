@@ -6,13 +6,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useWatch } from 'react-hook-form'
 import type { PixelCrop } from 'react-image-crop'
 import { CameraIcon } from '@/components/ui/icons'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/sonner'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
@@ -24,6 +17,7 @@ import { saveResumePhoto } from '@/lib/saveResumePhoto'
 import { PHOTO_TEMPLATES, supportsPhoto } from '@/lib/templates/photo'
 import type { FormValues } from '@/types'
 import { PhotoCropDialog } from './PhotoCropDialog'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 const photoTemplates = new Intl.ListFormat('en', {
   type: 'disjunction'
@@ -181,44 +175,16 @@ export function PhotoField() {
         />
       )}
       {resumeId && (
-        <Dialog
+        <ConfirmDialog
           open={confirmOpen}
-          onOpenChange={(open) => !saving && setConfirmOpen(open)}
-        >
-          <DialogContent
-            showCloseButton={false}
-            onCloseAutoFocus={returnFocus}
-            className="max-w-sm"
-          >
-            <DialogHeader>
-              <DialogTitle>Remove photo?</DialogTitle>
-              <DialogDescription>
-                The photo will be deleted from this resume. This action cannot
-                be undone.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex justify-end gap-2 pt-2">
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={saving}
-                onClick={() => setConfirmOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                // The theme's red is too light for white text in light mode.
-                className="bg-red-600 text-[rgb(255_255_255)] hover:bg-red-700"
-                disabled={saving}
-                onClick={() => save(resumeId, null)}
-              >
-                {saving ? 'Removing…' : 'Remove'}
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+          onOpenChange={setConfirmOpen}
+          onCloseAutoFocus={returnFocus}
+          title="Remove photo?"
+          description="The photo will be deleted from this resume. This action cannot be undone."
+          confirmLabel="Remove"
+          onConfirm={() => save(resumeId, null)}
+          busy={saving}
+        />
       )}
     </div>
   )

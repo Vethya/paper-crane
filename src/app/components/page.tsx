@@ -27,15 +27,8 @@ import {
   type ResumeComponentContent,
   type ResumeComponentType
 } from '@/lib/resumeComponents'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 const EMPTY_COMPONENTS: ResumeComponent[] = []
 
@@ -68,6 +61,7 @@ function ComponentsContent() {
   const [editing, setEditing] = useState<ResumeComponent | null>(null)
   const [details, setDetails] = useState<ResumeComponent | null>(null)
   const [deleting, setDeleting] = useState<ResumeComponent | null>(null)
+  const [removing, setRemoving] = useState(false)
 
   useEffect(() => {
     if (!isPending && !session) {
@@ -132,12 +126,18 @@ function ComponentsContent() {
     setEditing(null)
   }
 
-  async function deleteComponent() {
+  async function confirmDelete() {
     if (!deleting) return
-    const res = await fetch(`/api/components/${deleting._id}`, {
+    setRemoving(true)
+    await deleteComponent(deleting)
+    setRemoving(false)
+  }
+
+  async function deleteComponent({ _id }: ResumeComponent) {
+    const res = await fetch(`/api/components/${_id}`, {
       method: 'DELETE'
-    })
-    if (!res.ok) {
+    }).catch(() => null)
+    if (!res?.ok) {
       toast.error('Unable to delete component.')
       return
     }
@@ -145,13 +145,13 @@ function ComponentsContent() {
     const state = client.getQueryState(queryKey)
     await client.cancelQueries({ queryKey })
     client.setQueryData<ResumeComponent[]>(queryKey, (items) =>
-      items?.filter((item) => item._id !== deleting._id)
+      items?.filter((item) => item._id !== _id)
     )
     // The cancelled refresh may have been fetching a confirmed save.
     if (state && (state.fetchStatus !== 'idle' || state.isInvalidated)) {
       await client.invalidateQueries({ queryKey })
     }
-    setDetails((current) => (current?._id === deleting._id ? null : current))
+    setDetails((current) => (current?._id === _id ? null : current))
     setDeleting(null)
     toast.success('Component deleted.')
   }
@@ -330,35 +330,15 @@ function ComponentsContent() {
         onDelete={(item) => setDeleting(item)}
       />
 
-      <Dialog
-        open={!!deleting}
+      <ConfirmDialog
+        open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-      >
-        <DialogContent showCloseButton={false} className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Delete this component?</DialogTitle>
-            <DialogDescription>
-              Existing resumes won&apos;t be changed.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <button
-              type="button"
-              onClick={() => setDeleting(null)}
-              className="rounded-app-button border border-app-controlBorder bg-app-control px-4 py-2 text-sm text-white transition hover:bg-app-controlHover"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={deleteComponent}
-              className="rounded-app-button bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-500"
-            >
-              Delete
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        title="Delete this component?"
+        description="Resumes that already use it won't change."
+        confirmLabel="Delete"
+        onConfirm={confirmDelete}
+        busy={removing}
+      />
     </div>
   )
 }
