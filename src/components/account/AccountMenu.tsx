@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useSyncExternalStore } from 'react'
 import { ConnectedAppsDialog } from '@/components/connect/ConnectedAppsDialog'
 import { UserAvatar } from '@/components/core/UserAvatar'
-import { applyTheme, getStoredTheme } from '@/components/theme/ThemeProvider'
+import { fadeToTheme, getStoredTheme } from '@/components/theme/ThemeProvider'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
@@ -110,7 +110,7 @@ export function AccountMenu({ row, showResumesLink }: Props) {
             </DropdownMenuItem>
           )}
           <DropdownMenuItem
-            onClick={() => applyTheme(theme === 'dark' ? 'light' : 'dark')}
+            onClick={() => fadeToTheme(theme === 'dark' ? 'light' : 'dark')}
           >
             {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
             {theme === 'dark' ? 'Light mode' : 'Dark mode'}

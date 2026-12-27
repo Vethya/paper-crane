@@ -323,3 +323,16 @@
     animation: none;
   }
 }
+
+/* The light and dark switch: the old look fades into the new one. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 250ms;
+}
+
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
