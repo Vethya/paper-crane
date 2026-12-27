@@ -21,6 +21,7 @@ import {
   AGENT_MODES,
   type AgentMode
 } from '../../../atoms/agentAtom'
+import { Button } from '@/components/ui/button'
 
 const MODE_ICONS: Record<AgentMode, AppIcon> = {
   Chat: ChatIcon,
@@ -187,14 +188,14 @@ export function AgentComposer({ onSend }: AgentComposerProps) {
           </div>
 
           {/* Send button */}
-          <button
+          <Button
             aria-label="Send message"
             onClick={submit}
             disabled={!canSend}
-            className="flex h-8 w-8 items-center justify-center rounded-app-button bg-white text-app-background transition hover:bg-app-primaryHover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:bg-app-control disabled:text-slate-500"
+            size="icon"
           >
             <ArrowUpIcon className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
       </div>
       <p className="mt-2 text-center text-xs text-slate-400">

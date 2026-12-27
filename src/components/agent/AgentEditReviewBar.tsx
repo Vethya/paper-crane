@@ -18,6 +18,7 @@ import {
   type PendingEdit
 } from '../../atoms/agentEdits'
 import { formSetValueAtom, formDataAtom } from '../../atoms/formData'
+import { Button } from '@/components/ui/button'
 
 const SECTION_LABELS: Record<string, string> = {
   basics: 'Personal info',
@@ -358,9 +359,9 @@ export function AgentEditReviewBar() {
               </button>
             </div>
             {/* Summary row */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
               <SparkleIcon className="review-accent-icon h-4 w-4 shrink-0" />
-              <p className="flex-1 text-sm text-slate-200 truncate">
+              <p className="min-w-0 flex-1 truncate text-sm text-slate-200">
                 <span className="review-accent-text font-medium">
                   {pendingCount} change{pendingCount !== 1 ? 's' : ''} to review
                 </span>
@@ -394,23 +395,20 @@ export function AgentEditReviewBar() {
                 </button>
               </div>
 
-              <div className="flex shrink-0 gap-2">
-                <button
+              <div className="flex w-full shrink-0 gap-2 max-sm:[&>*]:flex-1 sm:w-auto">
+                <Button
                   type="button"
                   onClick={rejectAll}
-                  className="flex h-8 items-center gap-1.5 rounded-app-button px-3 text-xs font-medium text-slate-400 transition-colors hover:bg-app-control hover:text-white"
+                  variant="ghost"
+                  size="sm"
                 >
-                  <UndoIcon className="h-3 w-3" />
+                  <UndoIcon />
                   Restore all
-                </button>
-                <button
-                  type="button"
-                  onClick={approveAll}
-                  className="flex h-8 items-center gap-1.5 rounded-app-button bg-white px-3 text-xs font-semibold text-app-background transition-colors hover:bg-app-primaryHover"
-                >
-                  <CheckIcon className="h-3 w-3" />
+                </Button>
+                <Button type="button" onClick={approveAll} size="sm">
+                  <CheckIcon />
                   Keep all
-                </button>
+                </Button>
               </div>
             </div>
           </div>

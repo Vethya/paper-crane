@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CloseIcon, SearchIcon } from '@/components/ui/icons'
 import { AgentHistoryItem, type SessionPreview } from './AgentHistoryItem'
+import { Button } from '@/components/ui/button'
 
 interface AgentHistoryDialogProps {
   resumeId: string
@@ -91,13 +92,14 @@ export function AgentHistoryDialog({
             <span className="text-sm font-medium text-slate-200">
               Chat history
             </span>
-            <button
+            <Button
               onClick={onClose}
-              className="rounded-app-button border border-transparent p-1.5 text-slate-300 transition hover:border-app-controlBorder hover:bg-app-control hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              variant="ghost"
+              size="icon"
               aria-label="Close history"
             >
-              <CloseIcon className="h-5 w-5" />
-            </button>
+              <CloseIcon />
+            </Button>
           </div>
 
           <div className="mx-4 border-b border-app-border" />

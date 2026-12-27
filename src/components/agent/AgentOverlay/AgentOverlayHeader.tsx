@@ -1,6 +1,7 @@
 'use client'
 
 import { CloseIcon, HistoryIcon, NewChatIcon } from '@/components/ui/icons'
+import { Button } from '@/components/ui/button'
 
 interface AgentOverlayHeaderProps {
   onClose: () => void
@@ -15,29 +16,28 @@ export function AgentOverlayHeader({
 }: AgentOverlayHeaderProps) {
   return (
     <div className="flex h-14 shrink-0 items-center justify-between px-4">
-      <button
-        onClick={onHistoryClick}
-        className="flex items-center gap-2 rounded-app-button px-3 py-1.5 text-sm font-medium text-slate-400 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
+      <Button onClick={onHistoryClick} variant="ghost" size="sm">
         <HistoryIcon className="h-4 w-4" />
         History
-      </button>
+      </Button>
 
       <div className="flex items-center gap-1">
-        <button
+        <Button
           onClick={onNewChat}
-          className="rounded-app-button p-2 text-slate-400 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          variant="ghost"
+          size="icon"
           aria-label="New chat"
         >
           <NewChatIcon className="h-4 w-4" />
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={onClose}
-          className="rounded-app-button p-2 text-slate-400 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          variant="ghost"
+          size="icon"
           aria-label="Close agent"
         >
           <CloseIcon className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
     </div>
   )

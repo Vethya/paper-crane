@@ -19,6 +19,7 @@ import { Label } from '@/components/ui/label'
 import { LoadingLabel } from '@/components/ui/loading-label'
 import { toast } from '@/components/ui/sonner'
 import { errorMessage } from '@/lib/errorMessage'
+import { Button } from '@/components/ui/button'
 
 const JSON_FILE = /\.json$/i
 
@@ -237,21 +238,20 @@ export function ImportResumeDialog({
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0 bg-transparent border-t-0 pt-2">
-            <button
+            <Button
               onClick={() => handleOpenChange(false)}
               disabled={isBusy}
-              className="rounded-app-button border border-app-controlBorder bg-app-control px-4 py-2 text-sm text-white transition hover:bg-app-controlHover disabled:opacity-50"
+              variant="secondary"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleImport}
               disabled={isBusy || !parsedContent || !title.trim()}
               aria-busy={isBusy}
-              className="inline-flex items-center justify-center gap-2 rounded-app-button border border-white/90 bg-white px-4 py-2 text-sm font-medium text-app-background transition hover:bg-app-primaryHover disabled:opacity-50"
             >
               <LoadingLabel loading={isBusy}>Import</LoadingLabel>
-            </button>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

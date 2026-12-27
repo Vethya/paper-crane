@@ -9,6 +9,7 @@ import {
 } from '../../atoms/agentEdits'
 import { formSetValueAtom, formDataAtom } from '../../atoms/formData'
 import { useAdvanceFocusedEdit } from '../../hooks/useAdvanceFocusedEdit'
+import { Button } from '@/components/ui/button'
 
 interface Props {
   edit: NewEntryEdit | RemoveEntryEdit
@@ -104,24 +105,26 @@ export function AgentEntryEditControls({ edit }: Props) {
       <div className="mt-1.5 flex items-start gap-2">
         <p className="flex-1 text-xs leading-5 text-red-400">{edit.reason}</p>
         <div className="flex shrink-0 gap-1">
-          <button
+          <Button
             type="button"
             onClick={handleRemoveKeep}
             title="Keep this entry"
-            className="flex h-7 items-center gap-1 rounded-app-button bg-app-control px-2.5 text-xs font-medium text-white transition-colors hover:bg-app-controlHover"
+            variant="secondary"
+            size="sm"
           >
-            <CheckIcon className="h-3 w-3" />
+            <CheckIcon />
             Keep
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={handleRemoveConfirm}
             title="Confirm removal of this entry"
-            className="flex h-7 items-center gap-1 rounded-app-button px-2.5 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/10"
+            variant="ghost-destructive"
+            size="sm"
           >
-            <TrashIcon className="h-3 w-3" />
+            <TrashIcon />
             Remove
-          </button>
+          </Button>
         </div>
       </div>
     )
@@ -131,24 +134,26 @@ export function AgentEntryEditControls({ edit }: Props) {
     <div className="mt-1.5 flex items-start gap-2">
       <p className="review-reason flex-1 text-xs leading-5">{edit.reason}</p>
       <div className="flex shrink-0 gap-1">
-        <button
+        <Button
           type="button"
           onClick={handleAppendKeep}
           title="Keep this entry"
-          className="flex h-7 items-center gap-1 rounded-app-button bg-app-control px-2.5 text-xs font-medium text-white transition-colors hover:bg-app-controlHover"
+          variant="secondary"
+          size="sm"
         >
-          <CheckIcon className="h-3 w-3" />
+          <CheckIcon />
           Keep
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={handleAppendRemove}
           title="Remove this entry"
-          className="flex h-7 items-center gap-1 rounded-app-button px-2.5 text-xs font-medium text-slate-400 transition-colors hover:bg-app-control hover:text-white"
+          variant="ghost"
+          size="sm"
         >
-          <UndoIcon className="h-3 w-3" />
+          <UndoIcon />
           Remove
-        </button>
+        </Button>
       </div>
     </div>
   )

@@ -35,6 +35,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
 
 const EMPTY_COMPONENTS: ResumeComponent[] = []
 
@@ -173,17 +174,16 @@ function ComponentsContent() {
               Reusable resume entries you can copy into saved resumes.
             </p>
           </div>
-          <button
+          <Button
             type="button"
             onClick={() => {
               setEditing(null)
               setEditorOpen(true)
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-app-button border border-white/90 bg-white px-4 py-2 text-sm font-medium text-app-background transition hover:bg-app-primaryHover"
           >
             <PlusIcon size={16} />
             {componentMeta[activeType].newLabel}
-          </button>
+          </Button>
         </div>
 
         <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -257,14 +257,14 @@ function ComponentsContent() {
             <p className="mb-4 text-slate-400">
               You haven&apos;t saved any reusable components yet.
             </p>
-            <button
+            <Button
               type="button"
               onClick={() => setEditorOpen(true)}
-              className="inline-flex items-center gap-2 rounded-app-button border border-app-controlBorder bg-app-control px-5 py-2 text-sm text-white transition hover:border-app-borderStrong hover:bg-app-controlHover"
+              variant="secondary"
             >
               <PlusIcon size={15} />
               {componentMeta[activeType].newLabel}
-            </button>
+            </Button>
           </div>
         )}
 
@@ -277,14 +277,14 @@ function ComponentsContent() {
                 No {componentMeta[activeType].pluralLabel.toLowerCase()} match
                 this view.
               </p>
-              <button
+              <Button
                 type="button"
                 onClick={() => setEditorOpen(true)}
-                className="inline-flex items-center gap-2 rounded-app-button border border-app-controlBorder bg-app-control px-5 py-2 text-sm text-white transition hover:border-app-borderStrong hover:bg-app-controlHover"
+                variant="secondary"
               >
                 <PlusIcon size={15} />
                 {componentMeta[activeType].newLabel}
-              </button>
+              </Button>
             </div>
           )}
 
