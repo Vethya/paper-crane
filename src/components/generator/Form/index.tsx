@@ -40,7 +40,7 @@ import {
   readDraft,
   type Recovery
 } from '../../../lib/draftRecovery'
-import { Button, PrimaryButton } from '../../core/Button'
+import { Button } from '@/components/ui/button'
 import { RecoveryBanner } from '../RecoveryBanner'
 import { twMerge } from 'tailwind-merge'
 
@@ -524,18 +524,19 @@ export function Form({
                       : 'Your edits are not saved until you choose. Load latest discards them. Keep mine replaces the other change.'}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <PrimaryButton
+                    <Button
                       type="button"
-                      className="h-8"
+                      size="sm"
                       disabled={external.loading}
                       onClick={() => void external.loadLatest()}
                     >
                       Load latest
-                    </PrimaryButton>
+                    </Button>
                     {!external.reviewing && (
                       <Button
                         type="button"
-                        className="h-8"
+                        variant="secondary"
+                        size="sm"
                         disabled={external.loading}
                         onClick={() => void external.keepMine()}
                       >

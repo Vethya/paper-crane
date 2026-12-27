@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { FcGoogle } from 'react-icons/fc'
+import { GoogleLogo } from '@/components/connect/GoogleLogo'
 import { authClient } from '@/db/auth-client'
 import { Logo } from '@/components/core/Logo'
-import { Button } from '@/components/core/Button'
+import { Button } from '@/components/ui/button'
 import { findAiApp } from '@/components/connect/apps'
 import { ConnectCard, ExpiredLink } from '@/components/connect/ConnectCard'
 import { urlHost } from '@/lib/mcpAuth'
@@ -41,10 +41,11 @@ export default function LoginPage() {
   const googleButton = (
     <Button
       type="button"
-      className="w-full min-w-0 gap-2 rounded-app-button"
+      variant="secondary"
+      className="w-full"
       onClick={handleGoogle}
     >
-      <FcGoogle size={18} />
+      <GoogleLogo />
       Continue with Google
     </Button>
   )

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { CheckIcon } from '@/components/ui/icons'
 import { authClient } from '@/db/auth-client'
-import { Button, PrimaryButton } from '@/components/core/Button'
+import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/core/UserAvatar'
 import { describeScopes, urlHost } from '@/lib/mcpAuth'
 import { findAiApp } from './apps'
@@ -107,19 +107,19 @@ export function ApproveScreen({ clientId, redirectUri, scope }: Props) {
       <div className="mt-6 grid grid-cols-2 gap-3">
         <Button
           type="button"
-          className="h-10"
+          variant="secondary"
           disabled={submitting}
           onClick={() => respond(false)}
         >
           Deny
         </Button>
-        <PrimaryButton
+        <Button
           type="button"
           disabled={submitting}
           onClick={() => respond(true)}
         >
           Allow
-        </PrimaryButton>
+        </Button>
       </div>
 
       <p className="mt-4 text-balance text-center text-xs text-slate-400 [overflow-wrap:anywhere]">

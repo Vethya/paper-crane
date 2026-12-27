@@ -15,9 +15,7 @@ export default defineConfig({
             'next/link',
             'next/navigation',
             'react-hook-form',
-            'react-icons/fi',
             'zod',
-            'react-icons/md',
             'react-markdown',
             'remark-gfm'
           ]

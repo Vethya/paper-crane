@@ -79,7 +79,7 @@ export function PhotoCropDialog({
         <div className="flex justify-end gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={onCancel}
             disabled={saving}
           >

@@ -5,26 +5,23 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-app-button text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-smooth focus-visible:outline-none motion-safe:active:scale-[0.97] focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex shrink-0 items-center justify-center gap-[7px] whitespace-nowrap rounded-full font-semibold transition-[color,background-color,opacity,transform] duration-200 ease-smooth focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45 motion-safe:active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default:
-          'bg-primary text-primary-foreground shadow hover:bg-primary/90',
+        default: 'bg-white text-app-background hover:bg-app-primaryHover',
+        secondary: 'bg-app-control text-white hover:bg-app-controlHover',
+        ghost: 'text-slate-400 hover:bg-app-control hover:text-white',
         destructive:
-          'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
-        outline:
-          'border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground',
-        secondary:
-          'bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
-        link: 'text-primary underline-offset-4 hover:underline'
+          'bg-destructive text-destructive-foreground hover:bg-[hsl(358_62%_44%)]',
+        'ghost-destructive': 'text-red-400 hover:bg-red-500/10'
       },
+      // Larger on phones, where a finger needs a bigger target.
       size: {
-        default: 'h-9 px-4 py-2',
-        sm: 'h-8 rounded-app-button px-3 text-xs',
-        lg: 'h-10 rounded-app-button px-8',
-        icon: 'h-9 w-9'
+        default:
+          'h-[2.625rem] px-4 text-[0.9375rem] sm:h-[2.1875rem] sm:text-sm',
+        sm: 'h-[2.375rem] px-3.5 text-[0.8125rem] sm:h-[1.8125rem] sm:px-3',
+        icon: 'size-10 sm:size-[1.875rem]'
       }
     },
     defaultVariants: {

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { authClient } from '@/db/auth-client'
-import { Button } from '@/components/core/Button'
+import { Button } from '@/components/ui/button'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import {
   Dialog,
@@ -81,7 +81,7 @@ export function ConnectedAppsDialog({ open, onOpenChange }: Props) {
               </DialogDescription>
             </DialogHeader>
             <div className="flex justify-end gap-2 pt-2">
-              <Button disabled={busy} onClick={stopAsking}>
+              <Button variant="secondary" disabled={busy} onClick={stopAsking}>
                 Cancel
               </Button>
               <button
@@ -117,7 +117,9 @@ function AppList({ onRemove }: { onRemove: (app: RemovableApp) => void }) {
     return (
       <div role="alert" className="flex items-center gap-3 text-sm">
         <p className="mr-auto">Could not load your connected apps.</p>
-        <Button onClick={() => refetch()}>Try again</Button>
+        <Button variant="secondary" onClick={() => refetch()}>
+          Try again
+        </Button>
       </div>
     )
 
@@ -171,21 +173,23 @@ function AppRow({ clientId, consent, onRemove }: AppRowProps) {
       </div>
       {consent ? (
         <Button
+          variant="secondary"
           aria-label={`Remove ${name}`}
           onClick={() => onRemove({ clientId, name })}
         >
           Remove
         </Button>
       ) : (
-        <a
-          href={app?.connectHref}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Connect ${name}`}
-          className="flex h-9 items-center rounded-app-button bg-white px-4 text-sm font-medium text-app-background transition hover:bg-app-primaryHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Connect
-        </a>
+        <Button asChild>
+          <a
+            href={app?.connectHref}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Connect ${name}`}
+          >
+            Connect
+          </a>
+        </Button>
       )}
     </li>
   )
