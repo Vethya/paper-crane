@@ -3,6 +3,7 @@ import { useState, type ComponentProps } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { expect, waitFor } from 'storybook/test'
 import { withForm } from '@/stories/fixtures/FormFixture'
+import { withItems } from '@/stories/sortableDrag'
 import Keywords from './Keywords'
 
 const meta = {
@@ -31,6 +32,8 @@ export const EditInPlace: Story = {
   play: async ({ canvas, userEvent }) => {
     const chip = canvas.getByRole('button', { name: 'TypeScript' })
     const box = chip.parentElement!
+    // The chip zooms in when it appears.
+    await Promise.all(box.getAnimations().map((zoom) => zoom.finished))
     const before = box.getBoundingClientRect()
     await userEvent.dblClick(chip)
     const input = canvas.getByRole('textbox', { name: 'Edit TypeScript' })
@@ -130,5 +133,31 @@ export const SwitchWindow: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Kubernetes' })
     ).toBeVisible()
+  }
+}
+
+// An AI edit or the API can leave a blank keyword. It gets no chip, and every
+// button still acts on its own chip.
+const blankSkill = [{ name: 'Tools', keywords: ['Git', '', 'Docker', 'Rust'] }]
+const chips = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll('[aria-label^="Remove "]'), (button) =>
+    button.getAttribute('aria-label')!.replace('Remove ', '')
+  )
+
+export const BlankKeyword: Story = {
+  decorators: withItems('skills', blankSkill),
+  render: (args) => <SaveBelow {...args} />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await expect(chips(canvasElement)).toEqual(['Git', 'Docker', 'Rust'])
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Docker' }))
+    await expect(chips(canvasElement)).toEqual(['Git', 'Rust'])
+    await userEvent.dblClick(canvas.getByRole('button', { name: 'Rust' }))
+    await userEvent.keyboard('{Control>}a{/Control}Go{Enter}')
+    await expect(chips(canvasElement)).toEqual(['Git', 'Go'])
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Go' })).toHaveFocus()
+    )
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }))
+    await expect(canvas.getByRole('status')).toHaveTextContent('Git, Go')
   }
 }

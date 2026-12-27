@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { useFieldArray, useFormContext } from 'react-hook-form'
 import { useAtom } from 'jotai'
 import { CloseIcon } from '@/components/ui/icons'
 import { EditReviewActions } from '../../../core/EditReviewActions'
@@ -12,6 +11,7 @@ import {
 } from '../../../../atoms/agentEdits'
 import { useAdvanceFocusedEdit } from '../../../../hooks/useAdvanceFocusedEdit'
 import { cn } from '@/lib/utils'
+import { hasText, useTextRows } from './useTextRows'
 
 interface KeywordProps {
   label: string
@@ -59,28 +59,17 @@ export default function Keywords({
   placeholder,
   className
 }: KeywordProps) {
-  const { getValues } = useFormContext()
-  const { fields, append, remove, replace, update } = useFieldArray({
-    name
-  })
+  // An AI edit or the API can leave a blank keyword. It gets no chip.
+  const { ids, values, append, remove, replace, update } = useTextRows(
+    name,
+    hasText
+  )
   const [pendingEdits, setPendingEdits] = useAtom(agentPendingEditsAtom)
   const advanceFocusedEdit = useAdvanceFocusedEdit()
   const [draft, setDraft] = useState('')
   const inputId = useId()
   const appliedEditId = useRef<string | null>(null)
-  const listRef = useRef<HTMLDivElement>(null)
   const afterClick = useAfterClick()
-  // update() gives the edited chip a new key, so the list restores its focus.
-  const refocusIndex = useRef<number | null>(null)
-
-  useEffect(() => {
-    const index = refocusIndex.current
-    if (index === null) return
-    refocusIndex.current = null
-    listRef.current
-      ?.querySelectorAll<HTMLElement>('[data-keyword-text]')
-      [index]?.focus()
-  }, [fields])
 
   const fieldEdit = pendingEdits.find(
     (e): e is FieldEdit =>
@@ -121,7 +110,7 @@ export default function Keywords({
 
   function addDraft() {
     const value = draft.trim()
-    if (value) append(value, { shouldFocus: false })
+    if (value) append(value)
     setDraft('')
   }
 
@@ -131,28 +120,24 @@ export default function Keywords({
         {label}
       </Label>
       <div
-        ref={listRef}
         className={cn(
           'flex flex-wrap gap-[7px] rounded-app-button bg-app-control p-2 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-ring',
           fieldEdit && 'review-field-highlight'
         )}
       >
-        {fields.map((field, i) => (
+        {values.map((value, i) => (
           <KeywordChip
-            key={field.id}
-            value={getValues(`${name}.${i}`)}
+            key={ids[i]}
+            value={value}
             editable={!fieldEdit}
-            onChange={(value, returnFocus) => {
-              if (returnFocus) refocusIndex.current = i
-              update(i, value)
-            }}
+            onChange={(next) => update(i, next)}
             onRemove={() => remove(i)}
           />
         ))}
         <input
           id={inputId}
           value={draft}
-          placeholder={fields.length ? 'Add keyword' : placeholder}
+          placeholder={values.length ? 'Add keyword' : placeholder}
           enterKeyHint="done"
           onChange={(event) => setDraft(event.target.value)}
           // Leaving the field keeps what was typed.
@@ -183,7 +168,7 @@ export default function Keywords({
 interface KeywordChipProps {
   value: string
   editable: boolean
-  onChange: (value: string, returnFocus: boolean) => void
+  onChange: (value: string) => void
   onRemove: () => void
 }
 
@@ -225,8 +210,8 @@ function KeywordChip({
     finished.current = true
     const next = draft.trim()
     setDraft(null)
-    if (save && next && next !== value) onChange(next, returnFocus)
-    else refocus.current = returnFocus
+    refocus.current = returnFocus
+    if (save && next && next !== value) onChange(next)
   }
 
   return (
@@ -266,7 +251,6 @@ function KeywordChip({
         <button
           ref={textRef}
           type="button"
-          data-keyword-text
           onDoubleClick={startEditing}
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === 'F2') {
