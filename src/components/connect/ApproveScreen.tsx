@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Check } from 'lucide-react'
+import { CheckIcon } from '@/components/ui/icons'
 import { authClient } from '@/db/auth-client'
 import { Button, PrimaryButton } from '@/components/core/Button'
 import { UserAvatar } from '@/components/core/UserAvatar'
@@ -79,7 +79,7 @@ export function ApproveScreen({ clientId, redirectUri, scope }: Props) {
       <ul aria-label="It will be able to" className="mt-5 space-y-3">
         {describeScopes(scope).map(({ title, detail }) => (
           <li key={title} className="flex gap-2.5 text-sm text-white">
-            <Check
+            <CheckIcon
               size={16}
               aria-hidden="true"
               className="mt-0.5 shrink-0 text-emerald-500"

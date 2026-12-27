@@ -6,14 +6,14 @@ import { formDataAtom } from '../../../atoms/formData'
 import { agentMessagesAtom } from '../../../atoms/agentAtom'
 import { agentWarnings } from '../../../lib/agentLimits'
 import {
-  ChevronDown,
-  Check,
-  MessageCircle,
-  ClipboardList,
-  Wand,
-  type LucideIcon,
-  ArrowUp
-} from 'lucide-react'
+  ArrowUpIcon,
+  ChatIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  FeedbackIcon,
+  WandIcon,
+  type AppIcon
+} from '@/components/ui/icons'
 import {
   agentDraftAtom,
   agentModeAtom,
@@ -22,10 +22,10 @@ import {
   type AgentMode
 } from '../../../atoms/agentAtom'
 
-const MODE_ICONS: Record<AgentMode, LucideIcon> = {
-  Chat: MessageCircle,
-  Feedback: ClipboardList,
-  Tailoring: Wand
+const MODE_ICONS: Record<AgentMode, AppIcon> = {
+  Chat: ChatIcon,
+  Feedback: FeedbackIcon,
+  Tailoring: WandIcon
 }
 
 const MODE_PLACEHOLDERS: Record<AgentMode, string> = {
@@ -157,7 +157,7 @@ export function AgentComposer({ onSend }: AgentComposerProps) {
             >
               <ActiveIcon className="h-3.5 w-3.5" />
               {mode}
-              <ChevronDown
+              <ChevronDownIcon
                 className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${dropdownOpen ? 'rotate-180' : ''}`}
               />
             </button>
@@ -177,7 +177,7 @@ export function AgentComposer({ onSend }: AgentComposerProps) {
                         {m}
                       </span>
                       {m === mode && (
-                        <Check className="h-3.5 w-3.5 text-white" />
+                        <CheckIcon className="h-3.5 w-3.5 text-white" />
                       )}
                     </button>
                   )
@@ -193,7 +193,7 @@ export function AgentComposer({ onSend }: AgentComposerProps) {
             disabled={!canSend}
             className="flex h-8 w-8 items-center justify-center rounded-app-button bg-white text-app-background transition hover:bg-app-primaryHover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:bg-app-control disabled:text-slate-500"
           >
-            <ArrowUp className="h-4 w-4" />
+            <ArrowUpIcon className="h-4 w-4" />
           </button>
         </div>
       </div>

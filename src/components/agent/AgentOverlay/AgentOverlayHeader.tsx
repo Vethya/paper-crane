@@ -1,6 +1,6 @@
 'use client'
 
-import { X, History, SquarePen } from 'lucide-react'
+import { CloseIcon, HistoryIcon, NewChatIcon } from '@/components/ui/icons'
 
 interface AgentOverlayHeaderProps {
   onClose: () => void
@@ -19,7 +19,7 @@ export function AgentOverlayHeader({
         onClick={onHistoryClick}
         className="flex items-center gap-2 rounded-app-button px-3 py-1.5 text-sm font-medium text-slate-400 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <History className="h-4 w-4" />
+        <HistoryIcon className="h-4 w-4" />
         History
       </button>
 
@@ -29,14 +29,14 @@ export function AgentOverlayHeader({
           className="rounded-app-button p-2 text-slate-400 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="New chat"
         >
-          <SquarePen className="h-4 w-4" />
+          <NewChatIcon className="h-4 w-4" />
         </button>
         <button
           onClick={onClose}
           className="rounded-app-button p-2 text-slate-400 transition hover:bg-app-control hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Close agent"
         >
-          <X className="h-4 w-4" />
+          <CloseIcon className="h-4 w-4" />
         </button>
       </div>
     </div>

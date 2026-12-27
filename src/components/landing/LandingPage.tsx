@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
-import { ArrowRight, Star, Upload } from 'lucide-react'
+import { ArrowRightIcon, StarIcon, UploadIcon } from '@/components/ui/icons'
 import { z } from 'zod'
 import { Logo } from '@/components/core/Logo'
 import { formatStarCount, GITHUB_REPO_URL } from '@/lib/github'
@@ -213,7 +213,7 @@ function GithubBadge({ stars }: { stars: number | null }) {
       <GithubMark />
       {stars !== null && (
         <span className="inline-flex items-center gap-1 tabular-nums">
-          <Star size={13} aria-hidden="true" />
+          <StarIcon size={13} aria-hidden="true" />
           {formatStarCount(stars)}
         </span>
       )}
@@ -485,7 +485,7 @@ function LandingPrimaryButton({
       }`}
     >
       {children}
-      {!compact && <ArrowRight size={17} aria-hidden="true" />}
+      {!compact && <ArrowRightIcon size={17} aria-hidden="true" />}
     </button>
   )
 }
@@ -496,7 +496,7 @@ function ImportButton({ inputId }: { inputId: string }) {
       htmlFor={inputId}
       className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-app-button border border-[#d4d4d0] px-6 text-sm font-medium text-[#18181b] transition hover:border-[#a1a1aa]"
     >
-      <Upload size={17} aria-hidden="true" />
+      <UploadIcon size={17} aria-hidden="true" />
       Import JSON
     </label>
   )

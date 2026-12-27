@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { FiUpload } from 'react-icons/fi'
+import { UploadIcon } from '@/components/ui/icons'
 
 function hasFiles(event: DragEvent) {
   return event.dataTransfer?.types.includes('Files') ?? false
@@ -97,7 +97,7 @@ export function ResumeFileDrop({ onFile }: { onFile: (file: File) => void }) {
                 ease: 'easeInOut'
               }}
             >
-              <FiUpload size={24} />
+              <UploadIcon size={24} />
             </motion.span>
             <p className="text-lg font-semibold text-white">
               Drop to import your resume

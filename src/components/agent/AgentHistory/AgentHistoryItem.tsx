@@ -1,6 +1,6 @@
 'use client'
 
-import { Trash2 } from 'lucide-react'
+import { TrashIcon } from '@/components/ui/icons'
 import type { AgentMode } from '../../../atoms/agentAtom'
 
 export type SessionPreview = {
@@ -70,7 +70,7 @@ export function AgentHistoryItem({
         className="absolute right-3 top-3 rounded-app-button border border-transparent p-1 text-slate-500 opacity-0 transition hover:border-app-controlBorder hover:bg-app-controlHover hover:text-red-400 group-hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label="Delete chat"
       >
-        <Trash2 className="h-3.5 w-3.5" />
+        <TrashIcon className="h-3.5 w-3.5" />
       </button>
     </div>
   )

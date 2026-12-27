@@ -2,7 +2,7 @@
 
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Sparkles } from 'lucide-react'
+import { SparkleIcon } from '@/components/ui/icons'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import {
@@ -584,7 +584,7 @@ export function AgentOverlay() {
 
             {!session ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-                <Sparkles className="h-10 w-10 text-slate-400" />
+                <SparkleIcon className="h-10 w-10 text-slate-400" />
                 <p className="text-base font-medium text-slate-200">
                   Sign in to use the Resume Agent
                 </p>

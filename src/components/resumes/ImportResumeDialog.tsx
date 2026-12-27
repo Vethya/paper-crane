@@ -6,7 +6,7 @@ import { queryKeys } from '@/lib/queries'
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { FiUpload } from 'react-icons/fi'
+import { UploadIcon } from '@/components/ui/icons'
 import {
   Dialog,
   DialogContent,
@@ -177,7 +177,7 @@ export function ImportResumeDialog({
                     : 'border-app-controlBorder bg-app-control text-slate-300 hover:border-app-borderStrong hover:bg-app-controlHover hover:text-white'
               ].join(' ')}
             >
-              <FiUpload
+              <UploadIcon
                 size={22}
                 className={parsedContent ? 'text-green-400' : undefined}
               />

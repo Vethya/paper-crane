@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { X, Search } from 'lucide-react'
+import { CloseIcon, SearchIcon } from '@/components/ui/icons'
 import { AgentHistoryItem, type SessionPreview } from './AgentHistoryItem'
 
 interface AgentHistoryDialogProps {
@@ -96,7 +96,7 @@ export function AgentHistoryDialog({
               className="rounded-app-button border border-transparent p-1.5 text-slate-300 transition hover:border-app-controlBorder hover:bg-app-control hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Close history"
             >
-              <X className="h-5 w-5" />
+              <CloseIcon className="h-5 w-5" />
             </button>
           </div>
 
@@ -105,7 +105,7 @@ export function AgentHistoryDialog({
           {/* Search */}
           <div className="px-4 py-3">
             <div className="flex items-center gap-2 rounded-app-button border border-app-controlBorder bg-app-control px-3 py-2">
-              <Search className="h-4 w-4 shrink-0 text-slate-500" />
+              <SearchIcon className="h-4 w-4 shrink-0 text-slate-500" />
               <input
                 autoFocus
                 type="text"

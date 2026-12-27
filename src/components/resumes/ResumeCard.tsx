@@ -7,7 +7,7 @@ import { toast } from '@/components/ui/sonner'
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { FiMoreVertical, FiTrash2 } from 'react-icons/fi'
+import { MoreIcon, TrashIcon } from '@/components/ui/icons'
 import {
   Dialog,
   DialogContent,
@@ -135,7 +135,7 @@ export function ResumeCard({
                 aria-label={`Actions for ${title}`}
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-app-button text-slate-400 opacity-0 transition hover:bg-app-controlHover hover:text-white focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:bg-app-controlHover data-[state=open]:text-white data-[state=open]:opacity-100"
               >
-                <FiMoreVertical size={15} />
+                <MoreIcon size={15} />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -150,7 +150,7 @@ export function ResumeCard({
                 onClick={() => setConfirmOpen(true)}
                 className="flex items-center gap-2 px-3 py-2 text-sm text-red-400 transition hover:bg-app-control focus:bg-app-control focus:text-red-400 cursor-pointer"
               >
-                <FiTrash2 size={13} />
+                <TrashIcon size={13} />
                 Delete
               </DropdownMenuItem>
             </DropdownMenuContent>

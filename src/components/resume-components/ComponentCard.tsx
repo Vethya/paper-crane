@@ -1,7 +1,7 @@
 'use client'
 
 import { KeyboardEvent, MouseEvent, useRef } from 'react'
-import { Edit2, GripVertical, Plus, Trash2 } from 'lucide-react'
+import { EditIcon, GripIcon, PlusIcon, TrashIcon } from '@/components/ui/icons'
 import clsx from 'clsx'
 import {
   getComponentPreview,
@@ -91,7 +91,7 @@ export function ComponentCard({
     >
       <div className="flex items-start gap-3">
         {mode === 'panel' && draggable && (
-          <GripVertical
+          <GripIcon
             className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
             aria-hidden="true"
           />
@@ -116,7 +116,7 @@ export function ComponentCard({
             }}
             className="inline-flex h-8 items-center gap-1.5 rounded-app-button border border-white/80 bg-white px-3 text-xs font-medium text-app-background transition hover:bg-app-primaryHover"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <PlusIcon className="h-3.5 w-3.5" />
             Add
           </button>
         )}
@@ -131,7 +131,7 @@ export function ComponentCard({
               }}
               className="flex h-8 w-8 items-center justify-center rounded-app-button border border-app-controlBorder bg-app-control text-slate-300 transition hover:bg-app-controlHover hover:text-white"
             >
-              <Edit2 className="h-3.5 w-3.5" />
+              <EditIcon className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
@@ -142,7 +142,7 @@ export function ComponentCard({
               }}
               className="flex h-8 w-8 items-center justify-center rounded-app-button border border-red-500/30 bg-red-500/10 text-red-300 transition hover:bg-red-500/15 hover:text-red-200"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <TrashIcon className="h-3.5 w-3.5" />
             </button>
           </>
         )}

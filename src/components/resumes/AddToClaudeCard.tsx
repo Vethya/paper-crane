@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { CloseIcon } from '@/components/ui/icons'
 import { useQuery } from '@tanstack/react-query'
 import { ClaudeLogo } from '@/components/connect/ClaudeLogo'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
@@ -83,7 +83,7 @@ export function AddToClaudeCard({ show, onHide }: Props) {
         onClick={hide}
         className="absolute right-2 top-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-app-button bg-app-surfaceElevated text-slate-300 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <X size={16} aria-hidden="true" />
+        <CloseIcon size={16} aria-hidden="true" />
       </button>
     </section>
   )
