@@ -1,4 +1,5 @@
 import { SearchIcon } from '@/components/ui/icons'
+import { fieldClasses } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
 interface SearchFieldProps {
@@ -27,7 +28,7 @@ export function SearchField({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-[2.875rem] w-full rounded-app-button bg-app-control pl-[38px] pr-3.5 text-base text-white transition-[background-color,box-shadow] duration-200 placeholder:text-slate-400 hover:bg-app-controlHover focus:outline-none focus:ring-2 focus:ring-ring sm:h-[2.375rem] sm:text-sm"
+        className={cn(fieldClasses, 'h-[2.875rem] pl-[38px] sm:h-[2.375rem]')}
       />
     </label>
   )
