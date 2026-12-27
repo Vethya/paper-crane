@@ -19,7 +19,11 @@ import { activeSectionSetterAtom } from '../../atoms/activeSection'
 import type { ResumeComponentType } from '@/lib/resumeComponents'
 import { useAiFeaturesEnabled } from '@/hooks/useAiFeaturesEnabled'
 import { resumeAtom } from '../../atoms/resume'
-import { FormSkeleton, PreviewSkeleton } from '@/components/ui/skeleton'
+import { PreviewSkeleton } from '@/components/ui/skeleton'
+import {
+  GeneratorLayout,
+  GeneratorSkeleton
+} from '@/components/generator/GeneratorLayout'
 import { hasPdfUrlViewers } from '../../lib/pdfBuffer'
 
 const Preview = dynamic(
@@ -66,7 +70,7 @@ function getValidSection(section: string | null) {
 
 export default function GeneratorPage() {
   return (
-    <Suspense fallback={<FormSkeleton />}>
+    <Suspense fallback={<GeneratorSkeleton />}>
       <GeneratorContent />
     </Suspense>
   )
@@ -81,6 +85,8 @@ function GeneratorContent() {
   const [componentsOpen, setComponentsOpen] = useState(false)
   const [componentsType, setComponentsType] =
     useState<ResumeComponentType>('work')
+  // Only for the Components panel, which opens on a click. CSS chooses the
+  // rest of the layout, because this is not known in the first frame.
   const [isDesktopLayout, setIsDesktopLayout] = useState(false)
   const resumeId = searchParams.get('id')
   const { data: session, isPending } = authClient.useSession()
@@ -157,60 +163,38 @@ function GeneratorContent() {
     router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false })
   }, [pathname, router, searchParams, urlSection])
 
-  const SectionNav = isDesktopLayout ? Sidebar : MobileNav
+  const navProps = {
+    activeSection,
+    componentsOpen,
+    onComponentsToggle: toggleComponents,
+    onSectionChange: changeActiveSection,
+    showComponents: !!resumeId && !!session
+  }
 
   return (
-    <main className="relative flex min-h-screen flex-col bg-app-background text-slate-100 xl:h-screen xl:overflow-hidden">
-      <div className="relative z-10 flex flex-1 flex-col xl:min-h-0">
-        <Header className="z-30" />
-
-        {/* Keep the form mounted when the layout changes to preserve drafts. */}
-        <div
-          className={
-            isDesktopLayout
-              ? 'grid flex-1 auto-rows-[minmax(0,1fr)] grid-cols-[6.125rem_minmax(0,1fr)_minmax(0,1fr)] gap-2.5 overflow-hidden px-2.5 pb-2.5'
-              : 'flex flex-col gap-2.5 px-2.5 pb-24'
-          }
-        >
-          <SectionNav
-            activeSection={activeSection}
-            componentsOpen={componentsOpen}
-            onComponentsToggle={toggleComponents}
-            onSectionChange={changeActiveSection}
-            showComponents={!!resumeId && !!session}
+    <GeneratorLayout
+      header={<Header className="z-30" />}
+      nav={
+        <>
+          <Sidebar {...navProps} className="max-xl:hidden" />
+          <MobileNav {...navProps} className="xl:hidden" />
+        </>
+      }
+      form={<Form activeSection={activeSection} />}
+      preview={
+        isDesktopLayout && componentsOpen && resumeId ? (
+          <ComponentsPanel
+            activeType={componentsType}
+            onActiveTypeChange={setComponentsType}
+            onClose={() => setComponentsOpen(false)}
           />
-
-          <div className="rounded-app-panel bg-app-surface xl:overflow-hidden">
-            <Form
-              activeSection={activeSection}
-              formId={isDesktopLayout ? 'resume-form-desktop' : 'resume-form'}
-            />
+        ) : (
+          <div className="flex flex-1 overflow-hidden rounded-app-panel">
+            <Preview />
           </div>
-
-          <div
-            className={`flex flex-col rounded-app-panel bg-app-surface ${isDesktopLayout ? 'min-h-0' : 'min-h-[70svh]'}`}
-          >
-            {isDesktopLayout && componentsOpen && resumeId ? (
-              <ComponentsPanel
-                activeType={componentsType}
-                onActiveTypeChange={setComponentsType}
-                onClose={() => setComponentsOpen(false)}
-              />
-            ) : (
-              <>
-                <div className="flex flex-1 overflow-hidden rounded-app-panel">
-                  <Preview
-                    formId={
-                      isDesktopLayout ? 'resume-form-desktop' : 'resume-form'
-                    }
-                  />
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-
+        )
+      }
+    >
       {!isDesktopLayout && componentsOpen && resumeId && (
         <ComponentsPanel
           activeType={componentsType}
@@ -229,6 +213,6 @@ function GeneratorContent() {
           <AgentSavedEdits />
         </>
       )}
-    </main>
+    </GeneratorLayout>
   )
 }
