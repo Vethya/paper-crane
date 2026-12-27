@@ -10,6 +10,7 @@ import {
   type FieldEdit
 } from '../../../../atoms/agentEdits'
 import { useAdvanceFocusedEdit } from '../../../../hooks/useAdvanceFocusedEdit'
+import { SortableChips } from '@/components/ui/sortable-chips'
 import { cn } from '@/lib/utils'
 import { hasText, useTextRows } from './useTextRows'
 
@@ -60,7 +61,7 @@ export default function Keywords({
   className
 }: KeywordProps) {
   // An AI edit or the API can leave a blank keyword. It gets no chip.
-  const { ids, values, append, remove, replace, update } = useTextRows(
+  const { ids, values, append, move, remove, replace, update } = useTextRows(
     name,
     hasText
   )
@@ -121,19 +122,20 @@ export default function Keywords({
       </Label>
       <div
         className={cn(
-          'flex flex-wrap gap-[7px] rounded-app-button bg-app-control p-2 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-ring',
+          'relative flex flex-wrap gap-[7px] rounded-app-button bg-app-control p-2 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-ring',
           fieldEdit && 'review-field-highlight'
         )}
       >
-        {values.map((value, i) => (
-          <KeywordChip
-            key={ids[i]}
-            value={value}
-            editable={!fieldEdit}
-            onChange={(next) => update(i, next)}
-            onRemove={() => remove(i)}
-          />
-        ))}
+        <SortableChips ids={ids} onMove={move} disabled={!!fieldEdit}>
+          {(_, i) => (
+            <KeywordChip
+              value={values[i]}
+              editable={!fieldEdit}
+              onChange={(next) => update(i, next)}
+              onRemove={() => remove(i)}
+            />
+          )}
+        </SortableChips>
         <input
           id={inputId}
           value={draft}
@@ -258,7 +260,11 @@ function KeywordChip({
               startEditing()
             }
           }}
-          title={editable ? 'Double-click to edit' : undefined}
+          title={
+            editable
+              ? 'Double-click to edit. Drag or use the arrow keys to move.'
+              : undefined
+          }
           className="block min-w-0 max-w-full truncate rounded-app-small text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1"
         >
           {value}
