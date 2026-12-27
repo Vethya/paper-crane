@@ -1,15 +1,15 @@
 'use client'
 
-import { useCallback, useId, useRef, useState } from 'react'
+import { useCallback, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
-import { tagsQuery } from '@/lib/queries'
+import { tagsQuery, type TagItem } from '@/lib/queries'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSearchParams } from 'next/navigation'
 import { useAtom } from 'jotai'
 import { CheckIcon, EditIcon, PlusIcon, TagIcon } from '@/components/ui/icons'
 import { resumeTagsAtom } from '@/atoms/resumeTags'
-import { TagDialog, type TagItem } from './TagDialog'
+import { TagEditor } from './TagEditor'
 import { tagColorMap } from '@/lib/tagColors'
 import { useOnClickOutside } from '@/hooks/useOnClickOutside'
 import { usePatchResume, useResumeSaver } from '@/hooks/useResumeSaver'
@@ -24,6 +24,9 @@ export function TagPicker() {
   )
   const searchParams = useSearchParams()
   const resumeId = searchParams.get('id')
+  // Another resume may open while a tag is saving.
+  const openResume = useRef(resumeId)
+  openResume.current = resumeId
 
   const [resumeTags, setResumeTags] = useAtom(resumeTagsAtom)
   const account = useQueryAccount()
@@ -31,16 +34,21 @@ export function TagPicker() {
   const allTags = tagRequest.data ?? []
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [editingTag, setEditingTag] = useState<TagItem | undefined>()
-  const [initialName, setInitialName] = useState('')
+  // null shows the list of tags.
+  const [editor, setEditor] = useState<{
+    tag?: TagItem
+    name?: string
+  } | null>(null)
+  const [locked, setLocked] = useState(false)
 
   const triggerRef = useRef<HTMLButtonElement>(null)
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [activeTagId, setActiveTagId] = useState<string | null>(null)
   const dropdownId = useId()
   const containerRef = useRef<HTMLDivElement>(null)
-  const closeHandler = useCallback(() => setOpen(false), [])
+  const closeHandler = useCallback(() => {
+    if (!locked) setOpen(false)
+  }, [locked])
   useOnClickOutside(containerRef, closeHandler)
 
   // Tags change only through this picker, so every update is a real change.
@@ -79,23 +87,9 @@ export function TagPicker() {
     scheduleSaveTags(newTags)
   }
 
-  function openCreate(name = '') {
-    setEditingTag(undefined)
-    setInitialName(name)
-    setDialogOpen(true)
-    setOpen(false)
-  }
-
-  function openEdit(tag: TagItem) {
-    setEditingTag(tag)
-    setInitialName('')
-    setDialogOpen(true)
-    setOpen(false)
-  }
-
   function handleTagCreated(tag: TagItem) {
     // Auto-attach the newly created tag
-    if (resumeId) {
+    if (resumeId && openResume.current === resumeId) {
       const newTags = [...resumeTags, tag.name]
       setResumeTags(newTags)
       scheduleSaveTags(newTags)
@@ -117,6 +111,17 @@ export function TagPicker() {
     }
   }
 
+  function handleEscape(event: KeyboardEvent<HTMLElement>) {
+    // Keys pressed in the delete dialog bubble here through React.
+    const inside = event.currentTarget.contains(event.target as Node)
+    if (event.key === 'Escape' && inside && !locked) {
+      event.preventDefault()
+      event.stopPropagation()
+      setOpen(false)
+      triggerRef.current?.focus()
+    }
+  }
+
   const attachedTags = allTags.filter((t) => resumeTags.includes(t.name))
 
   return (
@@ -134,7 +139,9 @@ export function TagPicker() {
             : 'Tags'
         }
         onClick={() => {
+          if (locked) return
           setOpen((o) => !o)
+          setEditor(null)
           setSearch('')
           setActiveTagId(null)
         }}
@@ -160,19 +167,32 @@ export function TagPicker() {
         )}
       </button>
 
-      {open && (
+      {open && editor && (
         <div
           id={dropdownId}
           role="dialog"
           aria-label="Resume tags"
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              event.preventDefault()
-              event.stopPropagation()
-              setOpen(false)
-              triggerRef.current?.focus()
-            }
-          }}
+          onKeyDown={handleEscape}
+          className="absolute right-0 top-10 z-50 w-[17.8125rem] max-w-[calc(100vw-2rem)] rounded-app-panel bg-popover p-[13px] shadow-app-pop"
+        >
+          <TagEditor
+            tag={editor.tag}
+            initialName={editor.name}
+            onBack={() => setEditor(null)}
+            onLockChange={setLocked}
+            onCreated={handleTagCreated}
+            onUpdated={handleTagUpdated}
+            onDeleted={handleTagDeleted}
+          />
+        </div>
+      )}
+
+      {open && !editor && (
+        <div
+          id={dropdownId}
+          role="dialog"
+          aria-label="Resume tags"
+          onKeyDown={handleEscape}
           className="absolute right-0 top-10 z-50 w-64 max-w-[calc(100vw-2rem)] rounded-app-card border border-app-controlBorder bg-app-surface shadow-xl"
         >
           <div className="border-b border-white/5 p-2">
@@ -273,7 +293,7 @@ export function TagPicker() {
                     type="button"
                     aria-label={`Edit tag ${tag.name}`}
                     tabIndex={index === activeIndex ? 0 : -1}
-                    onClick={() => openEdit(tag)}
+                    onClick={() => setEditor({ tag })}
                     className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-app-button text-slate-400 transition hover:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white [@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100"
                   >
                     <EditIcon size={12} />
@@ -292,7 +312,7 @@ export function TagPicker() {
           <div className="border-t border-white/5 p-1">
             {showCreate ? (
               <button
-                onClick={() => openCreate(search.trim())}
+                onClick={() => setEditor({ name: search.trim() })}
                 className="flex min-h-[44px] w-full items-center gap-2 break-all rounded-app-button px-3 py-2 text-left text-sm text-white transition hover:bg-app-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               >
                 <PlusIcon size={14} className="shrink-0" aria-hidden="true" />
@@ -300,7 +320,7 @@ export function TagPicker() {
               </button>
             ) : (
               <button
-                onClick={() => openCreate()}
+                onClick={() => setEditor({})}
                 className="flex min-h-[44px] w-full items-center gap-2 break-all rounded-app-button px-3 py-2 text-left text-sm text-white transition hover:bg-app-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               >
                 <PlusIcon size={14} className="shrink-0" aria-hidden="true" />
@@ -310,19 +330,6 @@ export function TagPicker() {
           </div>
         </div>
       )}
-
-      <TagDialog
-        open={dialogOpen}
-        onOpenChange={(isOpen) => {
-          setDialogOpen(isOpen)
-          if (!isOpen) triggerRef.current?.focus()
-        }}
-        editTag={editingTag}
-        initialName={initialName}
-        onCreated={handleTagCreated}
-        onUpdated={handleTagUpdated}
-        onDeleted={handleTagDeleted}
-      />
     </div>
   )
 }

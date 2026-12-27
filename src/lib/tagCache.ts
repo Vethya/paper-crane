@@ -1,6 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { queryKeys } from './queries'
-import type { TagItem } from '@/components/generator/TagDialog'
+import { queryKeys, type TagItem } from './queries'
 
 export async function refreshTags(
   client: QueryClient,
