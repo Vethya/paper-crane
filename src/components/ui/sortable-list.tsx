@@ -120,6 +120,8 @@ interface SortableListProps {
   disabled?: boolean
   // Drag from any point of an item, for items without a SortableHandle.
   dragAnywhere?: boolean
+  // Only the SortableLift inside an item lifts, not the whole item.
+  plain?: boolean
 }
 
 // A vertical list the user reorders by dragging an item's SortableHandle.
@@ -133,7 +135,8 @@ export function SortableList({
   className,
   itemClassName,
   disabled = false,
-  dragAnywhere = false
+  dragAnywhere = false,
+  plain = false
 }: SortableListProps) {
   const [order, setOrder] = useState<string[] | null>(null)
   // An item added or removed mid-drag makes the local order stale.
@@ -168,6 +171,7 @@ export function SortableList({
             className={itemClassName}
             disabled={disabled}
             dragAnywhere={dragAnywhere}
+            plain={plain}
             onDrop={() => drop(id)}
           >
             {children(id, ids.indexOf(id))}

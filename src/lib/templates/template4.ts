@@ -185,7 +185,7 @@ const generator: Generator = {
           line1 += `\\hfill \\location{${dateRange}}`
         }
 
-        if (highlights) {
+        if (highlights?.some(Boolean)) {
           highlightLines = source`
             \\begin{tightemize}
               ${highlights.map((highlight) => `\\item {} ${highlight}`)}

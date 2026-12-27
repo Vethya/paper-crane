@@ -94,7 +94,10 @@ function sanitizeFormValues(data: FormValues): FormValues {
           location: esc(job.location),
           startDate: esc(job.startDate),
           endDate: esc(job.endDate),
-          highlights: job.highlights.map((h) => boldEscaped(h) ?? '')
+          // A new row is blank until the user types in it.
+          highlights: job.highlights
+            .filter((highlight) => highlight?.trim())
+            .map((highlight) => boldEscaped(highlight) ?? '')
         }))
         .filter(
           (j) =>

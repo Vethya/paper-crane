@@ -122,7 +122,7 @@ const generator: Generator = {
           dateRange = endDate
         }
 
-        if (highlights) {
+        if (highlights?.some(Boolean)) {
           dutyLines = source`
             \\begin{itemize} \\itemsep -1pt
               ${highlights.map((duty) => `\\item {} ${duty}`)}

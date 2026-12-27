@@ -1,23 +1,26 @@
 'use client'
 
-import { PointerEvent, useRef, useState } from 'react'
-import { useFieldArray } from 'react-hook-form'
+import { useEffect, useRef } from 'react'
+import { useFormContext, useWatch } from 'react-hook-form'
 import { useAtom, useAtomValue } from 'jotai'
-import { CloseIcon, GripIcon } from '@/components/ui/icons'
+import { CloseIcon, PlusIcon } from '@/components/ui/icons'
 import { EditReviewActions } from '../../../core/EditReviewActions'
 import { Textarea } from '../../../core/Input'
 import { BoldHint } from '../../../core/BoldHint'
 import { Label } from '../../../ui/label'
-import { FormInput } from '../../../core/FormInput'
-import { IconButton } from '../../../core/Button'
+import { Button } from '@/components/ui/button'
+import {
+  SortableHandle,
+  SortableLift,
+  SortableList
+} from '@/components/ui/sortable-list'
 import {
   agentPendingEditsAtom,
   type FieldEdit
 } from '../../../../atoms/agentEdits'
 import { formSetValueAtom } from '../../../../atoms/formData'
 import { useAdvanceFocusedEdit } from '../../../../hooks/useAdvanceFocusedEdit'
-import clsx from 'clsx'
-import { twMerge } from 'tailwind-merge'
+import { cn } from '@/lib/utils'
 
 interface HighlightsProps {
   label: string
@@ -26,25 +29,63 @@ interface HighlightsProps {
   className?: string
 }
 
+// The rows of a list of plain strings. useFieldArray cannot hold one: it drops
+// blank strings, so with a blank row its edits would hit the wrong rows.
+function useTextRows(name: HighlightsProps['name']) {
+  const { getValues, setValue, setFocus } = useFormContext()
+  // Renders again on a change. The hook's own value is late when name changes.
+  useWatch({ name })
+  const values: string[] = getValues(name) ?? []
+
+  // One id per row, so that a moved row keeps its field.
+  const nextId = useRef(0)
+  const ids = useRef<string[]>([])
+  while (ids.current.length < values.length)
+    ids.current.push(`row-${nextId.current++}`)
+  ids.current.length = values.length
+
+  const focusLast = useRef(false)
+  useEffect(() => {
+    if (!focusLast.current) return
+    focusLast.current = false
+    setFocus(`${name}.${values.length - 1}`)
+  }, [name, values.length, setFocus])
+
+  const save = (next: string[]) => setValue(name, next, { shouldDirty: true })
+
+  return {
+    ids: ids.current,
+    append() {
+      focusLast.current = true
+      save([...values, ''])
+    },
+    move(from: number, to: number) {
+      ids.current = moved(ids.current, from, to)
+      save(moved(values, from, to))
+    },
+    remove(index: number) {
+      ids.current = ids.current.filter((_, i) => i !== index)
+      save(values.filter((_, i) => i !== index))
+    }
+  }
+}
+
+function moved<T>(list: T[], from: number, to: number) {
+  const next = [...list]
+  next.splice(to, 0, ...next.splice(from, 1))
+  return next
+}
+
 export default function Highlights({
   name,
   label,
   placeholder,
   className
 }: HighlightsProps) {
-  const { fields, append, move, remove } = useFieldArray({ name })
+  const { ids, append, move, remove } = useTextRows(name)
   const [pendingEdits, setPendingEdits] = useAtom(agentPendingEditsAtom)
   const formSetValue = useAtomValue(formSetValueAtom)
   const advanceFocusedEdit = useAdvanceFocusedEdit()
-  const rowRefs = useRef<Array<HTMLDivElement | null>>([])
-  const [dragState, setDragState] = useState<{
-    sourceIndex: number
-    targetIndex: number
-    startY: number
-    currentY: number
-    itemTops: number[]
-    itemMidpoints: number[]
-  } | null>(null)
 
   const getFieldEdit = (index: number): FieldEdit | undefined =>
     pendingEdits.find(
@@ -74,171 +115,41 @@ export default function Highlights({
     )
   }
 
-  const getTargetIndex = (
-    pointerY: number,
-    sourceIndex: number,
-    itemMidpoints: number[]
-  ) => {
-    let nextIndex = sourceIndex
-
-    itemMidpoints.forEach((midpoint, index) => {
-      if (index === sourceIndex) return
-
-      if (pointerY > midpoint) {
-        nextIndex = Math.max(nextIndex, index)
-      } else if (pointerY < midpoint) {
-        nextIndex = Math.min(nextIndex, index)
-      }
-    })
-
-    return nextIndex
-  }
-
-  const handlePointerDown = (
-    event: PointerEvent<HTMLButtonElement>,
-    index: number
-  ) => {
-    if (event.button !== 0) return
-
-    const itemRects = rowRefs.current.map((row) => row?.getBoundingClientRect())
-    const itemTops = itemRects.map((rect) => rect?.top ?? 0)
-    const itemMidpoints = itemRects.map((rect) =>
-      rect ? rect.top + rect.height / 2 : 0
-    )
-
-    event.preventDefault()
-    event.currentTarget.setPointerCapture(event.pointerId)
-    document.body.style.userSelect = 'none'
-
-    setDragState({
-      sourceIndex: index,
-      targetIndex: index,
-      startY: event.clientY,
-      currentY: event.clientY,
-      itemTops,
-      itemMidpoints
-    })
-  }
-
-  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    setDragState((current) => {
-      if (!current) return current
-
-      return {
-        ...current,
-        currentY: event.clientY,
-        targetIndex: getTargetIndex(
-          event.clientY,
-          current.sourceIndex,
-          current.itemMidpoints
-        )
-      }
-    })
-  }
-
-  const finishDrag = () => {
-    setDragState((current) => {
-      if (current && current.sourceIndex !== current.targetIndex) {
-        move(current.sourceIndex, current.targetIndex)
-      }
-
-      document.body.style.userSelect = ''
-      return null
-    })
-  }
-
-  const getPreviewIndex = (index: number) => {
-    if (!dragState) return index
-
-    const { sourceIndex, targetIndex } = dragState
-
-    if (index === sourceIndex) return targetIndex
-    if (
-      sourceIndex < targetIndex &&
-      index > sourceIndex &&
-      index <= targetIndex
-    ) {
-      return index - 1
-    }
-    if (
-      targetIndex < sourceIndex &&
-      index >= targetIndex &&
-      index < sourceIndex
-    ) {
-      return index + 1
-    }
-
-    return index
-  }
-
-  const getRowTransform = (index: number) => {
-    if (!dragState) return undefined
-
-    if (index === dragState.sourceIndex) {
-      return `translate3d(0, ${dragState.currentY - dragState.startY}px, 0)`
-    }
-
-    const nextIndex = getPreviewIndex(index)
-    const nextTop = dragState.itemTops[nextIndex]
-    const currentTop = dragState.itemTops[index]
-
-    if (nextTop === undefined || currentTop === undefined) return undefined
-
-    return `translate3d(0, ${nextTop - currentTop}px, 0)`
-  }
-
   return (
-    <div className={twMerge(className)}>
+    <div className={className}>
       <Label className="mb-1.5">{label}</Label>
-      <div className="flex flex-col gap-1.5">
-        {fields.map((field, i) => {
+      <SortableList
+        ids={ids}
+        onMove={move}
+        plain
+        itemClassName="group/highlight mb-[7px] flex items-start gap-[5px]"
+      >
+        {(_, i) => {
           const edit = getFieldEdit(i)
 
           return (
-            <div
-              key={field.id}
-              ref={(node) => {
-                rowRefs.current[i] = node
-              }}
-              style={{ transform: getRowTransform(i) }}
-              className={twMerge(
-                clsx(
-                  'group/highlight relative grid grid-cols-[1.5rem_minmax(0,1fr)_2rem] items-start gap-1.5 rounded-app-button transition-[transform,background-color,box-shadow] duration-200 ease-out',
-                  dragState?.sourceIndex === i
-                    ? 'z-20 bg-app-surface shadow-lg shadow-black/20 transition-none'
-                    : dragState && 'z-10'
-                )
-              )}
-            >
-              <IconButton
-                type="button"
-                aria-label={`Reorder ${label.toLowerCase()} ${i + 1}`}
-                onPointerDown={(event) => handlePointerDown(event, i)}
-                onPointerMove={handlePointerMove}
-                onPointerUp={finishDrag}
-                onPointerCancel={finishDrag}
-                className="h-9 touch-none justify-center cursor-grab text-slate-500 opacity-60 transition-opacity hover:text-white group-hover/highlight:opacity-100 active:cursor-grabbing"
-              >
-                <GripIcon />
-              </IconButton>
-              <div
-                className="flex min-w-0 flex-col gap-1"
-                data-field-path={`${name}.${i}`}
-              >
-                <div
-                  className={clsx(
-                    'rounded-app-button transition-shadow',
+            <>
+              <SortableHandle
+                label={`Reorder ${label.toLowerCase()} ${i + 1}`}
+                className="-ml-1 -mr-px mt-1 opacity-60 transition-[color,background-color,opacity] focus-visible:opacity-100 group-hover/highlight:opacity-100 data-[state=open]:opacity-100"
+              />
+              <div className="min-w-0 flex-1" data-field-path={`${name}.${i}`}>
+                {/* Only the field lifts, so no box cuts through the grip. */}
+                <SortableLift
+                  className={cn(
+                    'rounded-app-button',
                     edit && 'review-field-highlight'
                   )}
                 >
                   <Textarea
                     name={`${name}.${i}`}
+                    aria-label={`${label} ${i + 1}`}
                     placeholder={placeholder}
                     rows={2}
-                    className="min-h-16 min-w-0"
+                    className="min-h-[3.8125rem] [field-sizing:content]"
                     boldShortcut
                   />
-                </div>
+                </SortableLift>
                 {edit && (
                   <EditReviewActions
                     reason={edit.reason}
@@ -247,22 +158,24 @@ export default function Highlights({
                   />
                 )}
               </div>
-              <IconButton
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label={`Remove ${label.toLowerCase()} ${i + 1}`}
                 onClick={() => remove(i)}
-                className="h-9 justify-center text-slate-500 opacity-0 transition-opacity hover:text-white focus:opacity-100 group-hover/highlight:opacity-100"
+                className="mt-1 focus-visible:opacity-100 group-hover/highlight:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0"
               >
                 <CloseIcon />
-              </IconButton>
-            </div>
+              </Button>
+            </>
           )
-        })}
-        <FormInput
-          className={fields.length > 0 ? 'ml-[1.875rem] mr-[2.375rem]' : ''}
-          onSubmit={append}
-        />
-      </div>
+        }}
+      </SortableList>
+      <Button type="button" variant="secondary" size="sm" onClick={append}>
+        <PlusIcon weight="bold" />
+        Add highlight
+      </Button>
       <BoldHint />
     </div>
   )
