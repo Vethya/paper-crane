@@ -1,45 +1,47 @@
 'use client'
 
-import clsx from 'clsx'
-import { twMerge } from 'tailwind-merge'
-import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps
+} from 'react'
+import {
+  AwardsIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ComponentsIcon,
-  ReorderIcon
+  EducationIcon,
+  ProfileIcon,
+  ProjectsIcon,
+  ReorderIcon,
+  SkillsIcon,
+  TemplatesIcon,
+  WorkIcon,
+  type AppIcon
 } from '@/components/ui/icons'
-import {
-  MoveButton,
-  SectionOrderDialog,
-  useSectionOrder
-} from './SectionOrderDialog'
-import { navSection, SECTION_LABELS, type SectionId } from '@/lib/sectionOrder'
-import { SortableHandle, SortableList } from '@/components/ui/sortable-list'
+import { SectionOrderDialog, useSectionOrder } from './SectionOrderDialog'
+import { navSection, type SectionId } from '@/lib/sectionOrder'
+import { DragHint, SortableList } from '@/components/ui/sortable-list'
+import { SlidingPill } from '@/components/ui/sliding-pill'
+import { cn } from '@/lib/utils'
 
-export const sectionLinks = [
-  { label: 'Templates', section: 'templates' },
-  { label: 'Profile', section: 'basics' },
-  { label: 'Education', section: 'education' },
-  { label: 'Work Experience', section: 'work' },
-  { label: 'Skills', section: 'skills' },
-  { label: 'Projects', section: 'projects' },
-  { label: 'Awards', section: 'awards' }
-]
+const SECTIONS: Record<string, { label: string; icon: AppIcon }> = {
+  templates: { label: 'Templates', icon: TemplatesIcon },
+  basics: { label: 'Profile', icon: ProfileIcon },
+  education: { label: 'Education', icon: EducationIcon },
+  work: { label: 'Work', icon: WorkIcon },
+  skills: { label: 'Skills', icon: SkillsIcon },
+  projects: { label: 'Projects', icon: ProjectsIcon },
+  awards: { label: 'Awards', icon: AwardsIcon }
+}
+export const validSections = new Set(Object.keys(SECTIONS))
 
 // Templates and Profile stay pinned; the rest follow the resume's order.
-function useOrderedLinks() {
-  const { sections } = useSectionOrder()
-  return [
-    ...sectionLinks.slice(0, 2),
-    ...sections.map((section) => ({
-      label: SECTION_LABELS[section],
-      section: navSection(section)
-    }))
-  ]
-}
+const PINNED = ['templates', 'basics']
 
-interface SidebarProps {
+interface NavProps {
   activeSection: string
   componentsOpen?: boolean
   onComponentsToggle?: () => void
@@ -47,115 +49,112 @@ interface SidebarProps {
   showComponents?: boolean
 }
 
+// The column of sections beside the form.
 export function Sidebar({
   activeSection,
   componentsOpen = false,
   onComponentsToggle,
   onSectionChange,
   showComponents = false
-}: SidebarProps) {
+}: NavProps) {
   const { sections, move, canReorder } = useSectionOrder()
+  const [orderOpen, setOrderOpen] = useState(false)
+
+  const sectionButton = (section: string) => (
+    <NavButton
+      {...SECTIONS[section]}
+      active={activeSection === section}
+      onClick={() => onSectionChange(section)}
+    />
+  )
 
   return (
-    <aside className="flex min-w-0 flex-col">
-      <nav className="mb-4 flex w-full min-w-0 flex-col items-start justify-center gap-0.5">
-        {sectionLinks.slice(0, 2).map(({ label, section }) => (
-          <button
-            key={section}
-            type="button"
-            onClick={() => onSectionChange(section)}
-            className={navButtonClass(activeSection === section)}
-          >
-            {label}
-          </button>
+    <nav
+      aria-label="Resume sections"
+      className="isolate flex min-h-0 min-w-0 flex-col gap-0.5 rounded-app-panel bg-app-surface p-[7px]"
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none]">
+        {PINNED.map((section) => (
+          <div key={section}>{sectionButton(section)}</div>
         ))}
         <SortableList
           ids={sections}
           disabled={!canReorder}
+          dragAnywhere
           onMove={(from, to) => move(sections[from], to > from ? to + 1 : to)}
-          className="flex w-full min-w-0 flex-col gap-0.5"
-          itemClassName="group w-full rounded-app-button data-[dragging]:z-20 data-[dragging]:bg-app-control"
+          className="flex flex-col gap-0.5"
+          itemClassName="rounded-[1.1875rem] data-[dragging]:z-10 data-[dragging]:bg-app-controlHover [&[data-dragging]_button]:cursor-grabbing"
         >
-          {(id, index) => {
-            const section = id as SectionId
-            const label = SECTION_LABELS[section]
-            const active = activeSection === navSection(section)
-            return (
-              <>
-                <SortableHandle
-                  label={`Drag ${label} to reorder`}
-                  className="absolute left-1 top-1/2 z-10 h-6 w-5 -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 group-data-[dragging]:opacity-100 [@media(hover:none)]:opacity-100"
-                />
-                <button
-                  type="button"
-                  onClick={() => onSectionChange(navSection(section))}
-                  className={twMerge(
-                    navButtonClass(active),
-                    !active && 'group-hover:bg-app-hover group-hover:text-white'
-                  )}
-                >
-                  {label}
-                </button>
-                {/* Overlays the label's end on hover, so the label keeps its full width. */}
-                <div
-                  className={clsx(
-                    'absolute right-1 top-1/2 flex -translate-y-1/2 rounded-app-button opacity-0 transition focus-within:opacity-100 group-hover:opacity-100',
-                    // The row colors are see-through, so paint them over the
-                    // opaque panel color or the label would show beneath.
-                    'bg-app-surface',
-                    active
-                      ? 'bg-[linear-gradient(rgb(var(--app-control)),rgb(var(--app-control)))]'
-                      : 'bg-[linear-gradient(rgb(var(--app-hover)),rgb(var(--app-hover)))]'
-                  )}
-                >
-                  <MoveButton
-                    direction="up"
-                    label={label}
-                    disabled={!canReorder || index === 0}
-                    onClick={() => move(section, index - 1)}
-                  />
-                  <MoveButton
-                    direction="down"
-                    label={label}
-                    disabled={!canReorder || index === sections.length - 1}
-                    onClick={() => move(section, index + 2)}
-                  />
-                </div>
-              </>
-            )
-          }}
-        </SortableList>
-      </nav>
-
-      {showComponents && (
-        <button
-          type="button"
-          onClick={onComponentsToggle}
-          className={twMerge(
-            clsx(
-              'mb-4 flex w-full min-w-0 items-center gap-2 rounded-app-button px-3 py-2 text-left text-sm font-medium transition-colors',
-              componentsOpen
-                ? 'bg-app-control text-white'
-                : 'text-slate-400 hover:bg-app-hover hover:text-white'
-            )
+          {(id) => (
+            <DragHint side="right">
+              {sectionButton(navSection(id as SectionId))}
+            </DragHint>
           )}
-        >
-          <ComponentsIcon className="h-4 w-4" />
-          Components
-        </button>
+        </SortableList>
+        {/* For keyboards and touch screens. With a mouse, sections are dragged. */}
+        <NavButton
+          label="Reorder"
+          icon={ReorderIcon}
+          onClick={() => setOrderOpen(true)}
+          className="[@media(hover:hover)]:[&:not(:focus-visible)]:h-0 [@media(hover:hover)]:[&:not(:focus-visible)]:opacity-0 [&:not(:focus-visible)]:overflow-hidden"
+        />
+      </div>
+      <SectionOrderDialog open={orderOpen} onOpenChange={setOrderOpen} />
+      {showComponents && (
+        <NavButton
+          label="Components"
+          icon={ComponentsIcon}
+          pressed={componentsOpen}
+          onClick={onComponentsToggle}
+        />
       )}
-    </aside>
+    </nav>
   )
 }
 
-function navButtonClass(active: boolean) {
-  return twMerge(
-    clsx(
-      'w-full max-w-full rounded-app-button py-2 pl-7 pr-3 text-left text-sm font-medium leading-snug transition-colors',
-      active
-        ? 'bg-app-control text-white'
-        : 'text-slate-400 hover:bg-app-hover hover:text-white'
-    )
+interface NavButtonProps extends ComponentProps<'button'> {
+  label: string
+  icon: AppIcon
+  // The section now open. One at a time, so its background slides over.
+  active?: boolean
+  // For a button that turns something on and off.
+  pressed?: boolean
+}
+
+function NavButton({
+  label,
+  icon: Icon,
+  active = false,
+  pressed,
+  className,
+  ...props
+}: NavButtonProps) {
+  const on = active || pressed
+  return (
+    <button
+      type="button"
+      aria-current={active || undefined}
+      aria-pressed={pressed}
+      className={cn(
+        'relative flex h-16 min-w-[4.75rem] shrink-0 flex-col items-center justify-center gap-1 rounded-[1.1875rem] px-[11px] text-xs font-semibold transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring xl:h-[3.5625rem] xl:w-full xl:px-0',
+        on ? 'text-white' : 'text-slate-400',
+        pressed && 'bg-app-control',
+        className
+      )}
+      {...props}
+    >
+      {active && (
+        <SlidingPill
+          id="resume-section"
+          className="-z-10 rounded-[1.1875rem]"
+        />
+      )}
+      <span className="relative grid [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:transition-opacity [&>*]:duration-200">
+        <Icon size={20} className={cn(on && 'opacity-0')} />
+        <Icon size={20} weight="fill" className={cn(!on && 'opacity-0')} />
+      </span>
+      <span className="relative">{label}</span>
+    </button>
   )
 }
 
@@ -173,7 +172,7 @@ export function MobileNav({ activeSection, onSectionChange }: MobileNavProps) {
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
   const [orderOpen, setOrderOpen] = useState(false)
-  const links = useOrderedLinks()
+  const { sections } = useSectionOrder()
 
   const updateArrows = useCallback(() => {
     const el = scrollerRef.current
@@ -218,7 +217,7 @@ export function MobileNav({ activeSection, onSectionChange }: MobileNavProps) {
         onScroll={updateArrows}
         className="relative flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {links.map(({ label, section }) => (
+        {[...PINNED, ...sections.map(navSection)].map((section) => (
           <button
             key={section}
             ref={(node) => {
@@ -226,14 +225,14 @@ export function MobileNav({ activeSection, onSectionChange }: MobileNavProps) {
             }}
             type="button"
             onClick={() => onSectionChange(section)}
-            className={clsx(
+            className={cn(
               'shrink-0 whitespace-nowrap rounded-app-button px-3.5 py-2 text-sm font-medium transition-colors',
               activeSection === section
                 ? 'bg-app-control text-white'
                 : 'text-slate-400 hover:bg-app-hover hover:text-white'
             )}
           >
-            {label}
+            {SECTIONS[section].label}
           </button>
         ))}
         <button
@@ -270,7 +269,7 @@ function ScrollArrow({
 
   return (
     <div
-      className={clsx(
+      className={cn(
         'pointer-events-none absolute inset-y-0 flex items-center pb-1',
         isLeft
           ? 'left-0 bg-gradient-to-r from-app-background from-60% to-transparent pr-4'

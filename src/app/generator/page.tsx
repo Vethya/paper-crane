@@ -9,7 +9,7 @@ import { Header } from '../../components/generator/Header'
 import {
   MobileNav,
   Sidebar,
-  sectionLinks
+  validSections
 } from '../../components/generator/Sidebar'
 import { ResumesRedirectDialog } from '../../components/generator/ResumesRedirectDialog'
 import { ComponentsPanel } from '../../components/generator/ComponentsPanel'
@@ -53,7 +53,6 @@ const AgentEditReviewBar = dynamic(
 )
 
 const DEFAULT_SECTION = 'basics'
-const validSections = new Set(sectionLinks.map(({ section }) => section))
 const componentSectionMap: Partial<Record<string, ResumeComponentType>> = {
   education: 'education',
   work: 'work',
@@ -168,20 +167,18 @@ function GeneratorContent() {
         <div
           className={
             isDesktopLayout
-              ? 'grid flex-1 auto-rows-[minmax(0,1fr)] grid-cols-[minmax(13rem,14%)_minmax(0,1fr)_minmax(0,50%)] gap-4 overflow-hidden px-6 py-5'
+              ? 'grid flex-1 auto-rows-[minmax(0,1fr)] grid-cols-[6.125rem_minmax(0,1fr)_minmax(0,1fr)] gap-2.5 overflow-hidden px-6 py-5'
               : 'flex flex-col gap-4 px-4 py-6'
           }
         >
           {isDesktopLayout ? (
-            <div className="min-w-0 rounded-app-panel border border-app-border bg-app-surface p-3">
-              <Sidebar
-                activeSection={activeSection}
-                componentsOpen={componentsOpen}
-                onComponentsToggle={toggleComponents}
-                onSectionChange={changeActiveSection}
-                showComponents={!!resumeId && !!session}
-              />
-            </div>
+            <Sidebar
+              activeSection={activeSection}
+              componentsOpen={componentsOpen}
+              onComponentsToggle={toggleComponents}
+              onSectionChange={changeActiveSection}
+              showComponents={!!resumeId && !!session}
+            />
           ) : (
             <MobileNav
               activeSection={activeSection}
