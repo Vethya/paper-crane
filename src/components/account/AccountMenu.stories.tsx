@@ -53,6 +53,7 @@ export const AsksBeforeLoggingOut: Story = {
 
 export const FadesBetweenThemes: Story = {
   args: { row: true },
+  globals: { theme: 'dark' },
   beforeEach: () => {
     const theme = getStoredTheme()
     applyTheme('dark')
