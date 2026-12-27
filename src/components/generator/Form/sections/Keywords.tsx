@@ -6,6 +6,7 @@ import { useAtom } from 'jotai'
 import { CloseIcon } from '@/components/ui/icons'
 import { EditReviewActions } from '../../../core/EditReviewActions'
 import { IconButton } from '../../../core/Button'
+import { Label } from '../../../ui/label'
 import { FormInput } from '../../../core/FormInput'
 import {
   agentPendingEditsAtom,
@@ -87,9 +88,7 @@ export default function Keywords({
 
   return (
     <div className={twMerge(clsx('min-w-0', className))} data-field-path={name}>
-      <label className="mb-1.5 inline-block text-[13px] font-medium text-slate-400">
-        {label}
-      </label>
+      <Label className="mb-1.5">{label}</Label>
       <FormInput onSubmit={append} />
       <div
         className={clsx(

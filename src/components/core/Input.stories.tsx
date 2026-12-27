@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { FormFixture } from '@/stories/fixtures/FormFixture'
-import { Input, Textarea, StyledInput, StyledTextarea } from './Input'
+import { Input, Textarea, StyledTextarea } from './Input'
 
 const meta = {
   title: 'Core/Input',
@@ -22,7 +22,7 @@ export const Populated: Story = {}
 export const Disabled: Story = { args: { disabled: true } }
 export const Invalid: Story = { args: { 'aria-invalid': true } }
 export const Empty: Story = {
-  render: () => <StyledInput aria-label="Full name" placeholder="Jordan Diaz" />
+  args: { name: 'basics.website', placeholder: 'example.com' }
 }
 export const Multiline: Story = {
   render: () => <Textarea name="work.0.highlights.0" aria-label="Achievement" />

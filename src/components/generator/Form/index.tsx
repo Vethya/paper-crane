@@ -510,11 +510,11 @@ export function Form({
             {/* Always here, so screen readers announce the card in it. */}
             <div
               role="status"
-              className="sticky top-0 z-20 rounded-t-app-panel bg-app-surface px-6 pt-6 empty:pt-0"
+              className="sticky top-0 z-20 rounded-t-app-panel bg-app-surface px-4 pt-6 empty:pt-0 sm:px-[1.375rem]"
             >
               {external.changedElsewhere && (
-                <div className="review-accent-border rounded-app-card border bg-app-background p-4 text-sm">
-                  <p className="review-accent-text font-medium">
+                <div className="rounded-app-card bg-popover p-4 text-sm shadow-app-pop">
+                  <p className="review-accent-text font-semibold">
                     This resume was changed somewhere else (for example by
                     Claude).
                   </p>

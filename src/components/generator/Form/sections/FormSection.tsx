@@ -18,8 +18,12 @@ export function FormSection({
   sortable
 }: Props) {
   return (
-    <fieldset className={twMerge(clsx('w-full px-6 pb-8', className))}>
-      <h2 className="pb-5 pt-6 text-lg font-semibold tracking-tight">
+    <fieldset
+      className={twMerge(
+        clsx('w-full px-4 pb-[5.5rem] pt-6 sm:px-[1.375rem]', className)
+      )}
+    >
+      <h2 className="mb-[1.1875rem] text-2xl font-bold tracking-tight sm:text-xl">
         {title}
       </h2>
       {sortable ? (

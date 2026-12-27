@@ -219,6 +219,12 @@
     border-color: rgb(var(--review-border));
   }
 
+  /* A grey card in light mode: white fields stand out on it, grey ones do not. */
+  :root:not(.dark) .light-fields {
+    --app-control: 255 255 255;
+    --app-control-hover: 250 250 252;
+  }
+
   .review-field-highlight {
     outline: 2px solid rgb(var(--review-ring));
     box-shadow: 0 0 0 3px rgb(var(--review-shadow));

@@ -93,17 +93,17 @@ export function PhotoField() {
 
   return (
     <div className="col-span-2">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-[13px] gap-y-2">
         {photo && photo !== brokenPhoto ? (
           // eslint-disable-next-line @next/next/no-img-element -- Private, so the image optimizer cannot fetch it.
           <img
             src={photo}
             alt="Your profile photo"
             onError={() => setBrokenPhoto(photo)}
-            className="h-16 w-16 rounded-full object-cover"
+            className="size-[4.1875rem] rounded-full object-cover"
           />
         ) : (
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-dashed border-app-controlBorder bg-app-control text-slate-400">
+          <div className="flex size-[4.1875rem] shrink-0 items-center justify-center rounded-full bg-app-control text-slate-400">
             <CameraIcon className="h-5 w-5" aria-hidden />
           </div>
         )}

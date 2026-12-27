@@ -18,7 +18,7 @@ export function ComponentItemFields({
 }: ComponentItemFieldsProps) {
   const fieldClassName = 'mb-0'
   const wideClassName = 'col-span-2 mb-0'
-  const gridClassName = 'grid grid-cols-2 gap-x-3 gap-y-4'
+  const gridClassName = 'grid grid-cols-2 gap-x-[11px] gap-y-3.5'
   const isInvalid = (fieldName: string) => invalidFieldName === fieldName
 
   if (type === 'education') {

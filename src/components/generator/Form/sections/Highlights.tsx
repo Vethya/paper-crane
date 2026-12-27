@@ -7,6 +7,7 @@ import { CloseIcon, GripIcon } from '@/components/ui/icons'
 import { EditReviewActions } from '../../../core/EditReviewActions'
 import { Textarea } from '../../../core/Input'
 import { BoldHint } from '../../../core/BoldHint'
+import { Label } from '../../../ui/label'
 import { FormInput } from '../../../core/FormInput'
 import { IconButton } from '../../../core/Button'
 import {
@@ -188,9 +189,7 @@ export default function Highlights({
 
   return (
     <div className={twMerge(className)}>
-      <label className="mb-1.5 block text-[13px] font-medium text-slate-400">
-        {label}
-      </label>
+      <Label className="mb-1.5">{label}</Label>
       <div className="flex flex-col gap-1.5">
         {fields.map((field, i) => {
           const edit = getFieldEdit(i)

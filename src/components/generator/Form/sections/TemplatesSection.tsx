@@ -12,14 +12,14 @@ export function TemplatesSection() {
 
   return (
     <FormSection title="Choose a Template">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-[13px]">
         {TEMPLATES.map((templateId) => (
           <Controller
             key={templateId}
             control={control}
             name="selectedTemplate"
             render={({ field }) => (
-              <label className="relative block h-full cursor-pointer rounded-app-small">
+              <label className="group relative block h-full cursor-pointer">
                 <input
                   type="radio"
                   className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
@@ -29,15 +29,13 @@ export function TemplatesSection() {
                 />
                 <div
                   className={clsx(
-                    'flex h-full flex-col overflow-hidden rounded-app-small border-2 transition peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-app-surface',
-                    field.value === templateId
-                      ? 'border-primary'
-                      : 'border-transparent'
+                    'flex h-full flex-col rounded-app-card bg-app-surfaceElevated p-2.5 pb-[11px] transition-[transform,box-shadow] duration-300 ease-smooth peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-[5px] peer-focus-visible:outline-ring motion-safe:group-hover:-translate-y-[3px]',
+                    field.value === templateId && 'ring-[3px] ring-white'
                   )}
                 >
                   {/* Previews are Letter or A4, so white fills the rest of the
                       taller card in a row and the labels line up */}
-                  <div className="flex-1 bg-white">
+                  <div className="flex-1 overflow-hidden rounded-app-inner bg-white">
                     <Image
                       src={`/templates/previews/template${templateId}.png`}
                       alt={`Template ${templateId}`}
@@ -47,7 +45,7 @@ export function TemplatesSection() {
                       loading="lazy"
                     />
                   </div>
-                  <div className="bg-app-surfaceElevated text-white text-center py-3 text-sm tracking-wider">
+                  <div className="pt-2.5 text-center text-sm font-semibold text-white">
                     Template {templateId}
                   </div>
                 </div>
