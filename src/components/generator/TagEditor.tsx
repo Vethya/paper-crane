@@ -17,9 +17,13 @@ import { toast } from '@/components/ui/sonner'
 interface TagEditorProps {
   tag?: TagItem // Missing for a new tag.
   initialName?: string
+  // Saved or deleted.
   onBack: () => void
+  onCancel: () => void
   // True while saving or confirming, when the popup must stay open.
   onLockChange?: (locked: boolean) => void
+  // True while leaving would lose a changed name or color.
+  onDirtyChange?: (dirty: boolean) => void
   onCreated?: (tag: TagItem) => void
   onUpdated?: (tag: TagItem) => void
   onDeleted?: (tagId: string) => void
@@ -29,15 +33,19 @@ export function TagEditor({
   tag,
   initialName = '',
   onBack,
+  onCancel,
   onLockChange,
+  onDirtyChange,
   onCreated,
   onUpdated,
   onDeleted
 }: TagEditorProps) {
   const client = useQueryClient()
   const account = useQueryAccount()
-  const [name, setName] = useState(tag?.name ?? initialName)
-  const [color, setColor] = useState<TagColor>(tag?.color ?? 'blue')
+  const savedName = tag?.name ?? initialName
+  const savedColor = tag?.color ?? 'blue'
+  const [name, setName] = useState(savedName)
+  const [color, setColor] = useState<TagColor>(savedColor)
   const [saving, setSaving] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -48,6 +56,12 @@ export function TagEditor({
     onLockChange?.(locked)
     return () => onLockChange?.(false)
   }, [locked, onLockChange])
+
+  const dirty = name.trim() !== savedName.trim() || color !== savedColor
+  useEffect(() => {
+    onDirtyChange?.(dirty)
+    return () => onDirtyChange?.(false)
+  }, [dirty, onDirtyChange])
 
   async function handleSave() {
     if (!name.trim() || saving) return
@@ -114,7 +128,7 @@ export function TagEditor({
           size="icon"
           aria-label="Back to tags"
           disabled={saving}
-          onClick={onBack}
+          onClick={onCancel}
         >
           <ChevronLeftIcon />
         </Button>

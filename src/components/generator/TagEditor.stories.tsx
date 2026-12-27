@@ -7,6 +7,7 @@ const meta = {
   tags: ['autodocs'],
   args: {
     onBack: fn(),
+    onCancel: fn(),
     onLockChange: fn(),
     onCreated: fn(),
     onUpdated: fn(),
