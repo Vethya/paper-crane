@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/dialog'
 import {
   componentMeta,
-  getComponentPreview,
   getComponentTitle,
   type ResumeComponent,
   type ResumeComponentContent
@@ -40,7 +39,6 @@ export function ComponentDetailsDialog({
   if (!component) return null
 
   const title = getComponentTitle(component.type, component.content)
-  const preview = getComponentPreview(component.type, component.content)
 
   return (
     <Dialog open={!!component} onOpenChange={onOpenChange}>
@@ -49,7 +47,6 @@ export function ComponentDetailsDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {componentMeta[component.type].label}
-            {preview ? ` · ${preview}` : ''}
           </DialogDescription>
         </DialogHeader>
 
@@ -93,13 +90,13 @@ function ComponentReadOnlyFields({
   const rows = getRows(component.type, component.content)
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {rows.map((row) => (
         <div
           key={row.label}
-          className="rounded-app-button border border-app-controlBorder bg-app-control/45 px-4 py-3"
+          className="rounded-app-button bg-app-control px-3.5 py-3"
         >
-          <div className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          <div className="text-[0.8125rem] font-semibold text-white">
             {row.label}
           </div>
           {Array.isArray(row.value) ? (
@@ -107,14 +104,14 @@ function ComponentReadOnlyFields({
               {row.value.map((value, index) => (
                 <span
                   key={`${value}-${index}`}
-                  className="rounded-app-button border border-app-controlBorder bg-app-surface px-2.5 py-1 text-xs text-slate-200"
+                  className="rounded-app-small bg-app-surfaceElevated px-2.5 py-1 text-[0.8125rem] text-white"
                 >
                   {row.bold ? <BoldText text={value} /> : value}
                 </span>
               ))}
             </div>
           ) : (
-            <div className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-200">
+            <div className="mt-0.5 whitespace-pre-wrap text-sm text-slate-300">
               {row.bold ? <BoldText text={row.value} /> : row.value}
             </div>
           )}

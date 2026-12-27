@@ -38,11 +38,11 @@ export function CardSkeletons({
         ) : (
           <div
             key={index}
-            className="space-y-4 rounded-app-card border border-app-border bg-app-surface p-4"
+            className="h-[7.875rem] rounded-app-card bg-app-surfaceElevated p-[18px]"
           >
-            <Skeleton className="h-8 w-3/4" />
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-3 w-1/3" />
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="mt-2 h-4 w-1/2" />
+            <Skeleton className="mt-7 h-3 w-1/3" />
           </div>
         )
       )}
