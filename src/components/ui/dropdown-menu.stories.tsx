@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import { expect, waitFor } from 'storybook/test'
 import * as M from './dropdown-menu'
 
 const meta = {
@@ -43,5 +44,17 @@ export const Open: Story = {
   parameters: { a11y: { test: 'todo' } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button'))
+  }
+}
+
+// Hiding the page scrollbar would widen the page and move everything on it.
+export const KeepsPageScrollbar: Story = {
+  ...Open,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button'))
+    await waitFor(() =>
+      expect(document.body).toHaveAttribute('data-scroll-locked')
+    )
+    await expect(getComputedStyle(document.body).overflowY).toBe('auto')
   }
 }
