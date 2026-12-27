@@ -104,7 +104,7 @@ function ComponentReadOnlyFields({
               {row.value.map((value, index) => (
                 <span
                   key={`${value}-${index}`}
-                  className="rounded-full bg-app-surfaceElevated px-2.5 py-1 text-[0.8125rem] text-white"
+                  className="rounded-app-small bg-app-surfaceElevated px-2.5 py-1 text-[0.8125rem] text-white"
                 >
                   {row.bold ? <BoldText text={value} /> : value}
                 </span>
