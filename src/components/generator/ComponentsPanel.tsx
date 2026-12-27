@@ -6,14 +6,13 @@ import { componentsQuery, queryKeys } from '@/lib/queries'
 import { Skeleton } from '@/components/ui/skeleton'
 
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useAtomValue, useSetAtom } from 'jotai'
-import {
-  CloseIcon,
-  ExternalLinkIcon,
-  PlusIcon,
-  SearchIcon
-} from '@/components/ui/icons'
+import { CloseIcon, ExternalLinkIcon, PlusIcon } from '@/components/ui/icons'
+import { Button } from '@/components/ui/button'
+import { SearchField } from '@/components/ui/search-field'
+import { ComponentTypeTabs } from '@/components/resume-components/ComponentTypeTabs'
+import { cn } from '@/lib/utils'
 import { toast } from '@/components/ui/sonner'
 import { ComponentCard } from '@/components/resume-components/ComponentCard'
 import { ComponentDetailsDialog } from '@/components/resume-components/ComponentDetailsDialog'
@@ -24,7 +23,6 @@ import { formDataAtom, formSetValueAtom } from '@/atoms/formData'
 import {
   componentMatchesSearch,
   componentMeta,
-  componentTypes,
   getRequiredValue,
   isComponentType,
   type ResumeComponent,
@@ -34,6 +32,7 @@ import {
 import {
   FORM_ITEM_DROP,
   FORM_ITEM_HOVER,
+  formItemDrag,
   type FormItemDropDetail
 } from '@/lib/formItemDrop'
 
@@ -80,14 +79,12 @@ export function ComponentsPanel({
     return () => window.clearTimeout(timeout)
   }, [highlightedId])
 
-  const counts = useMemo(() => {
-    return Object.fromEntries(
-      componentTypes.map((type) => [
-        type,
-        components.filter((component) => component.type === type).length
-      ])
-    ) as Record<ResumeComponentType, number>
-  }, [components])
+  const isPanel = variant === 'panel'
+  const draggingItem = useSyncExternalStore(
+    formItemDrag.subscribe,
+    formItemDrag.get,
+    () => false
+  )
 
   const activeComponents = components
     .filter((component) => component.type === activeType)
@@ -186,106 +183,74 @@ export function ComponentsPanel({
   }
 
   const content = (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
-        <div>
-          <h2 className="text-md font-medium text-white">Components</h2>
-          <p className="text-xs text-slate-400">
-            Add saved pieces to this resume.
-          </p>
-        </div>
-        <button
+    <div
+      ref={dropZoneRef}
+      data-form-item-drop={isPanel || undefined}
+      className="relative flex h-full min-h-0 flex-col p-4 duration-300 ease-smooth animate-in fade-in-0 slide-in-from-right-4 motion-reduce:animate-none sm:p-[1.125rem]"
+    >
+      <div className="flex shrink-0 items-center gap-1">
+        <h2 className="mr-auto text-lg font-bold tracking-tight text-white">
+          Components
+        </h2>
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
+          aria-label={componentMeta[activeType].newLabel}
+          onClick={() => setEditorOpen(true)}
+        >
+          <PlusIcon weight="bold" />
+          New
+        </Button>
+        <Button asChild variant="ghost" size="icon">
+          <Link
+            href={`/components?type=${activeType}`}
+            target="_blank"
+            aria-label="Open the Components page"
+            title="Open the Components page"
+          >
+            <ExternalLinkIcon />
+          </Link>
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
           onClick={onClose}
           aria-label="Close components panel"
-          className="flex h-8 w-8 items-center justify-center rounded-app-button border border-app-controlBorder bg-app-control text-slate-300 transition hover:bg-app-controlHover hover:text-white"
         >
-          <CloseIcon className="h-4 w-4" />
-        </button>
+          <CloseIcon />
+        </Button>
       </div>
+      <p className="mb-3.5 mt-1 shrink-0 text-[0.8125rem] text-slate-400">
+        {isPanel
+          ? 'Drag one into your resume, or drag an entry here to save it.'
+          : 'Add saved pieces to this resume.'}
+      </p>
 
-      <div className="shrink-0 space-y-4 border-b border-app-border p-5">
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {componentTypes.map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => onActiveTypeChange(type)}
-              className={`shrink-0 rounded-app-button px-3 py-2 text-xs font-medium transition ${
-                activeType === type
-                  ? 'bg-white text-app-background'
-                  : 'border border-app-controlBorder bg-app-control text-slate-300 hover:bg-app-controlHover hover:text-white'
-              }`}
-            >
-              {componentMeta[type].pluralLabel}
-              <span className="ml-1.5 opacity-70">
-                {loading ? (
-                  <Skeleton inline className="inline-block h-3 w-4" />
-                ) : (
-                  request.data && counts[type]
-                )}
-              </span>
-            </button>
-          ))}
-        </div>
+      <SearchField
+        placeholder="Search components"
+        value={query}
+        onChange={setQuery}
+        className="shrink-0"
+      />
+      <ComponentTypeTabs
+        components={request.data}
+        active={activeType}
+        onChange={onActiveTypeChange}
+        className="my-2.5 shrink-0"
+      />
 
-        <div className="flex gap-2">
-          <label className="relative block min-w-0 flex-1">
-            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search"
-              className="h-10 w-full rounded-app-button border border-app-controlBorder bg-app-control py-2 pl-9 pr-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-app-borderStrong"
-            />
-          </label>
-          <button
-            type="button"
-            onClick={() => setEditorOpen(true)}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-app-button border border-white bg-white px-3 text-xs font-medium text-app-background transition hover:bg-app-primaryHover"
-          >
-            <PlusIcon className="h-3.5 w-3.5" />
-            {componentMeta[activeType].newLabel.replace('New ', '')}
-          </button>
-        </div>
-
-        {variant === 'panel' && (
-          <div
-            ref={dropZoneRef}
-            data-form-item-drop
-            className={`rounded-app-card border border-dashed px-4 py-4 text-center text-sm transition ${
-              dropActive
-                ? 'border-white bg-white/10 text-white'
-                : 'border-app-controlBorder bg-app-control/45 text-slate-400'
-            }`}
-          >
-            Drop here to save as component
-          </div>
-        )}
-
-        <Link
-          href={`/components?type=${activeType}`}
-          target="_blank"
-          className="inline-flex items-center gap-2 text-xs font-medium text-slate-300 transition hover:text-white"
-        >
-          Open full Components Library
-          <ExternalLinkIcon className="h-3.5 w-3.5" />
-        </Link>
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto p-5">
+      <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-1">
         {loading && (
           <div
             role="status"
             aria-label="Loading components"
             aria-busy="true"
-            className="space-y-3"
+            className="space-y-2.5"
           >
             {Array.from({ length: 3 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-32 animate-pulse rounded-app-button border border-app-border bg-app-surface motion-reduce:animate-none"
-              />
+              <Skeleton key={index} className="h-28 w-full rounded-app-card" />
             ))}
           </div>
         )}
@@ -303,30 +268,21 @@ export function ComponentsPanel({
           </p>
         )}
         {!loading && !error && activeComponents.length === 0 && (
-          <div className="rounded-app-button border border-dashed border-app-controlBorder px-5 py-10 text-center">
-            <p className="mb-4 text-sm text-slate-400">
-              No {componentMeta[activeType].pluralLabel.toLowerCase()} saved
-              yet.
-            </p>
-            <button
-              type="button"
-              onClick={() => setEditorOpen(true)}
-              className="rounded-app-button border border-app-controlBorder bg-app-control px-4 py-2 text-sm text-white transition hover:bg-app-controlHover"
-            >
-              {componentMeta[activeType].newLabel}
-            </button>
-          </div>
+          <p className="px-5 py-10 text-center text-sm text-slate-400">
+            No {componentMeta[activeType].pluralLabel.toLowerCase()}{' '}
+            {query.trim() ? 'match your search.' : 'saved yet.'}
+          </p>
         )}
 
         {!loading && activeComponents.length > 0 && (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {activeComponents.map((component) => (
               <ComponentCard
                 key={component._id}
                 component={component}
                 highlighted={highlightedId === component._id}
                 mode="panel"
-                draggable={variant === 'panel'}
+                draggable={isPanel}
                 onOpen={setDetails}
                 onAdd={addToResume}
                 onDragStart={(item) => changeFormSection?.(item.type)}
@@ -335,6 +291,19 @@ export function ComponentsPanel({
           </div>
         )}
       </div>
+
+      {isPanel && draggingItem && (
+        <div
+          className={cn(
+            'pointer-events-none absolute inset-2.5 z-10 grid place-items-center rounded-app-button text-sm font-semibold ring-2 ring-inset transition-[background-color,box-shadow,color] duration-200 animate-in fade-in-0',
+            dropActive
+              ? 'bg-app-control/90 text-white ring-ring'
+              : 'bg-app-surface/90 text-slate-400 ring-app-controlHover'
+          )}
+        >
+          Drop here to save as component
+        </div>
+      )}
 
       <ComponentEditorDialog
         open={editorOpen}
@@ -353,7 +322,7 @@ export function ComponentsPanel({
 
   if (variant === 'sheet') {
     return (
-      <div className="fixed inset-0 z-40 bg-app-background text-slate-100 xl:hidden">
+      <div className="fixed inset-0 z-40 bg-app-surface xl:hidden">
         {content}
       </div>
     )

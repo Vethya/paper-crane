@@ -89,7 +89,8 @@ export const DropOnComponentsPanel: Story = {
       return fetch(input, init)
     }
     try {
-      const zone = await canvas.findByText('Drop here to save as component')
+      await canvas.findByRole('heading', { name: 'Components' })
+      const zone = canvasElement.querySelector('[data-form-item-drop]')!
       const [first] = grips(canvasElement)
       const to = zone.getBoundingClientRect()
       const from = first.getBoundingClientRect()
@@ -102,6 +103,9 @@ export const DropOnComponentsPanel: Story = {
         expect(saved).toEqual([{ type: 'work', content: company('Alpha') }])
       )
       await expect(companies(canvasElement)).toEqual(['Alpha', 'Beta', 'Gamma'])
+      await expect(
+        canvas.queryByText('Drop here to save as component')
+      ).toBeNull()
     } finally {
       globalThis.fetch = fetch
     }
