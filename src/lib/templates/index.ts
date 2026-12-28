@@ -151,7 +151,9 @@ function sanitizeFormValues(data: FormValues): FormValues {
         ?.map((skill) => ({
           ...skill,
           name: esc(skill.name),
-          keywords: skill.keywords?.map((k) => esc(k) as string)
+          keywords: skill.keywords
+            ?.filter((k) => k?.trim())
+            .map((k) => esc(k) as string)
         }))
         .filter((s) => s.name || s.keywords?.some(Boolean))
       return arr?.length ? arr : undefined
@@ -162,7 +164,9 @@ function sanitizeFormValues(data: FormValues): FormValues {
           ...project,
           name: esc(project.name),
           description: boldEscaped(project.description),
-          keywords: project.keywords?.map((k) => esc(k) as string)
+          keywords: project.keywords
+            ?.filter((k) => k?.trim())
+            .map((k) => esc(k) as string)
           // url is escaped where it is used, by href()
         }))
         .filter(
