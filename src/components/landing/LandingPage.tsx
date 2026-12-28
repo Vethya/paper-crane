@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { ClaudeLogo } from '@/components/connect/ClaudeLogo'
 import { Logo } from '@/components/core/Logo'
 import { Button } from '@/components/ui/button'
 import {
@@ -258,6 +259,7 @@ function AiEditing() {
           Works with Claude today. Sign in, then connect it from your profile
           menu.
         </p>
+        <ClaudeLogo className="mt-4 size-9" />
       </div>
       <figure className="grid gap-2.5">
         <p className="ml-auto max-w-[88%] rounded-app-card bg-white px-[1.125rem] py-3.5 text-app-background">
@@ -282,9 +284,6 @@ function AiEditing() {
             <Highlight className="left-[39.1%] top-[57.1%] w-[9.5%]" />
           </div>
         </div>
-        <figcaption className="text-[0.8125rem] text-slate-400">
-          Example conversation with sample data
-        </figcaption>
       </figure>
     </section>
   )
