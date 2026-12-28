@@ -11,10 +11,12 @@ import { toast } from '@/components/ui/sonner'
 import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { loadedResumeIdAtom, resumePhotoAtom } from '@/atoms/resume'
 import { ApiError, queryKeys, type SavedResume } from '@/lib/queries'
+import { cn } from '@/lib/utils'
 import { cropToJpeg, readImage } from '@/lib/photoCrop'
 import { resumePhotoUrl } from '@/lib/resumePhoto'
 import { saveResumePhoto } from '@/lib/saveResumePhoto'
 import { PHOTO_TEMPLATES, supportsPhoto } from '@/lib/templates/photo'
+import { useFileDrop } from '@/hooks/useFileDrop'
 import type { FormValues } from '@/types'
 import { PhotoCropDialog } from './PhotoCropDialog'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -39,7 +41,13 @@ export function PhotoField() {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [brokenPhoto, setBrokenPhoto] = useState<string | null>(null)
+  const [fileError, setFileError] = useState<string | null>(null)
+  const newestPick = useRef(0)
   const notShown = !!photo && !supportsPhoto(template)
+  const { ref: dropRef, drag } = useFileDrop<HTMLDivElement>(
+    dropFiles,
+    !resumeId || !loaded || saving || !!image
+  )
 
   // These dialogs have no trigger for Radix to return focus to.
   function returnFocus(event: Event) {
@@ -52,13 +60,22 @@ export function PhotoField() {
     setImage(null)
   }
 
+  function dropFiles(files: File[]) {
+    if (files.length === 1) return void pick(files[0])
+    newestPick.current++
+    setFileError('Drop one photo at a time.')
+  }
+
   async function pick(file?: File) {
     if (!file) return
-    try {
-      setImage(await readImage(file))
-    } catch {
-      toast.error('Unable to open that image. Try a JPG, PNG or WebP file.')
-    }
+    const id = ++newestPick.current
+    setFileError(null)
+    const picked = await readImage(file).catch(() => null)
+    // A newer file was chosen while this one was opening.
+    if (id !== newestPick.current) {
+      if (picked) URL.revokeObjectURL(picked.src)
+    } else if (picked) setImage(picked)
+    else setFileError('Unable to open that file. Try a JPG, PNG or WebP photo.')
   }
 
   async function save(id: string, area: PixelCrop | null) {
@@ -93,7 +110,11 @@ export function PhotoField() {
 
   return (
     <div className="col-span-2">
-      <div className="flex flex-wrap items-center gap-x-[13px] gap-y-2">
+      <div
+        ref={dropRef}
+        data-testid="photo-drop"
+        className="relative flex flex-wrap items-center gap-x-[13px] gap-y-2"
+      >
         {photo && photo !== brokenPhoto ? (
           // eslint-disable-next-line @next/next/no-img-element -- Private, so the image optimizer cannot fetch it.
           <img
@@ -115,7 +136,10 @@ export function PhotoField() {
               variant="secondary"
               size="sm"
               disabled={!loaded || saving}
-              aria-describedby={notShown ? 'photo-notice' : undefined}
+              aria-describedby={
+                cn(fileError && 'photo-error', notShown && 'photo-notice') ||
+                undefined
+              }
               onClick={() => inputRef.current?.click()}
             >
               {photo ? 'Change photo' : 'Add photo'}
@@ -140,9 +164,30 @@ export function PhotoField() {
             to add a photo.
           </p>
         )}
+        {drag && (
+          // Part of the row, so a drop on its edge counts too.
+          <div
+            aria-hidden
+            className={cn(
+              'absolute -inset-2 z-10 flex items-center justify-center gap-2 rounded-app-card bg-app-control text-sm font-semibold text-white ring-2 ring-inset ring-ring transition-colors duration-200 animate-in fade-in-0 motion-reduce:animate-none',
+              drag === 'target' && 'bg-app-controlHover'
+            )}
+          >
+            <CameraIcon className="h-5 w-5" />
+            Drop photo here
+          </div>
+        )}
       </div>
       {/* Stays mounted, so screen readers announce a notice added later. */}
       <div role="status">
+        {fileError && (
+          <p
+            id="photo-error"
+            className="mt-2 text-xs text-red-600 dark:text-red-400"
+          >
+            {fileError}
+          </p>
+        )}
         {notShown && (
           <p
             id="photo-notice"

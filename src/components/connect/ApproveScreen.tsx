@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { CheckIcon } from '@/components/ui/icons'
 import { authClient } from '@/db/auth-client'
 import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/core/UserAvatar'
+import { usePageRestore } from '@/hooks/usePageRestore'
 import { describeScopes, urlHost } from '@/lib/mcpAuth'
 import { findAiApp } from './apps'
 import { ConnectCard, ExpiredLink } from './ConnectCard'
@@ -21,7 +22,9 @@ export function ApproveScreen({ clientId, redirectUri, scope }: Props) {
   const [chosenName, setChosenName] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [expired, setExpired] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
+  // The answer being sent, so only the clicked button shows the spinner.
+  const [answer, setAnswer] = useState<'allow' | 'deny' | null>(null)
+  usePageRestore(useCallback(() => setAnswer(null), []))
 
   useEffect(() => {
     if (app) return
@@ -32,15 +35,20 @@ export function ApproveScreen({ clientId, redirectUri, scope }: Props) {
   }, [app, clientId])
 
   async function respond(accept: boolean) {
-    setSubmitting(true)
+    setAnswer(accept ? 'allow' : 'deny')
     setError(null)
     // The client plugin adds the signed query from the URL to this request.
-    const { data, error } = await authClient.oauth2.consent({ accept })
+    // It rejects when the server cannot be reached.
+    const { data, error } = await authClient.oauth2
+      .consent({ accept })
+      .catch(() => ({ data: null, error: null }))
     if (data?.url) {
       window.location.href = data.url
+      // A desktop app's own link opens the app and leaves this page open.
+      if (!/^https?:/i.test(data.url)) setAnswer(null)
       return
     }
-    setSubmitting(false)
+    setAnswer(null)
     if (error && 'error' in error && error.error === 'invalid_signature')
       setExpired(true)
     else
@@ -108,14 +116,16 @@ export function ApproveScreen({ clientId, redirectUri, scope }: Props) {
         <Button
           type="button"
           variant="secondary"
-          disabled={submitting}
+          disabled={answer === 'allow'}
+          loading={answer === 'deny'}
           onClick={() => respond(false)}
         >
           Deny
         </Button>
         <Button
           type="button"
-          disabled={submitting}
+          disabled={answer === 'deny'}
+          loading={answer === 'allow'}
           onClick={() => respond(true)}
         >
           Allow

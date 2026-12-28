@@ -150,6 +150,9 @@ export const StalledUpload: Story = {
     await pickPhoto(userEvent)
     await click(userEvent, 'Save photo')
     await expect(page.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    await expect(
+      page.getByRole('button', { name: /Save photo/ })
+    ).toHaveAttribute('aria-busy', 'true')
     // The crop is drawn first, so wait for the request to start.
     await waitFor(() => expect(timeout).toHaveBeenCalledWith(30_000))
     limit.abort()
@@ -168,5 +171,139 @@ export const SessionExpired: Story = {
     await expect(
       await page.findByText('Sign in again to save the photo.')
     ).toBeInTheDocument()
+  }
+}
+
+function fileDrag(target: Element, type: string, ...files: File[]) {
+  const dataTransfer = new DataTransfer()
+  for (const file of files) dataTransfer.items.add(file)
+  const event = new DragEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    dataTransfer
+  })
+  target.dispatchEvent(event)
+  return event
+}
+
+function hover(target: Element, ...files: File[]) {
+  fileDrag(target, 'dragenter', ...files)
+  return fileDrag(target, 'dragover', ...files)
+}
+
+const row = () => page.getByTestId('photo-drop')
+const hint = () => page.queryByText('Drop photo here')
+
+export const DropPhoto: Story = {
+  args: { photo: null },
+  play: async ({ userEvent }) => {
+    const photo = await photoFile()
+    hover(document.body, photo)
+    await waitFor(() => expect(hint()).toBeVisible())
+    hover(row(), photo)
+    fileDrag(row(), 'drop', photo)
+    await expect(await page.findByRole('dialog')).toHaveTextContent(
+      'Crop photo'
+    )
+    await expect(hint()).toBeNull()
+    await click(userEvent, 'Cancel')
+    await expectFocusOn('Add photo')
+  }
+}
+
+export const DropMissesRow: Story = {
+  play: async () => {
+    const photo = await photoFile()
+    hover(document.body, photo)
+    const drop = fileDrag(document.body, 'drop', photo)
+    // Otherwise the browser would open the file.
+    await expect(drop.defaultPrevented).toBe(true)
+    await waitFor(() => expect(hint()).toBeNull())
+    await expect(page.queryByRole('dialog')).toBeNull()
+  }
+}
+
+export const DragLeavesWindow: Story = {
+  play: async () => {
+    const photo = await photoFile()
+    hover(document.body, photo)
+    await waitFor(() => expect(hint()).toBeVisible())
+    // Crossing into another element keeps the hint.
+    hover(row(), photo)
+    fileDrag(document.body, 'dragleave', photo)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    await expect(hint()).toBeVisible()
+    fileDrag(row(), 'dragleave', photo)
+    await waitFor(() => expect(hint()).toBeNull())
+  }
+}
+
+export const DropWrongFile: Story = {
+  args: { template: 10 },
+  play: async ({ userEvent }) => {
+    const text = new File(['hello'], 'notes.txt', { type: 'text/plain' })
+    hover(row(), text)
+    fileDrag(row(), 'drop', text)
+    const message = /Unable to open that file/
+    await page.findByText(message)
+    await expect(page.getByRole('status')).toHaveTextContent(message)
+    await expect(
+      page.getByRole('button', { name: 'Change photo' })
+    ).toHaveAccessibleDescription(message)
+    await pickPhoto(userEvent)
+    await expect(page.queryByText(message)).toBeNull()
+  }
+}
+
+export const DropSeveralFiles: Story = {
+  play: async () => {
+    const photo = await photoFile()
+    hover(row(), photo, photo)
+    fileDrag(row(), 'drop', photo, photo)
+    await page.findByText('Drop one photo at a time.')
+    await expect(page.queryByRole('dialog')).toBeNull()
+  }
+}
+
+// Dragging a resume item, or an image that is already on the page.
+export const IgnoresPageDrags: Story = {
+  play: async ({ canvas }) => {
+    const photo = await photoFile()
+    const image = canvas.getByAltText('Your profile photo')
+    fileDrag(image, 'dragstart', photo)
+    await expect(hover(row(), photo).defaultPrevented).toBe(false)
+    fileDrag(row(), 'drop', photo)
+    fileDrag(image, 'dragend', photo)
+    await expect(hover(row()).defaultPrevented).toBe(false)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    await expect(hint()).toBeNull()
+    await expect(page.queryByRole('dialog')).toBeNull()
+  }
+}
+
+export const IgnoresDropWhileSaving: Story = {
+  play: async ({ userEvent }) => {
+    globalThis.fetch = () => new Promise(() => {})
+    const photo = await photoFile()
+    await pickPhoto(userEvent)
+    await click(userEvent, 'Save photo')
+    await waitFor(() =>
+      expect(page.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    )
+    await expect(hover(row(), photo).dataTransfer!.dropEffect).toBe('none')
+    await expect(fileDrag(row(), 'drop', photo).defaultPrevented).toBe(true)
+    await expect(hint()).toBeNull()
+    await expect(page.getAllByRole('dialog')).toHaveLength(1)
+  }
+}
+
+export const SignedOutDrop: Story = {
+  parameters: { nextjs: { navigation: { query: {} } } },
+  play: async () => {
+    const photo = await photoFile()
+    hover(row(), photo)
+    await expect(fileDrag(row(), 'drop', photo).defaultPrevented).toBe(true)
+    await expect(hint()).toBeNull()
+    await expect(page.queryByRole('dialog')).toBeNull()
   }
 }

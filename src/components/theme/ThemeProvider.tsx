@@ -27,18 +27,32 @@ export function applyTheme(theme: ThemeMode) {
   window.dispatchEvent(new CustomEvent('themechange', { detail: theme }))
 }
 
+let fading = false
+
+export function isThemeFading() {
+  return fading
+}
+
 // Fades from a snapshot of the old theme to the new one. Switches at once in
 // browsers that cannot do that, and for people who prefer reduced motion.
+// Ignores a switch during a fade, because restarting it makes the page flash.
 export function fadeToTheme(theme: ThemeMode) {
+  if (fading) return
+
   if (
     !document.startViewTransition ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   )
     return applyTheme(theme)
 
-  // Rejects when the fade is skipped, such as by a second switch. The theme
-  // still changes.
-  document.startViewTransition(() => applyTheme(theme)).ready.catch(() => {})
+  fading = true
+  const fade = document.startViewTransition(() => applyTheme(theme))
+  // Rejects when the fade is skipped, such as in a hidden tab. The theme still
+  // changes.
+  fade.ready.catch(() => {})
+  void fade.finished.finally(() => {
+    fading = false
+  })
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {

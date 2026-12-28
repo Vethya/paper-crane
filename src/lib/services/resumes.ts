@@ -36,7 +36,9 @@ const listProjection = {
   'content.work.position': 1,
   'content.work.company': 1,
   'content.skills.keywords': 1,
-  'content.projects.name': 1
+  'content.projects.name': 1,
+  // Not the top-level templateId: that one is always '1' on new resumes.
+  'content.selectedTemplate': 1
 }
 
 export async function listResumes(userId: string) {

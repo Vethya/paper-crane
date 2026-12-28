@@ -1,11 +1,14 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { RedoIcon } from '@/components/ui/icons'
+import { RedoIcon, SpinnerIcon } from '@/components/ui/icons'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { AgentMessage } from '../../../atoms/agentAtom'
 import { Button } from '@/components/ui/button'
+
+// Stands in for the reply while the server prepares the edits.
+export const TAILORING_MESSAGE = 'Tailoring your resume'
 
 interface AgentMessageListProps {
   messages: AgentMessage[]
@@ -44,6 +47,9 @@ export function AgentMessageList({
       </div>
     )
   }
+
+  const isWaiting = ({ content }: AgentMessage) =>
+    isStreaming && (content === '' || content === TAILORING_MESSAGE)
 
   return (
     <div className="flex-1 overflow-y-auto px-4 py-6">
@@ -112,19 +118,16 @@ export function AgentMessageList({
                       )
                     }}
                   >
-                    {msg.content}
+                    {isWaiting(msg) ? '' : msg.content}
                   </ReactMarkdown>
-                  {isStreaming && msg.content === '' && (
-                    <span className="inline-flex gap-1">
-                      <span className="animate-bounce [animation-delay:0ms]">
-                        ·
-                      </span>
-                      <span className="animate-bounce [animation-delay:150ms]">
-                        ·
-                      </span>
-                      <span className="animate-bounce [animation-delay:300ms]">
-                        ·
-                      </span>
+                  {isWaiting(msg) && (
+                    <span className="flex items-center gap-2">
+                      <SpinnerIcon
+                        size={16}
+                        aria-hidden="true"
+                        className="animate-spin text-slate-400"
+                      />
+                      {msg.content || <span className="sr-only">Loading</span>}
                     </span>
                   )}
                   {msg.error && onRetry && (

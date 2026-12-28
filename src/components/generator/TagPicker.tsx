@@ -79,7 +79,7 @@ export function TagPicker() {
   const closeHandler = useCallback(() => leave('closed'), [leave])
   useOnClickOutside(containerRef, closeHandler)
 
-  const saverRef = useResumeSaver(resumeId, saveTags, '')
+  const saverRef = useResumeSaver('tags', resumeId, saveTags, '')
 
   // Renaming or deleting a tag also changes the saved list on the server, so
   // the saver cannot tell which list is already saved. Always send the latest.

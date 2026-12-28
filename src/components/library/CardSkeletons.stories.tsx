@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { expect } from 'storybook/test'
 import { ResumeCard } from '@/components/resumes/ResumeCard'
+import type { ResumePreview } from '@/lib/resumePreview'
 import { CardSkeletons } from './CardSkeletons'
 
 const meta = {
@@ -18,12 +19,13 @@ const PERSON = {
   name: 'Jordan Diaz',
   contact: 'jordan@example.com · Seattle, WA'
 }
-const CARDS = [
+const CARDS: { title: string; sections: ResumePreview['sections'] }[] = [
   {
     title: 'Frontend Engineer',
     sections: [
-      { heading: 'Projects', text: 'Trail Map · Recipe Box' },
+      { id: 'projects', heading: 'Projects', text: 'Trail Map · Recipe Box' },
       {
+        id: 'skills',
         heading: 'Technical Skills',
         text: 'React, Next.js, Tailwind CSS, Flutter, TypeScript, JavaScript, Python, Node.js, REST APIs'
       }
@@ -33,10 +35,12 @@ const CARDS = [
     title: 'Backend Engineer',
     sections: [
       {
+        id: 'projects',
         heading: 'Projects',
         text: 'Clinic Records (Client Project) · Study Planner · Habit Streak API'
       },
       {
+        id: 'skills',
         heading: 'Skills',
         text: 'Java, Python, SQL, Spring Boot, Spring Security, FastAPI, PostgreSQL, Docker'
       }
@@ -46,10 +50,11 @@ const CARDS = [
     title: 'First Job, No Projects',
     sections: [
       {
+        id: 'work',
         heading: 'Work Experience',
         text: 'Support Engineer · Teaching Assistant'
       },
-      { heading: 'Skills', text: 'Python, SQL, Excel' }
+      { id: 'skills', heading: 'Skills', text: 'Python, SQL, Excel' }
     ]
   },
   { title: 'New Resume', sections: [] }
@@ -72,7 +77,11 @@ export const Resumes: Story = {
             id={title}
             title={title}
             updatedAt="2025-06-12T12:00:00Z"
-            preview={{ ...(sections.length ? PERSON : {}), sections }}
+            preview={{
+              template: 1,
+              ...(sections.length ? PERSON : {}),
+              sections
+            }}
           />
         ))}
       </div>

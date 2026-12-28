@@ -20,7 +20,6 @@ import {
   type ResumeComponentType
 } from '@/lib/resumeComponents'
 import type { FormValues } from '@/types'
-import { LoadingLabel } from '@/components/ui/loading-label'
 import { toast } from '@/components/ui/sonner'
 import { errorMessage } from '@/lib/errorMessage'
 import { Button } from '@/components/ui/button'
@@ -136,13 +135,8 @@ export function ComponentEditorDialog({
           >
             Cancel
           </Button>
-          <Button
-            type="submit"
-            form="component-editor-form"
-            disabled={saving}
-            aria-busy={saving}
-          >
-            <LoadingLabel loading={saving}>Save</LoadingLabel>
+          <Button type="submit" form="component-editor-form" loading={saving}>
+            Save
           </Button>
         </DialogFooter>
         <ConfirmDialog

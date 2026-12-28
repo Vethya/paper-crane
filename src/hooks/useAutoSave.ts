@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useAtom, useAtomValue } from 'jotai'
 import { FormValues } from '@/types'
-import { saveStateAtom } from '@/atoms/saveState'
+import { saverStatesAtom } from '@/atoms/saveState'
 import {
   agentPendingEditsAtom,
   agentReviewTargetAtom
@@ -19,8 +19,6 @@ import { browserStorage, clearDraft, writeDraft } from '@/lib/draftRecovery'
 import { finishContentSave, startContentSave } from '@/lib/resumeVersion'
 import type { AutoSaver } from '@/lib/autoSaver'
 import { usePatchResume, useResumeSaver } from './useResumeSaver'
-
-export type { SaveState } from '@/atoms/saveState'
 
 // Identifies this page load, so the server can order its content saves.
 const WRITER_ID = Math.random().toString(36).slice(2)
@@ -44,12 +42,14 @@ export function useAutoSave(
     },
     [patchResume]
   )
-  const saveState = useAtomValue(saveStateAtom)
+  // Only the content saver counts here. An unsaved title or tag must not keep
+  // the local backup or hold back the end of a review.
+  const saveState = useAtomValue(saverStatesAtom).content
   const edits = useAtomValue(agentPendingEditsAtom)
   const [reviewTarget, setReviewTarget] = useAtom(agentReviewTargetAtom)
   const paused = edits.some((e) => e.status === 'pending')
   const loadedResumeId = useAtomValue(loadedResumeIdAtom)
-  const saverRef = useResumeSaver(resumeId, saveContent, undefined, true)
+  const saverRef = useResumeSaver('content', resumeId, saveContent)
   // The saver whose baseline was set. The baseline is the loaded resume, so
   // it must not replace a backup that the generator may still offer back.
   const startedRef = useRef<AutoSaver | null>(null)
@@ -123,6 +123,4 @@ export function useAutoSave(
     if (reviewTarget && resumeId && reviewTarget.resumeId !== resumeId)
       setReviewTarget(null)
   }, [reviewTarget, resumeId, setReviewTarget])
-
-  return saveState
 }

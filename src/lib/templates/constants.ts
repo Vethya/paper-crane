@@ -28,7 +28,9 @@ export const TEMPLATES = [
   TEMPLATE12,
   TEMPLATE13,
   TEMPLATE14
-]
+] as const
+
+export type TemplateId = (typeof TEMPLATES)[number]
 
 export const NEWLINE = '\\\\'
 export const WHITESPACE = '\\ '
