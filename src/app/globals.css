@@ -188,6 +188,12 @@
     @apply text-sm;
   }
 
+  /* Menus and dialogs hide the page scrollbar, which moves the page. Keep it:
+     they already block scrolling themselves. */
+  html body[data-scroll-locked] {
+    overflow-y: auto !important;
+  }
+
   html {
     scroll-behavior: smooth;
   }
