@@ -17,7 +17,6 @@ import {
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { LoadingLabel } from '@/components/ui/loading-label'
 import { toast } from '@/components/ui/sonner'
 import { errorMessage } from '@/lib/errorMessage'
 import { Button } from '@/components/ui/button'
@@ -235,10 +234,10 @@ export function ImportResumeDialog({
             </Button>
             <Button
               onClick={handleImport}
-              disabled={isBusy || !parsedContent || !title.trim()}
-              aria-busy={isBusy}
+              disabled={!parsedContent || !title.trim()}
+              loading={isBusy}
             >
-              <LoadingLabel loading={isBusy}>Import</LoadingLabel>
+              Import
             </Button>
           </DialogFooter>
         </DialogContent>

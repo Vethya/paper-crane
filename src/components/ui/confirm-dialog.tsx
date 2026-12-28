@@ -10,7 +10,6 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { LoadingLabel } from '@/components/ui/loading-label'
 
 interface ConfirmDialogProps {
   open: boolean
@@ -74,11 +73,10 @@ export function ConfirmDialog({
           <Button
             type="button"
             variant="destructive"
-            disabled={busy}
-            aria-busy={busy}
+            loading={busy}
             onClick={onConfirm}
           >
-            <LoadingLabel loading={busy}>{confirmLabel}</LoadingLabel>
+            {confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

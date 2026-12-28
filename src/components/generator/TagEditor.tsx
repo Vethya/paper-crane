@@ -11,7 +11,6 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ChevronLeftIcon } from '@/components/ui/icons'
 import { Input } from '@/components/ui/input'
 import { TAG_COLORS, TagColor, tagColorMap } from '@/lib/tagColors'
-import { LoadingLabel } from '@/components/ui/loading-label'
 import { toast } from '@/components/ui/sonner'
 
 interface TagEditorProps {
@@ -182,13 +181,11 @@ export function TagEditor({
         <Button
           type="button"
           className="flex-1"
-          disabled={saving || !name.trim()}
-          aria-busy={saving}
+          disabled={!name.trim()}
+          loading={saving}
           onClick={handleSave}
         >
-          <LoadingLabel loading={saving}>
-            {tag ? 'Save' : 'Create'}
-          </LoadingLabel>
+          {tag ? 'Save' : 'Create'}
         </Button>
       </div>
 

@@ -170,3 +170,38 @@ export const Expired: Story = {
     ).toHaveAttribute('href', '/resumes')
   }
 }
+
+export const OnlyTheClickedButtonLoads: Story = {
+  beforeEach: () => {
+    mocked(authClient.oauth2.consent).mockReturnValue(new Promise(() => {}))
+  },
+  play: async ({ canvas, userEvent }) => {
+    const deny = canvas.getByRole('button', { name: /Deny/ })
+    const allow = canvas.getByRole('button', { name: /Allow/ })
+    await userEvent.click(deny)
+    await expect(deny).toHaveAttribute('aria-busy', 'true')
+    await expect(allow).toHaveAttribute('aria-busy', 'false')
+    await expect(allow).toBeDisabled()
+
+    // The Back button shows the page as it was left.
+    window.dispatchEvent(
+      new PageTransitionEvent('pageshow', { persisted: true })
+    )
+    await waitFor(() => expect(allow).toBeEnabled())
+    await expect(deny).toBeEnabled()
+  }
+}
+
+export const ServerUnreachable: Story = {
+  beforeEach: () => {
+    mocked(authClient.oauth2.consent).mockRejectedValue(new TypeError())
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Allow' }))
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'Something went wrong. Try connecting again.'
+    )
+    await expect(canvas.getByRole('button', { name: 'Allow' })).toBeEnabled()
+    await expect(canvas.getByRole('button', { name: 'Deny' })).toBeEnabled()
+  }
+}

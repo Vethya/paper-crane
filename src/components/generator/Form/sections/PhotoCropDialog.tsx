@@ -90,9 +90,9 @@ export function PhotoCropDialog({
             onClick={() =>
               onSave(convertToPixelCrop(crop, naturalWidth, naturalHeight))
             }
-            disabled={saving}
+            loading={saving}
           >
-            {saving ? 'Saving…' : 'Save photo'}
+            Save photo
           </Button>
         </div>
       </DialogContent>

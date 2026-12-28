@@ -20,3 +20,18 @@ for (let template = 1; template <= 14; template++) {
     })
   }
 }
+
+for (let template = 1; template <= 14; template++) {
+  test(`template ${template} leaves out blank keywords`, () => {
+    const tex = (blanks) => {
+      const keywords = blanks ? ['Git', '', ' ', 'Docker'] : ['Git', 'Docker']
+      return getTemplateData({
+        selectedTemplate: template,
+        sections: ['skills', 'projects'],
+        skills: [{ name: 'Tools', keywords }],
+        projects: [{ name: 'Project', keywords }]
+      }).texDoc
+    }
+    assert.equal(tex(true), tex(false))
+  })
+}
