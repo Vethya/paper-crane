@@ -94,6 +94,9 @@ export function ResumeThumbnail({ preview }: { preview?: ResumePreview }) {
     heading: 'Projects'
   }
 
+  const name = <Name preview={preview} style={style} />
+  const { side } = style
+
   return (
     <div
       aria-hidden="true"
@@ -106,13 +109,38 @@ export function ResumeThumbnail({ preview }: { preview?: ResumePreview }) {
           style.page
         )}
       >
-        <div className="px-4 pb-1 pt-2">
-          <Name preview={preview} style={style} />
-        </div>
-        <div className={cn('px-4', style.body ?? 'flex flex-col gap-1')}>
-          <Section section={main} style={style} />
-          <Section section={skills} style={style} />
-        </div>
+        {side ? (
+          <div className="flex h-full">
+            <div
+              className={cn(
+                'w-[42%] shrink-0 space-y-[5px] px-2.5 pt-2.5',
+                side.page
+              )}
+            >
+              {side.hasName && name}
+              <Section
+                section={skills}
+                style={{
+                  heading: cn(style.heading, side.heading),
+                  headingText: cn(style.headingText, side.headingText),
+                  clamp: side.clamp
+                }}
+              />
+            </div>
+            <div className="min-w-0 flex-1 space-y-[5px] px-3 pt-2.5">
+              {!side.hasName && name}
+              <Section section={main} style={style} />
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className={cn('px-4 pb-1 pt-2', style.header)}>{name}</div>
+            <div className={cn('px-4', style.body ?? 'flex flex-col gap-1')}>
+              <Section section={main} style={style} />
+              <Section section={skills} style={style} />
+            </div>
+          </>
+        )}
       </div>
     </div>
   )
