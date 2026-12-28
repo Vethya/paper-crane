@@ -37,7 +37,7 @@ import {
   type ModelEdit
 } from '../../../lib/agentTailoring'
 import { AgentOverlayHeader } from './AgentOverlayHeader'
-import { AgentMessageList } from './AgentMessageList'
+import { AgentMessageList, TAILORING_MESSAGE } from './AgentMessageList'
 import { AgentComposer } from './AgentComposer'
 import { Button } from '@/components/ui/button'
 import { AgentHistoryDialog } from '../AgentHistory/AgentHistoryDialog'
@@ -410,7 +410,7 @@ export function AgentOverlay() {
       const thinkingMessage: AgentMessage = {
         id: crypto.randomUUID(),
         role: 'assistant',
-        content: 'Tailoring your resume…'
+        content: TAILORING_MESSAGE
       }
 
       const nextMessages = [...(baseMessages ?? messages), userMessage]

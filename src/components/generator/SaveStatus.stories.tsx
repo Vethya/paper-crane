@@ -42,7 +42,7 @@ export const Saving: Story = {
   args: { state: 'saving' },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole('status')).toHaveTextContent('Saving')
-    await expectTooltip(canvas, userEvent.hover, 'Saving…')
+    await expectTooltip(canvas, userEvent.hover, 'Saving')
   }
 }
 export const Saved: Story = {

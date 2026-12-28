@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { fn } from 'storybook/test'
-import { AgentMessageList } from './AgentMessageList'
+import { expect, fn } from 'storybook/test'
+import { AgentMessageList, TAILORING_MESSAGE } from './AgentMessageList'
 
 const meta = {
   component: AgentMessageList,
@@ -33,6 +33,16 @@ export const Streaming: Story = {
   args: {
     isStreaming: true,
     messages: [{ id: '3', role: 'assistant', content: '' }]
+  }
+}
+export const Tailoring: Story = {
+  args: {
+    isStreaming: true,
+    messages: [{ id: '3', role: 'assistant', content: TAILORING_MESSAGE }]
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(/^Tailoring your resume$/)).toBeVisible()
+    await expect(canvasElement.querySelector('svg')).toBeVisible()
   }
 }
 export const Error: Story = {

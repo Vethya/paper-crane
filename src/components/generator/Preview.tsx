@@ -189,16 +189,21 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
 
   const handleDownloadLatex = useCallback(async () => {
     if (!formData) return
+    // The menu has closed, so the wait shows in a toast.
+    const id = toast.loading('Preparing your ZIP')
     try {
       const { zip, missingPhoto } = await requestSourceZip(formData, photoUrl)
       const url = URL.createObjectURL(zip)
       triggerDownload(url, 'resume.zip')
       URL.revokeObjectURL(url)
       if (missingPhoto)
-        toast.error('Unable to load your photo, so the ZIP does not have it.')
+        toast.error('Unable to load your photo, so the ZIP does not have it.', {
+          id
+        })
+      else toast.dismiss(id)
     } catch (err) {
       console.error('[Preview] LaTeX download failed:', err)
-      toast.error('Unable to download the LaTeX source.')
+      toast.error('Unable to download the LaTeX source.', { id })
     }
   }, [formData, photoUrl])
 
@@ -448,9 +453,14 @@ export function Preview({ className, formId = 'resume-form' }: PreviewProps) {
         {indicator === 'loading-engine' && !showDownload && (
           <div
             aria-live="polite"
-            className="flex h-full items-center justify-center text-sm text-slate-400"
+            className="flex h-full items-center justify-center gap-2 text-sm text-slate-400"
           >
-            Loading preview engine…
+            <SpinnerIcon
+              size={15}
+              aria-hidden="true"
+              className="animate-spin"
+            />
+            Loading preview engine
           </div>
         )}
       </article>

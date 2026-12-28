@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, mocked } from 'storybook/test'
+import { expect, mocked, screen, waitFor } from 'storybook/test'
+import { Toaster } from '@/components/ui/sonner'
 import LoginPage from '@/app/login/page'
 import { authClient } from '@/db/auth-client'
 import { CLAUDE_CLIENT_ID } from '@/lib/mcpAuth'
@@ -69,5 +70,43 @@ export const Expired: Story = {
     await expect(
       await canvas.findByRole('heading', { name: 'This link has expired' })
     ).toBeVisible()
+  }
+}
+
+export const SigningIn: Story = {
+  beforeEach: () => {
+    mocked(authClient.signIn.social).mockReturnValue(new Promise(() => {}))
+  },
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: /Continue with Google/ })
+    await userEvent.click(button)
+    await expect(button).toBeDisabled()
+    await expect(button).toHaveAttribute('aria-busy', 'true')
+
+    // The Back button shows the page as it was left.
+    window.dispatchEvent(
+      new PageTransitionEvent('pageshow', { persisted: true })
+    )
+    await waitFor(() => expect(button).toBeEnabled())
+  }
+}
+
+export const ServerUnreachable: Story = {
+  beforeEach: () => {
+    mocked(authClient.signIn.social).mockRejectedValue(new TypeError())
+  },
+  render: () => (
+    <>
+      <LoginPage />
+      <Toaster />
+    </>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: /Continue with Google/ })
+    await userEvent.click(button)
+    await expect(
+      await screen.findByText('Unable to sign in. Please try again.')
+    ).toBeInTheDocument()
+    await expect(button).toBeEnabled()
   }
 }

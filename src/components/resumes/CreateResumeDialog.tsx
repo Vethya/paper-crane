@@ -15,7 +15,6 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { LoadingLabel } from '@/components/ui/loading-label'
 import { toast } from '@/components/ui/sonner'
 import { errorMessage } from '@/lib/errorMessage'
 import { Button } from '@/components/ui/button'
@@ -106,10 +105,10 @@ export function CreateResumeDialog({ children }: CreateResumeDialogProps) {
             </Button>
             <Button
               onClick={handleCreate}
-              disabled={loading || !title.trim()}
-              aria-busy={loading}
+              disabled={!title.trim()}
+              loading={loading}
             >
-              <LoadingLabel loading={loading}>Create</LoadingLabel>
+              Create
             </Button>
           </DialogFooter>
         </DialogContent>
