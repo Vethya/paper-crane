@@ -1,0 +1,101 @@
+/* The app screen in the hero, lying flat and tilted. Its sizes are in vw, so
+   the whole picture scales as one. */
+.hero {
+  position: relative;
+  height: max(680px, 80vw);
+  --plane-end: translate(-1vw, 48vw) rotateX(50deg) rotateZ(-19deg) scale(1.1);
+  --plane-start: translate(-1vw, 54vw) rotateX(40deg) rotateZ(-15deg) scale(1.1);
+  --stage-fade: linear-gradient(
+    transparent 24%,
+    #000 47%,
+    #000 88%,
+    transparent
+  );
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 111vw;
+  pointer-events: none;
+  -webkit-mask-image: var(--stage-fade);
+  mask-image: var(--stage-fade);
+}
+
+.plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  aspect-ratio: 1440 / 900;
+  transform-origin: 0 0;
+  transform: var(--plane-end);
+  border-radius: 1.8vw;
+  /* An edge, a side and a shadow, so the screen looks like a solid slab. */
+  box-shadow:
+    0 0 0 0.1vw rgb(var(--app-border-strong)),
+    0.1vw 0.9vw 0 0 rgb(var(--app-control-hover)),
+    0 4vw 7vw -1vw rgb(20 20 40 / 0.3);
+  animation: settle 1.1s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:global(.dark) .plane {
+  box-shadow:
+    0 0 0 0.1vw rgb(var(--app-border-strong)),
+    0.1vw 0.9vw 0 0 rgb(var(--app-control)),
+    0 4vw 7vw rgb(0 0 0 / 0.8);
+}
+
+.plane img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* A small blurred copy covers the far side. A blur filter would make the
+   browser redo the blur on every frame. */
+.far {
+  -webkit-mask-image: linear-gradient(200deg, #000 4%, transparent 42%);
+  mask-image: linear-gradient(200deg, #000 4%, transparent 42%);
+}
+
+@keyframes settle {
+  from {
+    transform: var(--plane-start);
+    opacity: 0;
+  }
+}
+
+/* A closer crop, so the screen stays readable on a phone. */
+@media (max-width: 767px) {
+  .hero {
+    height: calc(440px + 118vw);
+    --plane-end: translate(-62vw, 58vw) rotateX(44deg) rotateZ(-17deg);
+    --plane-start: translate(-62vw, 66vw) rotateX(36deg) rotateZ(-14deg);
+    --stage-fade: linear-gradient(
+      transparent 6%,
+      #000 32%,
+      #000 86%,
+      transparent
+    );
+  }
+
+  .stage {
+    top: 345px;
+    perspective: 230vw;
+  }
+
+  .plane {
+    width: 215vw;
+    border-radius: 4vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane {
+    animation: none;
+  }
+}
