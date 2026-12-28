@@ -6,7 +6,11 @@ import { useQueryAccount } from '@/components/providers/QueryProvider'
 import { saveResume, trackResumeWork } from '@/lib/resumeCache'
 import { bindSaver } from '@/lib/externalChanges'
 import { useSetAtom } from 'jotai'
-import { saveStateAtom } from '@/atoms/saveState'
+import {
+  saverStatesAtom,
+  type SaverName,
+  type SaveState
+} from '@/atoms/saveState'
 import {
   createAutoSaver,
   type AutoSaver,
@@ -29,32 +33,34 @@ export function usePatchResume() {
 // Keeps one saver per resume. Leaving the page, hiding the tab, or switching
 // resumes flushes it instead of dropping the debounced edit.
 export function useResumeSaver(
+  name: SaverName,
   resumeId: string | null,
   save: (
     resumeId: string,
     snapshot: string,
     revision: number
   ) => Promise<SaveResult>,
-  baseline?: string,
-  // Only the content autosaver: the editor reload and "Keep mine" drive it.
-  bind = false
+  baseline?: string
 ) {
   const client = useQueryClient()
-  const setSaveState = useSetAtom(saveStateAtom)
+  const setSaverStates = useSetAtom(saverStatesAtom)
   const saverRef = useRef<AutoSaver | null>(null)
 
   useEffect(() => {
     if (!resumeId) return
     let attached = true
+    const setStatus = (status: SaveState) =>
+      setSaverStates((states) => ({ ...states, [name]: status }))
     const saver = createAutoSaver({
       save: (snapshot, revision) => save(resumeId, snapshot, revision),
       onStatus: (status) => {
-        if (attached) setSaveState(status)
+        if (attached) setStatus(status)
       },
       baseline
     })
     saverRef.current = saver
-    const release = bind ? bindSaver(resumeId, saver) : () => {}
+    // The editor reload and "Keep mine" drive only the content saver.
+    const release = name === 'content' ? bindSaver(resumeId, saver) : () => {}
     const flush = () => trackResumeWork(client, resumeId, saver.flush())
 
     const handleVisibilityChange = () => {
@@ -77,10 +83,10 @@ export function useResumeSaver(
       window.removeEventListener('beforeunload', handleBeforeUnload)
       attached = false
       saverRef.current = null
-      setSaveState('idle')
+      setStatus('idle')
       void flush()
     }
-  }, [resumeId, save, baseline, setSaveState, client, bind])
+  }, [name, resumeId, save, baseline, setSaverStates, client])
 
   return saverRef
 }
