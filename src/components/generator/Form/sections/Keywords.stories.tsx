@@ -3,7 +3,7 @@ import { useState, type ComponentProps } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { expect, waitFor } from 'storybook/test'
 import { withForm } from '@/stories/fixtures/FormFixture'
-import { withItems } from '@/stories/sortableDrag'
+import { dragBy, withItems } from '@/stories/sortableDrag'
 import Keywords from './Keywords'
 
 const meta = {
@@ -159,5 +159,68 @@ export const BlankKeyword: Story = {
     )
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }))
     await expect(canvas.getByRole('status')).toHaveTextContent('Git, Go')
+  }
+}
+
+const twoSkills = [
+  { name: 'Tools', keywords: ['Git', 'Docker', 'Rust', 'Kubernetes', 'Go'] },
+  { name: 'Data', keywords: ['SQL', 'Redis'] }
+]
+
+// Two lists in a narrow column, so the first one wraps.
+export const Reorder: Story = {
+  decorators: withItems('skills', twoSkills),
+  render: (args) => (
+    <div className="flex w-64 flex-col gap-16">
+      <SaveBelow {...args} />
+      <Keywords {...args} name="skills.1.keywords" label="Other skill" />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const chip = (name: string) => canvas.getByRole('button', { name })
+    const drag = (from: string, to: string, offset = 0) => {
+      const a = chip(from).getBoundingClientRect()
+      const b = chip(to).getBoundingClientRect()
+      return dragBy(
+        chip(from),
+        b.top - a.top,
+        b.left + b.width / 2 - (a.left + a.width / 2) + offset
+      )
+    }
+    const other = ['SQL', 'Redis']
+    const settle = () =>
+      waitFor(() => {
+        const moving = canvasElement.querySelectorAll('[style*="translate"]')
+        return expect(moving).toHaveLength(0)
+      })
+
+    // Across rows, by mouse. Past the last chip is the end of the list.
+    await drag('Git', 'Go', 75)
+    await settle()
+    await expect(chips(canvasElement)).toEqual([
+      ...['Docker', 'Rust', 'Kubernetes', 'Go', 'Git'],
+      ...other
+    ])
+
+    // Over the other skill's chips nothing moves, in either list.
+    const before = chips(canvasElement)
+    await drag('Docker', 'Redis', 8)
+    await settle()
+    await expect(chips(canvasElement)).toEqual(before)
+    await drag('SQL', 'Rust', 8)
+    await settle()
+    await expect(chips(canvasElement)).toEqual(before)
+
+    // The arrow keys move it by one, and stop at the start.
+    chip('Rust').focus()
+    await userEvent.keyboard('{ArrowLeft}')
+    await waitFor(() => expect(chip('Rust')).toHaveFocus())
+    await userEvent.keyboard('{ArrowLeft}')
+    await expect(chips(canvasElement).slice(0, 2)).toEqual(['Rust', 'Docker'])
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }))
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Rust, Docker, Kubernetes, Go, Git'
+    )
   }
 }
