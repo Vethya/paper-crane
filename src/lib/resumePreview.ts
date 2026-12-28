@@ -1,9 +1,13 @@
 import { SECTION_LABELS } from './sectionOrder'
+import { TEMPLATE1, TEMPLATES, type TemplateId } from './templates/constants'
+
+type SectionId = 'projects' | 'work' | 'skills'
 
 export type ResumePreview = {
+  template: TemplateId
   name?: string
   contact?: string
-  sections: { heading: string; text: string }[]
+  sections: { id: SectionId; heading: string; text: string }[]
 }
 
 type Text = string | null
@@ -18,9 +22,10 @@ type PreviewContent = {
   work?: readonly { position?: Text; company?: Text }[] | null
   skills?: readonly { keywords?: readonly Text[] | null }[] | null
   projects?: readonly { name?: Text }[] | null
+  selectedTemplate?: number | null
 }
 
-// The card shows two lines per section, so longer text is never seen.
+// The card shows a few short lines per section, so longer text is never seen.
 const MAX_TEXT = 160
 
 function clean(value: unknown) {
@@ -49,18 +54,18 @@ export function resumePreview(content?: PreviewContent | null): ResumePreview {
   )
   const skills = list(content?.skills).flatMap((skill) => list(skill?.keywords))
 
-  const section = (
-    id: 'projects' | 'work' | 'skills',
-    values: unknown[],
-    separator: string
-  ) => {
+  const section = (id: SectionId, values: unknown[], separator: string) => {
     const text = joinText(values, separator).slice(0, MAX_TEXT)
     const heading = clean(content?.headings?.[id]) ?? SECTION_LABELS[id]
-    return text ? [{ heading, text }] : []
+    return text ? [{ id, heading, text }] : []
   }
   const projectSection = section('projects', projects, ' · ')
+  // The PDF also falls back to template 1 for a missing or unknown template.
+  const template =
+    TEMPLATES.find((id) => id === content?.selectedTemplate) ?? TEMPLATE1
 
   return {
+    template,
     ...(name ? { name } : {}),
     ...(contact ? { contact } : {}),
     sections: [

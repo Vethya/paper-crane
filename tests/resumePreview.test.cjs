@@ -5,6 +5,21 @@ const { loadSource } = require('./serviceHarness.cjs')
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 const { resumePreview } = loadSource('src/lib/resumePreview.ts')
+const { TEMPLATES } = loadSource('src/lib/templates/constants.ts')
+const { THUMBNAIL_STYLES } = loadSource(
+  'src/components/resumes/thumbnailStyles.ts'
+)
+
+test('every template has a card preview style', () => {
+  assert.deepEqual(Object.keys(THUMBNAIL_STYLES), TEMPLATES.map(String))
+})
+
+test('preview keeps the template, and unknown ones become template 1', () => {
+  for (const id of TEMPLATES)
+    assert.equal(resumePreview({ selectedTemplate: id }).template, id)
+  for (const selectedTemplate of [undefined, null, 0, 99, 2.5, '3'])
+    assert.equal(resumePreview({ selectedTemplate }).template, 1)
+})
 
 test('empty content has no name, contact, or sections', () => {
   for (const content of [
@@ -14,7 +29,7 @@ test('empty content has no name, contact, or sections', () => {
     { basics: { name: '  ', email: '' }, work: null, skills: 'nope' },
     { projects: [{ name: ' ' }, null], skills: [{ keywords: null }, null] }
   ]) {
-    assert.deepEqual(resumePreview(content), { sections: [] })
+    assert.deepEqual(resumePreview(content), { template: 1, sections: [] })
   }
 })
 
@@ -27,11 +42,11 @@ test('preview uses the name, email, and location', () => {
         location: { address: ' London ' }
       }
     }),
-    { name: 'Ada', contact: 'ada@ex.com · London', sections: [] }
+    { template: 1, name: 'Ada', contact: 'ada@ex.com · London', sections: [] }
   )
   assert.deepEqual(
     resumePreview({ basics: { location: { address: 'Seattle' } } }),
-    { contact: 'Seattle', sections: [] }
+    { template: 1, contact: 'Seattle', sections: [] }
   )
 })
 
@@ -44,8 +59,8 @@ test('sections show project names and skill keywords, not jobs', () => {
       work: [{ position: 'Analyst' }]
     }).sections,
     [
-      { heading: 'Side Projects', text: 'Engine · Notes' },
-      { heading: 'Skills', text: 'Math, Logic, Go, SQL' }
+      { id: 'projects', heading: 'Side Projects', text: 'Engine · Notes' },
+      { id: 'skills', heading: 'Skills', text: 'Math, Logic, Go, SQL' }
     ]
   )
 })
@@ -56,7 +71,7 @@ test('job titles stand in when there are no projects', () => {
       projects: [],
       work: [{ position: 'Analyst', company: 'Babbage' }, { company: 'Royal' }]
     }).sections,
-    [{ heading: 'Work Experience', text: 'Analyst · Royal' }]
+    [{ id: 'work', heading: 'Work Experience', text: 'Analyst · Royal' }]
   )
 })
 
