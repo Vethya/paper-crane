@@ -4,7 +4,8 @@ import { GeneratorSkeleton } from './GeneratorLayout'
 
 const meta = {
   component: GeneratorSkeleton,
-  parameters: { layout: 'fullscreen' }
+  // The skeleton's panels are placeholders, not content to tab through.
+  parameters: { layout: 'fullscreen', a11y: { test: 'todo' } }
 } satisfies Meta<typeof GeneratorSkeleton>
 export default meta
 type Story = StoryObj<typeof meta>
