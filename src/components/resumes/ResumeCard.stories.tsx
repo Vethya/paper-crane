@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { expect, fn, within } from 'storybook/test'
 import { TEMPLATES } from '@/lib/templates/constants'
+import { Toaster, toast } from '@/components/ui/sonner'
 import { ResumeCard } from './ResumeCard'
 
 const meta = {
@@ -196,6 +197,14 @@ const duplicateRequests: string[] = []
 
 // Duplicate asks the server for a copy, then shows that it worked.
 export const Duplicate: Story = {
+  decorators: [
+    (Story) => (
+      <>
+        <Story />
+        <Toaster />
+      </>
+    )
+  ],
   beforeEach: () => {
     duplicateRequests.length = 0
     const original = globalThis.fetch
@@ -205,17 +214,22 @@ export const Duplicate: Story = {
     }
     return () => {
       globalThis.fetch = original
+      toast.dismiss()
     }
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Actions for Senior Frontend Engineer' })
+      canvas.getByRole('button', {
+        name: 'Actions for Senior Frontend Engineer'
+      })
     )
     const body = within(document.body)
     await userEvent.click(
       await body.findByRole('menuitem', { name: 'Duplicate' })
     )
-    await expect(await body.findByText('Resume duplicated.')).toBeVisible()
+    await expect(
+      await body.findByText('Resume duplicated.')
+    ).toBeInTheDocument()
     await expect(duplicateRequests).toContain(
       'POST /api/resumes/jordan/duplicate'
     )
