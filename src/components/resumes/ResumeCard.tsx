@@ -7,7 +7,7 @@ import { toast } from '@/components/ui/sonner'
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { MoreIcon, TrashIcon } from '@/components/ui/icons'
+import { CopyIcon, MoreIcon, TrashIcon } from '@/components/ui/icons'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -65,6 +65,24 @@ export function ResumeCard({
   const account = useQueryAccount()
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [duplicating, setDuplicating] = useState(false)
+
+  // The copy lands first in the list, since the list is sorted by last edit.
+  async function handleDuplicate() {
+    setDuplicating(true)
+    try {
+      const response = await fetch(`/api/resumes/${id}/duplicate`, {
+        method: 'POST'
+      })
+      if (!response.ok) throw new Error('Unable to duplicate resume')
+      await client.invalidateQueries({ queryKey: queryKeys.resumes(account) })
+      toast.success('Resume duplicated.')
+    } catch {
+      toast.error('Unable to duplicate resume. Please try again.')
+    } finally {
+      setDuplicating(false)
+    }
+  }
 
   async function handleDelete() {
     setDeleting(true)
@@ -139,7 +157,7 @@ export function ResumeCard({
                 <Button
                   variant="ghost"
                   size="icon"
-                  disabled={deleting}
+                  disabled={deleting || duplicating}
                   aria-label={`Actions for ${title}`}
                   className="relative z-[3] -mr-[7px] -mt-1.5 focus-visible:opacity-100 group-focus-within/card:opacity-100 group-hover/card:opacity-100 data-[state=open]:bg-app-control data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0"
                 >
@@ -147,6 +165,10 @@ export function ResumeCard({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={handleDuplicate}>
+                  <CopyIcon />
+                  Duplicate
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => setConfirmOpen(true)}
                   destructive

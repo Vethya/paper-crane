@@ -191,3 +191,33 @@ export const AllTemplates: Story = {
     }
   }
 }
+
+const duplicateRequests: string[] = []
+
+// Duplicate asks the server for a copy, then shows that it worked.
+export const Duplicate: Story = {
+  beforeEach: () => {
+    duplicateRequests.length = 0
+    const original = globalThis.fetch
+    globalThis.fetch = async (input, init) => {
+      duplicateRequests.push(`${init?.method ?? 'GET'} ${String(input)}`)
+      return Response.json({ _id: 'copy', title: 'Copy' }, { status: 201 })
+    }
+    return () => {
+      globalThis.fetch = original
+    }
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Actions for Senior Frontend Engineer' })
+    )
+    const body = within(document.body)
+    await userEvent.click(
+      await body.findByRole('menuitem', { name: 'Duplicate' })
+    )
+    await expect(await body.findByText('Resume duplicated.')).toBeVisible()
+    await expect(duplicateRequests).toContain(
+      'POST /api/resumes/jordan/duplicate'
+    )
+  }
+}
