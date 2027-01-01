@@ -23,6 +23,7 @@ import { ClipboardText } from '@phosphor-icons/react/dist/csr/ClipboardText'
 import { ClockCounterClockwise } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise'
 import { CloudCheck } from '@phosphor-icons/react/dist/csr/CloudCheck'
 import { Code } from '@phosphor-icons/react/dist/csr/Code'
+import { Copy } from '@phosphor-icons/react/dist/csr/Copy'
 import { Cursor } from '@phosphor-icons/react/dist/csr/Cursor'
 import { DotsSixVertical } from '@phosphor-icons/react/dist/csr/DotsSixVertical'
 import { DotsThreeVertical } from '@phosphor-icons/react/dist/csr/DotsThreeVertical'
@@ -78,6 +79,7 @@ export const CameraIcon = icon(Camera)
 export const ChatIcon = icon(ChatCircle)
 export const CloudCheckIcon = icon(CloudCheck)
 export const CodeIcon = icon(Code)
+export const CopyIcon = icon(Copy)
 export const ComponentsIcon = icon(SquaresFour)
 export const DownloadIcon = icon(DownloadSimple)
 export const EditIcon = icon(PencilSimple)

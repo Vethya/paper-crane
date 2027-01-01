@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, fn, within } from 'storybook/test'
+import { expect, fn, waitFor, within } from 'storybook/test'
 import { TEMPLATES } from '@/lib/templates/constants'
+import { Toaster, toast } from '@/components/ui/sonner'
 import { ResumeCard } from './ResumeCard'
 
 const meta = {
@@ -189,5 +190,58 @@ export const AllTemplates: Story = {
           bottom
         )
     }
+  }
+}
+
+const duplicateRequests: string[] = []
+let answerDuplicate = () => {}
+
+// Duplicate asks the server for a copy, then shows that it worked. Until then
+// the button spins, keeps the focus and does not open the menu again.
+export const Duplicate: Story = {
+  decorators: [
+    (Story) => (
+      <>
+        <Story />
+        <Toaster />
+      </>
+    )
+  ],
+  beforeEach: () => {
+    duplicateRequests.length = 0
+    const original = globalThis.fetch
+    globalThis.fetch = async (input, init) => {
+      duplicateRequests.push(`${init?.method ?? 'GET'} ${String(input)}`)
+      await new Promise<void>((resolve) => (answerDuplicate = resolve))
+      return Response.json({ _id: 'copy', title: 'Copy' }, { status: 201 })
+    }
+    return () => {
+      globalThis.fetch = original
+      toast.dismiss()
+    }
+  },
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', {
+      name: 'Actions for Senior Frontend Engineer'
+    })
+    await userEvent.click(button)
+    const body = within(document.body)
+    await userEvent.click(
+      await body.findByRole('menuitem', { name: 'Duplicate' })
+    )
+    await waitFor(() => expect(button).toHaveFocus())
+    await expect(button).toHaveAttribute('aria-busy', 'true')
+    await userEvent.keyboard('{Enter}')
+    await expect(body.queryByRole('menu')).toBeNull()
+
+    answerDuplicate()
+    await expect(
+      await body.findByText('Resume duplicated.')
+    ).toBeInTheDocument()
+    await expect(duplicateRequests).toContain(
+      'POST /api/resumes/jordan/duplicate'
+    )
+    await waitFor(() => expect(button).toHaveAttribute('aria-busy', 'false'))
+    await expect(button).toHaveFocus()
   }
 }
