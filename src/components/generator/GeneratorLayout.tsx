@@ -17,6 +17,8 @@ interface GeneratorLayoutProps {
 
 // The editor and its loading state. Below xl (1280px) the parts are stacked.
 // From xl up they are columns. Only CSS decides, so the first frame is right.
+// Past 1800px the header and columns stop growing and stay centered, so a
+// wide screen does not stretch the form fields or blow up the preview page.
 export function GeneratorLayout({
   header,
   nav,
@@ -26,7 +28,7 @@ export function GeneratorLayout({
 }: GeneratorLayoutProps) {
   return (
     <main className="relative flex min-h-screen flex-col bg-app-background text-slate-100 xl:h-screen xl:overflow-hidden">
-      <div className="relative z-10 flex flex-1 flex-col xl:min-h-0">
+      <div className="relative z-10 mx-auto flex w-full max-w-[112.5rem] flex-1 flex-col xl:min-h-0">
         {header}
         <div className="flex flex-col gap-2.5 px-2.5 pb-24 xl:grid xl:flex-1 xl:auto-rows-[minmax(0,1fr)] xl:grid-cols-[6.125rem_minmax(0,1fr)_minmax(0,1fr)] xl:overflow-hidden xl:pb-2.5">
           {nav}
