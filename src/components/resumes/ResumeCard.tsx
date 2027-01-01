@@ -19,6 +19,7 @@ import type { ResumePreview } from '@/lib/resumePreview'
 import { ResumeThumbnail } from './ResumeThumbnail'
 import { TagStrip } from './TagStrip'
 import { Button } from '@/components/ui/button'
+import { LoadingLabel } from '@/components/ui/loading-label'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 interface TagItem {
@@ -66,6 +67,7 @@ export function ResumeCard({
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [duplicating, setDuplicating] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   // The copy lands first in the list, since the list is sorted by last edit.
   async function handleDuplicate() {
@@ -152,16 +154,25 @@ export function ResumeCard({
               </p>
             </div>
 
-            <DropdownMenu>
+            {/* While duplicating, the button stays enabled but opens nothing. A
+                disabled button could not take the focus back from the menu. */}
+            <DropdownMenu
+              open={menuOpen}
+              onOpenChange={(open) => setMenuOpen(open && !duplicating)}
+            >
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  disabled={deleting || duplicating}
+                  disabled={deleting}
+                  aria-disabled={duplicating}
+                  aria-busy={duplicating}
                   aria-label={`Actions for ${title}`}
-                  className="relative z-[3] -mr-[7px] -mt-1.5 focus-visible:opacity-100 group-focus-within/card:opacity-100 group-hover/card:opacity-100 data-[state=open]:bg-app-control data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0"
+                  className="relative z-[3] -mr-[7px] -mt-1.5 aria-busy:opacity-100 focus-visible:opacity-100 group-focus-within/card:opacity-100 group-hover/card:opacity-100 data-[state=open]:bg-app-control data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0"
                 >
-                  <MoreIcon />
+                  <LoadingLabel loading={duplicating}>
+                    <MoreIcon />
+                  </LoadingLabel>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
